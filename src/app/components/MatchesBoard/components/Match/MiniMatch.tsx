@@ -169,12 +169,12 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
     >
       <div className="flex flex-col w-full h-full p-1 pb-2 gap-1">
         {/* (Optional) keep the keyframes once; not a leak, but avoids repeated <style> nodes */}
-        <style>{`
+        {/* <style>{`
           @keyframes flow {
             0% { background-position: -300% 0; }
             100% { background-position: 300% 0; }
           }
-        `}</style>
+        `}</style> */}
 
         <div
           onClick={(e) => {
@@ -236,15 +236,13 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
           </div>
         </div>
 
-        <div className="flex w-full h-full gap-[2px]">
+        <div className="flex w-full h-full gap-2">
           {loading ? (
             <>
               {[1, 2, 3].map((_, i) => (
                 <div
                   key={i}
-                  className={`flex w-full h-full bg-white/15 px-2 py-1 justify-between items-center relative overflow-hidden ${
-                    i === 0 ? "rounded-l-[4px]" : ""
-                  } ${i === 2 ? "rounded-r-[4px]" : ""}`}
+                  className={`flex w-full bg-white/15 rounded-[4px] px-2 h-[36px] justify-between items-center relative overflow-hidden`}
                 >
                   <div
                     className="absolute inset-0 pointer-events-none"
