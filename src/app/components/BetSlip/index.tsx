@@ -1,0 +1,1033 @@
+/** @jsxImportSource preact */
+import { FunctionComponent } from "preact";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import {
+  selectedOdds,
+  multipleBetAmount,
+  selectedBetType,
+  isBonusInfoOpen,
+  buildingBetAmount,
+} from "@/state/betState";
+import "@shoelace-style/shoelace/dist/components/select/select.js";
+import "@shoelace-style/shoelace/dist/components/option/option.js";
+import "@shoelace-style/shoelace/dist/themes/dark.css"; // or light.css
+import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import {
+  betRequestType,
+  BetItemType,
+  SelectedOddType,
+} from "@/shared/utils/bet";
+import { notify } from "@/shared/toast";
+import { isMobile } from "@/state/isMobile";
+import Loader from "../Loading/Loader";
+import { getAppConfig } from "@/shared/config/appConfig";
+import { betSlipExpanded } from "@/shared/utils/BetSlipExpanded";
+import { SelectedOddComponent } from "./SelectedOddComponent";
+import { selectedBetslipTab } from "@/state/betState";
+import { useTranslate } from "@/shared/i18n/i18n";
+import { formatCurrency } from "@/shared/utils/formatters";
+import { sendBetRequestCybet } from "@/api/bet/sendBetRequest";
+import { useEnableBetType } from "@/hooks/useEnableBetType";
+import { Switch } from "../Switch";
+import { storeState } from "@/state/storeState";
+import { Odd } from "@/shared/utils/types";
+import { getOddsValue } from "@/helpers/getOddsValue";
+import { tOdd } from "@/types/tEvent";
+
+export const BetSlip: FunctionComponent = () => {
+  const { t } = useTranslate("betslip");
+  const [selectedValue, setSelectedValue] = useState("always-ask");
+  const [isChanged, setIsChanged] = useState(true);
+  const [forceUpdate, setForceUpdate] = useState(0);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [quickAmounts, setQuickAmounts] = useState([50, 100, 500]);
+  const firstInputRef = useRef<HTMLInputElement>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [betable, setBetable] = useState(false);
+  const config = getAppConfig();
+  const { xUserId, currency: userCurrency } = config;
+  const [buildingOdds, setBuildingOdds] = useState<SelectedOddType[]>([]);
+  const [nonBuildingOdds, setNonBuildingOdds] = useState<SelectedOddType[]>([]);
+  const isDraggingRef = useRef(false);
+  const dragStartYRef = useRef(0);
+  const dragHandleRef = useRef<HTMLDivElement>(null);
+  const [isCollapsing, setIsCollapsing] = useState(false);
+  const collapseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prevExpandedRef = useRef(betSlipExpanded.value);
+
+  const isExpanded = betSlipExpanded.value && selectedOdds.value.length > 0;
+  const showContent = isExpanded || isCollapsing;
+  const { multiBetEnabled, systemBetEnabled } = useEnableBetType();
+  const [isOpenedSettings, setIsOpenedSettings] = useState(false);
+  const [anyOddsChange, setAnyOddsChange] = useState(false);
+  const [higherOdds, setHigherOdds] = useState(false);
+
+  // bet type tabs definition (used for rendering tablist)
+  const betTypeTabs = [
+    { value: "single", label: t("single"), enabled: true },
+    { value: "multi", label: t("multiple"), enabled: multiBetEnabled },
+    { value: "system", label: t("system"), enabled: systemBetEnabled },
+  ];
+  const options = [
+    { value: "any-odds-change", label: t("acceptAnyOdds") },
+    { value: "higher-odds", label: t("higherOdds") },
+    // { value: "accept-higher-odds", label: t("acceptHigherOdds") },
+  ];
+
+  useEffect(() => {
+    const wasExpanded = prevExpandedRef.current;
+    prevExpandedRef.current = isExpanded;
+    if (wasExpanded && !isExpanded) {
+      setIsCollapsing(true);
+      if (collapseTimeoutRef.current) clearTimeout(collapseTimeoutRef.current);
+      collapseTimeoutRef.current = setTimeout(() => {
+        setIsCollapsing(false);
+        collapseTimeoutRef.current = null;
+      }, 300);
+    } else if (isExpanded) {
+      if (collapseTimeoutRef.current) {
+        clearTimeout(collapseTimeoutRef.current);
+        collapseTimeoutRef.current = null;
+      }
+      setIsCollapsing(false);
+    }
+    return () => {
+      if (collapseTimeoutRef.current) clearTimeout(collapseTimeoutRef.current);
+    };
+  }, [isExpanded]);
+
+  useEffect(() => {
+    setBuildingOdds(selectedOdds.value.filter((bet) => bet.isBuilding));
+    setNonBuildingOdds(selectedOdds.value.filter((bet) => !bet.isBuilding));
+  }, [selectedOdds.value]);
+
+  useEffect(() => {
+    // Check basic conditions
+    if (
+      selectedOdds.value.length === 0 ||
+      config.xUserBalance === 0 ||
+      config.xUserId === ""
+    ) {
+      setBetable(false);
+      return;
+    }
+    if (buildingOdds.length > 0 && buildingBetAmount.value === 0) {
+      setBetable(false);
+      return;
+    }
+
+    if (nonBuildingOdds.length === 0) {
+      setBetable(true);
+      return;
+    }
+
+    // Check bet amounts based on bet type
+    if (selectedBetType.value === "single") {
+      // For single bets: all bets must have a valid amount > 0
+      const allAmountsValid = selectedOdds.value.every(
+        (bet) => bet.amount && bet.amount > 0,
+      );
+      if (!allAmountsValid) {
+        setBetable(false);
+        return;
+      }
+    } else {
+      // For multi bets: multipleBetAmount must be > 0
+      if (
+        selectedBetType.value === "multi" &&
+        (!multipleBetAmount.value || multipleBetAmount.value <= 0)
+      ) {
+        setBetable(false);
+        return;
+      }
+    }
+
+    setBetable(true);
+  }, [
+    selectedOdds.value,
+    config.xUserBalance,
+    config.xUserId,
+    selectedBetType.value,
+    multipleBetAmount.value,
+    buildingBetAmount.value,
+    buildingOdds.length,
+  ]);
+
+  const combinedMultipleOdds =
+    nonBuildingOdds.length > 0
+      ? nonBuildingOdds.reduce((acc, bet) => {
+          const odd = storeState.value[bet.eventId].value?.markets[bet.marketId]
+            ?.odds[bet.oddsId] as tOdd;
+          return acc * (odd?.value ?? 1);
+        }, 1)
+      : 0;
+  const combinedBuildingOdds =
+    buildingOdds.length > 0
+      ? buildingOdds.reduce((acc, bet) => {
+          const odd = storeState.value[bet.eventId].value?.markets[bet.marketId]
+            ?.odds[bet.oddsId] as tOdd;
+          return acc * (odd?.value ?? 1);
+        }, 1)
+      : 0;
+
+  const handleQuickAmountClick = (amount: number) => {
+    if (selectedBetType.value === "single") {
+      // Set amount for all single bets
+      selectedOdds.value.forEach((bet) => {
+        bet.amount = amount;
+      });
+      // Force re-render to update input values
+      selectedOdds.value = [...selectedOdds.value];
+      setForceUpdate((prev) => prev + 1);
+    } else {
+      // Set amount for multiple bet
+      multipleBetAmount.value = amount;
+      setForceUpdate((prev) => prev + 1);
+    }
+  };
+
+  const RemoveAllBets = () => {
+    selectedOdds.value = [];
+    selectedBetType.value = "single";
+    multipleBetAmount.value = 0;
+    window.localStorage.removeItem("selectedOdds");
+  };
+
+  const handleBetNow = async () => {
+    // Use for...of to properly await each bet sequentially
+    const successfulBets: BetItemType[] = [];
+    const failedBets: SelectedOddType[] = [];
+    setIsLoading(true);
+    try {
+      if (!betable) {
+        notify(
+          "Please check your betslip and try again",
+          "error",
+          "x-circle",
+          2500,
+        );
+        return;
+      }
+
+      if (buildingOdds.length > 0 && buildingBetAmount.value > 0) {
+        const placeBetRequest: betRequestType = {
+          selections: buildingOdds.map((odd) => ({
+            oddsId: odd.oddsId,
+            oddsValue: getOddsValue(odd.eventId, odd.marketId, odd.oddsId),
+            marketId: odd.marketId,
+            eventId: odd.eventId,
+          })),
+          currency: userCurrency || "USD",
+          stakeAmount: buildingBetAmount.value,
+          betKind: "betbuilder",
+          acceptChangedOdds: selectedValue === "accept-any-odds",
+        };
+        try {
+          const response = await sendBetRequestCybet(placeBetRequest);
+          // Check if response has error property
+          if (response && (response as any).error) {
+            notify((response as any).error, "error", "x-circle", 2500);
+            failedBets.push(...buildingOdds);
+          } else if (response && (response as BetItemType).betId) {
+            // Add successful multi bet to myBetsState
+            const betItem = response as BetItemType;
+            selectedOdds.value = selectedOdds.value.filter(
+              (odd) => !odd.isBuilding,
+            );
+            setBuildingOdds([]);
+            buildingBetAmount.value = 0;
+            notify(
+              `Bet placed successfully! ${betItem.status}`,
+              "success",
+              "check2-circle",
+              2500,
+            );
+          } else {
+            console.error("Unexpected response structure:", response);
+            notify((response as any).message, "error", "x-circle", 2500);
+            failedBets.push(...buildingOdds);
+          }
+        } catch (error) {
+          const Error = error as any;
+          console.log("Error--------", Error.response.data);
+          if (Error.response.data.code === 1) {
+            const misMatchingOddsIds =
+              Error.response.data.data.mismatchingOdds?.map(
+                (row: any) => row.oddsId,
+              );
+            const misMatchingOddsNames = Error.response.data.data.rows
+              ?.flatMap((row: any) =>
+                row.odds.map((odd: any) => {
+                  if (misMatchingOddsIds.includes(odd.id)) {
+                    return odd.name;
+                  }
+                }),
+              )
+              .join(", ");
+            console.log("misMatchingOddsNames--------", misMatchingOddsNames);
+            notify(
+              Error.response.data.message + " " + misMatchingOddsNames,
+              "error",
+              "x-circle",
+              2500,
+            );
+          } else {
+            notify(
+              "Error sending bet request: " + (error as Error).message,
+              "error",
+              "x-circle",
+              2500,
+            );
+          }
+          failedBets.push(...buildingOdds);
+        }
+      }
+
+      if (nonBuildingOdds.length > 0 && selectedBetType.value === "single") {
+        for (const odd of nonBuildingOdds) {
+          odd.amount = odd.amount;
+          const placeBetRequest: betRequestType = {
+            selections: [
+              {
+                oddsId: odd.oddsId,
+                oddsValue: getOddsValue(odd.eventId, odd.marketId, odd.oddsId),
+                marketId: odd.marketId,
+                eventId: odd.eventId,
+              },
+            ],
+            currency: userCurrency || "USD",
+            stakeAmount: odd.amount,
+            betKind: "single",
+            acceptChangedOdds: selectedValue === "accept-any-odds",
+          };
+
+          try {
+            const response = await sendBetRequestCybet(placeBetRequest);
+            if (response && (response as BetItemType).betId) {
+              successfulBets.push(response as BetItemType);
+              notify(
+                `Bet placed successfully! ${response.status}`,
+                "success",
+                "check2-circle",
+                2500,
+              );
+            } else {
+              console.error("Unexpected response structure:", response);
+              notify(
+                "Unexpected response from server",
+                "error",
+                "x-circle",
+                2500,
+              );
+              failedBets.push(odd);
+            }
+          } catch (error) {
+            console.error("Error sending", error);
+            const Error = error as any;
+            console.log("Error--------", Error.response.data);
+            if (Error.response.data.code === 1) {
+              const misMatchingOddsIds =
+                Error.response.data.data.mismatchingOdds?.map(
+                  (row: any) => row.oddsId,
+                );
+              const misMatchingOddsNames = Error.response.data.data.rows
+                ?.flatMap((row: any) =>
+                  row.odds.map((odd: any) => {
+                    if (misMatchingOddsIds.includes(odd.id)) {
+                      return odd.name;
+                    }
+                  }),
+                )
+                .join(", ");
+              console.log("misMatchingOddsNames--------", misMatchingOddsNames);
+              notify(
+                Error.response.data.message + " " + misMatchingOddsNames,
+                "error",
+                "x-circle",
+                2500,
+              );
+            } else {
+              notify(
+                "Error sending bet request: " + (error as Error).message,
+                "error",
+                "x-circle",
+                2500,
+              );
+            }
+            failedBets.push(odd);
+          }
+        }
+      } else if (
+        selectedOdds.value.length > 0 &&
+        selectedBetType.value === "multi"
+      ) {
+        const placeBetRequest: betRequestType = {
+          selections: selectedOdds.value.map((odd) => ({
+            oddsId: odd.oddsId,
+            oddsValue: getOddsValue(odd.eventId, odd.marketId, odd.oddsId),
+            marketId: odd.marketId,
+            eventId: odd.eventId,
+          })),
+          currency: userCurrency || "USD",
+          stakeAmount: multipleBetAmount.value,
+          betKind: "multi",
+          acceptChangedOdds: selectedValue === "accept-any-odds",
+        };
+
+        try {
+          const response = await sendBetRequestCybet(placeBetRequest);
+
+          // Check if response has error property
+          if (response && (response as any).error) {
+            notify(
+              "Error sending bet request: " + (response as any).error,
+              "error",
+              "x-circle",
+              2500,
+            );
+            failedBets.push(...selectedOdds.value);
+          } else if (response && (response as BetItemType).betId) {
+            // Add successful multi bet to myBetsState
+            const betItem = response as BetItemType;
+            selectedOdds.value = [];
+            window.localStorage.removeItem("selectedOdds");
+            notify(
+              `Bet placed successfully! ${betItem.status}`,
+              "success",
+              "check2-circle",
+              2500,
+            );
+          } else {
+            console.error("Unexpected response structure:", response);
+            notify(
+              "Unexpected response from server",
+              "error",
+              "x-circle",
+              2500,
+            );
+            failedBets.push(...selectedOdds.value);
+          }
+        } catch (error) {
+          console.error("Error sending bet request: ", error);
+          const Error = error as any;
+          console.log("Error--------", Error.response.data);
+          if (Error.response.data.code === 1) {
+            const misMatchingOddsIds =
+              Error.response.data.data.mismatchingOdds?.map(
+                (row: any) => row.oddsId,
+              );
+            const misMatchingOddsNames = Error.response.data.data.rows
+              ?.flatMap((row: any) =>
+                row.odds.map((odd: any) => {
+                  if (misMatchingOddsIds.includes(odd.id)) {
+                    return odd.name;
+                  }
+                }),
+              )
+              .join(", ");
+            console.log("misMatchingOddsNames--------", misMatchingOddsNames);
+            notify(
+              Error.response.data.message + " " + misMatchingOddsNames,
+              "error",
+              "x-circle",
+              2500,
+            );
+          } else {
+            notify(
+              "Error sending bet request: " + (error as Error).message,
+              "error",
+              "x-circle",
+              2500,
+            );
+          }
+          failedBets.push(...selectedOdds.value);
+        }
+      }
+      // Only clear successful bets from selectedOdds
+      // selectedOdds.value = failedBets;
+      if (failedBets.length > 0) {
+        selectedOdds.value = failedBets;
+        window.localStorage.setItem("selectedOdds", JSON.stringify(failedBets));
+      } else {
+        selectedOdds.value = [];
+        window.localStorage.removeItem("selectedOdds");
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (selectedOdds.value.length === 0) {
+      setIsChanged(false);
+      return;
+    }
+    if (!isChanged) {
+      betSlipExpanded.value = true;
+      setIsChanged(true);
+      return;
+    }
+  }, [selectedOdds.value.length, betSlipExpanded.value]);
+
+  useEffect(() => {
+    if (isEditMode && firstInputRef.current) {
+      firstInputRef.current.focus();
+      firstInputRef.current.select();
+    }
+  }, [isEditMode]);
+
+  const handleDragStart = (clientY: number) => {
+    isDraggingRef.current = true;
+    dragStartYRef.current = clientY;
+  };
+
+  const handleDragMove = (clientY: number) => {
+    if (!isDraggingRef.current) return;
+
+    const deltaY = clientY - dragStartYRef.current;
+    // Only collapse if dragging down (positive deltaY) and threshold is met
+    if (deltaY > 80) {
+      betSlipExpanded.value = false;
+      setIsChanged(true);
+      isDraggingRef.current = false;
+    }
+  };
+
+  const handleDragEnd = () => {
+    isDraggingRef.current = false;
+    dragStartYRef.current = 0;
+  };
+
+  // Touch event handlers
+  const handleTouchStart = (e: TouchEvent) => {
+    if (!betSlipExpanded.value) return;
+    handleDragStart(e.touches[0].clientY);
+  };
+
+  const handleTouchMove = (e: TouchEvent) => {
+    if (!isDraggingRef.current) return;
+    // Prevent scrolling while dragging
+    if (e.touches[0].clientY > dragStartYRef.current) {
+      e.preventDefault();
+    }
+    handleDragMove(e.touches[0].clientY);
+  };
+
+  const handleTouchEnd = () => {
+    handleDragEnd();
+  };
+
+  // Mouse event handlers
+  const handleMouseDown = (e: MouseEvent) => {
+    if (!betSlipExpanded.value) return;
+    e.preventDefault();
+    handleDragStart(e.clientY);
+  };
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (!isDraggingRef.current) return;
+    e.preventDefault();
+    handleDragMove(e.clientY);
+  };
+
+  const handleMouseUp = () => {
+    handleDragEnd();
+  };
+
+  // Add global event listeners for drag
+  useEffect(() => {
+    if (!isMobile.value || !betSlipExpanded.value) return;
+
+    const dragHandle = dragHandleRef.current;
+    if (!dragHandle) return;
+
+    // Touch events (passive: false to allow preventDefault)
+    dragHandle.addEventListener("touchstart", handleTouchStart as any, {
+      passive: true,
+    });
+    document.addEventListener("touchmove", handleTouchMove as any, {
+      passive: false,
+    });
+    document.addEventListener("touchend", handleTouchEnd);
+
+    // Mouse events
+    dragHandle.addEventListener("mousedown", handleMouseDown as any);
+    document.addEventListener("mousemove", handleMouseMove as any);
+    document.addEventListener("mouseup", handleMouseUp);
+
+    return () => {
+      dragHandle.removeEventListener("touchstart", handleTouchStart as any);
+      document.removeEventListener("touchmove", handleTouchMove as any);
+      document.removeEventListener("touchend", handleTouchEnd);
+      dragHandle.removeEventListener("mousedown", handleMouseDown as any);
+      document.removeEventListener("mousemove", handleMouseMove as any);
+      document.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [isMobile.value, betSlipExpanded.value]);
+
+  return (
+    <>
+      <div
+        className={`flex flex-col max-h-[calc(100vh-200px)] ${isExpanded ? "rounded-t-[32px]" : "rounded-full border border-[var(--border-color-dark)]"} overflow-hidden w-full text-[var(--text-basic-color)] bg-[var(--background-color)] relative shadow-[-8px_-4px_4px_rgba(0,0,0,0.1)] ${betSlipExpanded.value ? "z-[50]" : "z-45"}`}
+      >
+        {/* Header */}
+        <div
+          className="flex w-full bg-[var(--primary-color)] items-center justify-between px-6 py-3 cursor-pointer"
+          onClick={() => (betSlipExpanded.value = !betSlipExpanded.value)}
+        >
+          <div className="relative flex items-center h-full">
+            <img
+              src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/bet.png`}
+              alt="Bet Slip"
+              className="w-8 h-8"
+            />
+            <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[var(--background-element-dark)] text-[10px] flex items-center justify-center text-white font-bold">
+              {selectedOdds.value.length}
+            </span>
+          </div>
+          <img
+            src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
+            alt="Toggle"
+            className={`w-6 h-6 ${betSlipExpanded.value ? "-rotate-90" : "rotate-90"}`}
+          />
+        </div>
+
+        {/* Expandable content */}
+        <div
+          className={`grid transition-[grid-template-rows] bg-[var(--sub-element-color)] duration-300 ease-in-out ${isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            {/* Bet slip view */}
+            {showContent && selectedBetslipTab.value === "bet-slip" && (
+              <div className="flex flex-col w-full">
+                <div className="flex rounded-b-[4px] p-2 gap-2 justify-center items-center animate-[fade-in_0.3s_ease-out]">
+                  <div className="flex flex-1 gap-2 items-center ">
+                    <img
+                      src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/trash.png`}
+                      alt="remove all"
+                      className="w-4 h-4"
+                      onClick={() => RemoveAllBets()}
+                    />
+                    <div className="w-[1px] h-6 bg-[var(--primary-border-color)]" />
+                    <span className="text-[14px] font-bold">
+                      {t("betSlip")}
+                    </span>
+                    <span className="px-1 py-[2px] rounded-full border-[2px] border-[var(--primary-border-color)] text-[10px] font-bold ml-2">
+                      {selectedOdds.value.length}/30
+                    </span>
+                  </div>
+                  <div className="flex gap-2 items-center">
+                    <img
+                      src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/share.png`}
+                      alt="share"
+                      className="w-4 h-4"
+                    />
+                    <div className="w-[1px] h-6 bg-[var(--primary-border-color)]" />
+                    <img
+                      src={`${BASE_ASSET_PUBLIC_URL}/icons/settings.png`}
+                      alt="settings"
+                      className="w-4 h-4 brightness-0"
+                      onClick={() => setIsOpenedSettings(!isOpenedSettings)}
+                    />
+                  </div>
+                </div>
+                <div
+                  className={
+                    "flex flex-col text-[var(--text-sub-color)] rounded-[8px] overflow-hidden border-[1px] gap-2 bg-[var(--sub-element-secondary)] transition-all duration-300 ease-in-out" +
+                    (isOpenedSettings
+                      ? " max-h-[420px] opacity-100 translate-y-0 block m-2 p-2"
+                      : " max-h-0 opacity-0 -translate-y-2 pointer-events-none none")
+                  }
+                >
+                  <span className="font-bold text-[12px]">
+                    {t("acceptance-of-odds-changes")}
+                  </span>
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px]">
+                        {t("any-odds-change")}
+                      </span>
+                      <img
+                        src={`${BASE_ASSET_PUBLIC_URL}/icons/info.png`}
+                        alt="info"
+                        className="w-3 h-3 brightness-0"
+                      />
+                    </div>
+                    <Switch
+                      checked={anyOddsChange}
+                      onChange={(checked: boolean) => setAnyOddsChange(checked)}
+                      className="bg-[#C2CEE5]"
+                    >
+                      {/* <span className="text-sm">{t("betBuilder")}</span> */}
+                    </Switch>
+                  </div>
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px]">{t("higher-odds")}</span>
+                      <img
+                        src={`${BASE_ASSET_PUBLIC_URL}/icons/info.png`}
+                        alt="info"
+                        className="w-3 h-3 brightness-0"
+                      />
+                    </div>
+                    <Switch
+                      checked={higherOdds}
+                      onChange={(checked: boolean) => setHigherOdds(checked)}
+                      className="bg-[#C2CEE5]"
+                    ></Switch>
+                  </div>
+                </div>
+
+                <div className="w-full flex items-center justify-center">
+                  {selectedOdds.value.length === 0 ? (
+                    <div className="w-full min-h-[114px] flex items-center justify-center">
+                      <span className="text-[12px] font-normal ">
+                        {t("empty")}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="w-full flex flex-col gap-[2px] px-2">
+                      <div className="w-full flex items-center justify-between bg-white/15 rounded-[4px]">
+                        {/* Tablist for bet types */}
+                        <nav
+                          role="tablist"
+                          aria-label="Bet types"
+                          className="flex w-full items-center justify-between px-4 gap-2"
+                        >
+                          {betTypeTabs.map((tab) => (
+                            <button
+                              key={tab.value}
+                              role="tab"
+                              aria-selected={
+                                selectedBetType.value === tab.value
+                              }
+                              onClick={() =>
+                                tab.enabled &&
+                                (selectedBetType.value = tab.value as any)
+                              }
+                              disabled={!tab.enabled}
+                              className={`px-4 py-2 text-[12px] ${selectedBetType.value === tab.value ? "border-b-[2px] border-[var(--background-element-dark)]" : ""} ${!tab.enabled ? "opacity-40 cursor-not-allowed" : ""}`}
+                            >
+                              {tab.label}
+                            </button>
+                          ))}
+                        </nav>
+                      </div>
+
+                      <div className="w-full flex flex-col gap-[2px] transition-[opacity,transform] duration-300 ease-in-out">
+                        {buildingOdds.map((bet, index) => (
+                          <SelectedOddComponent
+                            key={bet.oddsId}
+                            bet={bet}
+                            index={index}
+                            forceUpdate={forceUpdate}
+                            selectedBetType={
+                              selectedBetType.value as "single" | "multi"
+                            }
+                            setForceUpdate={setForceUpdate}
+                          />
+                        ))}
+                      </div>
+
+                      {buildingOdds.length > 0 && (
+                        <>
+                          <div className="w-full flex items-center justify-between px-2 py-2">
+                            <span className=" text-[12px] font-normal">
+                              {t("betbuilderOdds")}
+                            </span>
+                            <span className="text-[var(--primary-color)] text-[14px] font-normal">
+                              {combinedBuildingOdds.toFixed(3)}
+                            </span>
+                          </div>
+
+                          <div className="w-full flex flex-col gap-1 px-2 py-2">
+                            <input
+                              key={`building-${forceUpdate}`}
+                              type="number"
+                              inputMode="numeric"
+                              value={buildingBetAmount?.value?.toString() || ""}
+                              onInput={(e) => {
+                                const value = (e.target as HTMLInputElement)
+                                  .value;
+                                buildingBetAmount.value =
+                                  parseFloat(value) || 0;
+                              }}
+                              placeholder={t("enterStake")}
+                              className="w-full px-2 py-1.5 text-[12px] border-[1px] border-[var(--primary-border-color)] rounded-[4px] placeholder: focus:outline-none focus:border-white/20"
+                            />
+
+                            <div className="flex items-center justify-between text-[12px]">
+                              <span className="">{t("possibleWin")}:</span>
+                              <span className="text-[var(--primary-color)]">
+                                {formatCurrency(
+                                  buildingBetAmount?.value *
+                                    combinedBuildingOdds,
+                                )}
+                              </span>
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      <div className="w-full flex flex-col gap-[2px]">
+                        {nonBuildingOdds.map((bet, index) => (
+                          <SelectedOddComponent
+                            key={bet.oddsId}
+                            bet={bet}
+                            index={index}
+                            forceUpdate={forceUpdate}
+                            selectedBetType={
+                              selectedBetType.value as "single" | "multi"
+                            }
+                            setForceUpdate={setForceUpdate}
+                          />
+                        ))}
+                      </div>
+
+                      {selectedBetType.value === "multi" &&
+                        nonBuildingOdds.length > 0 && (
+                          <>
+                            <div className="w-full flex items-center justify-between px-2 py-2">
+                              <span className=" text-[12px] font-normal">
+                                {t("odds")}
+                              </span>
+                              <span className="text-[var(--primary-color)] text-[14px] font-normal">
+                                {combinedMultipleOdds.toFixed(3)}
+                              </span>
+                            </div>
+
+                            <div className="w-full flex flex-col gap-1 px-2 py-2">
+                              <input
+                                key={`multiple-${forceUpdate}`}
+                                type="number"
+                                inputMode="numeric"
+                                value={multipleBetAmount.value.toString() || ""}
+                                onInput={(e) => {
+                                  const value = (e.target as HTMLInputElement)
+                                    .value;
+                                  multipleBetAmount.value =
+                                    parseFloat(value) || 0;
+                                }}
+                                placeholder={t("enterStake")}
+                                className="w-full px-2 py-1.5 text-[12px] border-[1px] border-[var(--primary-border-color)] rounded-[4px]  focus:outline-none focus:border-[var(--focused-primary-border-color)]"
+                              />
+
+                              <div className="flex items-center justify-between text-[12px]">
+                                <span className="">{t("possibleWin")}:</span>
+                                <span className="text-[var(--primary-color)]">
+                                  {formatCurrency(
+                                    multipleBetAmount.value *
+                                      combinedMultipleOdds,
+                                  )}
+                                </span>
+                              </div>
+                            </div>
+                          </>
+                        )}
+                    </div>
+                  )}
+                </div>
+
+                {selectedBetType.value === "multi" &&
+                  nonBuildingOdds.length > 1 && (
+                    <div
+                      className="flex items-center gap-2 mt-1 cursor-pointer"
+                      onClick={() => (isBonusInfoOpen.value = true)}
+                    >
+                      <img
+                        src={`${BASE_ASSET_PUBLIC_URL}/icons/info.png`}
+                        alt="bonus"
+                        className="w-4 h-4"
+                      />
+                      <span className=" text-[12px]">{t("bonusInfo")}</span>
+                    </div>
+                  )}
+
+                <div className="flex flex-col w-full h-full gap-[2px]">
+                  {xUserId === "" && (
+                    <div className="w-full min-h-[34px] flex items-center justify-center bg-[#AA7F0033] rounded-[4px] py-[9px] px-[5px]">
+                      <div className="flex items-center gap-2 px-[3px]">
+                        <img
+                          className="w-4 flex-shrink-0"
+                          src={`${BASE_ASSET_PUBLIC_URL}/icons/wanning.png`}
+                          alt="lock"
+                        />
+                        <span className="text-[12px] font-normal ">
+                          To place your bet, please{" "}
+                          <span
+                            className={` transition-colors cursor-pointer ${!isMobile.value ? "hover:" : ""}`}
+                            style={{ textDecoration: "underline" }}
+                            onClick={() => {
+                              window.postMessage(
+                                JSON.stringify({
+                                  type: "click",
+                                  target: "loginButton",
+                                }),
+                                "*",
+                              );
+                            }}
+                          >
+                            Sign in
+                          </span>{" "}
+                          or{" "}
+                          <span
+                            className={` transition-colors cursor-pointer ${!isMobile.value ? "hover:" : ""}`}
+                            style={{ textDecoration: "underline" }}
+                            onClick={() => {
+                              window.postMessage(
+                                JSON.stringify({
+                                  type: "click",
+                                  target: "loginButton",
+                                }),
+                                "*",
+                              );
+                            }}
+                          >
+                            Register
+                          </span>
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="w-full p-[5px] bg-white/5 rounded-[4px]">
+                    <div className="flex h-[37px] gap-[2px] items-center justify-center w-full min-w-0">
+                      {isEditMode ? (
+                        <>
+                          <input
+                            ref={firstInputRef}
+                            type="number"
+                            inputMode="numeric"
+                            value={quickAmounts[0]}
+                            onInput={(e) => {
+                              const value = (e.target as HTMLInputElement)
+                                .value;
+                              if (/^\d*\.?\d*$/.test(value)) {
+                                setQuickAmounts([
+                                  parseFloat(value) || 0,
+                                  quickAmounts[1],
+                                  quickAmounts[2],
+                                ]);
+                              }
+                            }}
+                            className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[1px] border-[var(--primary-border-color)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)]"
+                          />
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            value={quickAmounts[1]}
+                            onInput={(e) => {
+                              const value = (e.target as HTMLInputElement)
+                                .value;
+                              if (/^\d*\.?\d*$/.test(value)) {
+                                setQuickAmounts([
+                                  quickAmounts[0],
+                                  parseFloat(value) || 0,
+                                  quickAmounts[2],
+                                ]);
+                              }
+                            }}
+                            className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[2px] border-[var(--primary-border-color)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] focus:bg-white/5"
+                          />
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            value={quickAmounts[2]}
+                            onInput={(e) => {
+                              const value = (e.target as HTMLInputElement)
+                                .value;
+                              if (/^\d*\.?\d*$/.test(value)) {
+                                setQuickAmounts([
+                                  quickAmounts[0],
+                                  quickAmounts[1],
+                                  parseFloat(value) || 0,
+                                ]);
+                              }
+                            }}
+                            className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal bg-white/10 px-[2px] rounded-[4px] border-[1px] border-[var(--primary-border-color)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] focus:bg-white/5"
+                          />
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            onClick={() =>
+                              handleQuickAmountClick(quickAmounts[0])
+                            }
+                            className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] transition-colors border-[1px] border-[var(--primary-border-color)] cursor-pointer ${!isMobile.value ? "" : ""}`}
+                          >
+                            {quickAmounts[0]}
+                          </button>
+                          <button
+                            onClick={() =>
+                              handleQuickAmountClick(quickAmounts[1])
+                            }
+                            className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal border-[1px] border-[var(--primary-border-color)] px-[2px] rounded-[4px] transition-colors cursor-pointer ${!isMobile.value ? "hover:bg-white/20" : ""}`}
+                          >
+                            {quickAmounts[1]}
+                          </button>
+                          <button
+                            onClick={() =>
+                              handleQuickAmountClick(quickAmounts[2])
+                            }
+                            className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal border-[1px] border-[var(--primary-border-color)] px-[2px] rounded-[4px] transition-colors cursor-pointer ${!isMobile.value ? "hover:bg-white/20" : ""}`}
+                          >
+                            {quickAmounts[2]}
+                          </button>
+                        </>
+                      )}
+                      <button
+                        onClick={() => setIsEditMode(!isEditMode)}
+                        className={`flex w-[34px] items-center justify-center h-full border-[1px] border-[var(--primary-border-color)] rounded-[4px] transition-colors cursor-pointer ${!isMobile.value ? "hover:bg-white/20" : ""}`}
+                      >
+                        {isEditMode ? (
+                          <svg
+                            className="w-[18px] h-[18px] "
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M5 13l4 4L19 7"
+                            />
+                          </svg>
+                        ) : (
+                          <img
+                            src={`${BASE_ASSET_PUBLIC_URL}/icons/edit.png`}
+                            alt="edit"
+                            className="w-[18px] h-[18px]"
+                          />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="w-full bg-white/5 rounded-[4px] p-[5px] mb-[20px] relative">
+                    {isLoading && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-white/5 rounded-[4px] z-10">
+                        <Loader />
+                      </div>
+                    )}
+                    <button
+                      onClick={() => {
+                        handleBetNow();
+                      }}
+                      disabled={isLoading || !betable}
+                      className={`w-full h-[36px] px-[10px] rounded-[4px] disabled:opacity-50 disabled:cursor-not-allowed bg-[var(--primary-color)]`}
+                    >
+                      <span className="text-[12px] text-[var(--text-basic-color-dark)] uppercase font-normal ">
+                        {t("betNow")}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};

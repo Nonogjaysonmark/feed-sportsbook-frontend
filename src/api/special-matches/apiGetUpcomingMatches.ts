@@ -1,0 +1,40 @@
+import { tMarket, tParticipant } from "@/types/tEvent";
+import { instance } from "../instance";
+import { tSportResponse } from "../apiGetPrematchSidebar";
+
+export type tGetUpcomingEventIdsResponse = {
+  out: tSportResponse;
+};
+
+type tParam = {
+  from?: number;
+  to?: number;
+};
+
+type tFilters = {
+  sport?: string[];
+  includeLive?: number;
+  includeMarket?: number;
+  // competition?: string;
+};
+
+export const apiGetUpcomingMatches = async (
+  { from, to }: { from?: number; to?: number },
+  filters?: tFilters,
+) => {
+  const body = {
+    ...filters,
+  };
+
+  const response = await instance.get<tGetUpcomingEventIdsResponse>(
+    `cybet/matches/Upcoming`,
+    {
+      params: {
+        from: from?.toString() || "",
+        to: to?.toString() || "",
+      },
+    },
+  );
+
+  return response.data.out;
+};

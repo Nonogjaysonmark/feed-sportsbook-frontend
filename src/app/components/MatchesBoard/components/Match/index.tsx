@@ -1,0 +1,287 @@
+import { FunctionComponent } from "preact";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useLocation } from "wouter-preact";
+import { Market } from "./Market";
+import { linkButtonOnClick } from "@/helpers/linkButtonClick";
+import {
+  currentCompactState,
+  panelCompactState,
+} from "@/state/panelCompactState";
+import { prematchMarkets } from "@/state/prematchMarkets";
+import { liveMarkets } from "@/state/liveMarkets";
+import { storeState } from "@/state/storeState";
+
+interface MatchProps {
+  eventId: number;
+  marketSlug?: string;
+  theme?: "light" | "dark";
+  isLive?: boolean;
+  allowAutoSelect?: boolean; // If true, will auto-select the first market if no marketSlug match is found
+}
+
+export const formatStartTime = (timestamp: number): string => {
+  try {
+    const date = new Date(timestamp);
+    const hours = date.getHours().toString().padStart(2, "0");
+    const minutes = date.getMinutes().toString().padStart(2, "0");
+    return `${hours}:${minutes}`;
+  } catch {
+    return "00:00";
+  }
+};
+
+export const formatStartDate = (timestamp: number): string => {
+  try {
+    const date = new Date(timestamp);
+    const day = date.getDate().toString().padStart(2, "0");
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
+    return `${day}/${month}`;
+  } catch {
+    return "00/00";
+  }
+};
+
+export const Match: FunctionComponent<MatchProps> = ({
+  eventId,
+  marketSlug,
+  theme,
+  isLive = false,
+  allowAutoSelect = false,
+}) => {
+  const event = storeState.value[eventId]?.value;
+
+  const [, setLocation] = useLocation();
+  const live = event?.live;
+
+  const participants = event?.participants || [];
+  const homeTeam = participants[0]?.name || "Team 1";
+  const awayTeam = participants[1]?.name || "Team 2";
+
+  const markets = event?.markets ? Object.values(event?.markets) : [];
+  // const isLive = event?.status === "In progress";
+  const homeGoals =
+    live?.scoreBoard && "goals" in live.scoreBoard
+      ? (live.scoreBoard.goals as { h: number; g: number }).h || 0
+      : 0;
+  const awayGoals =
+    live?.scoreBoard && "goals" in live.scoreBoard
+      ? (live.scoreBoard.goals as { h: number; g: number }).g || 0
+      : 0;
+
+  const getSelectedMarket = (marketSlug: string): string => {
+    if (!isLive) {
+      return (
+        markets?.find(
+          (m) =>
+            prematchMarkets.value[marketSlug]?.marketInfo.id ===
+              m.properties?.id ||
+            m.name
+              .toLocaleLowerCase()
+              .includes(
+                marketSlug === "winner" ? "match result" : marketSlug || "",
+              ) ||
+            m.name?.toLocaleLowerCase().includes(marketSlug || ""),
+        )?.id ||
+        (allowAutoSelect ? markets?.[0]?.id : "") ||
+        ""
+      );
+    } else {
+      return (
+        markets.find(
+          (m) =>
+            liveMarkets.value[marketSlug]?.marketInfo.id === m.properties?.id ||
+            m.name
+              ?.toLocaleLowerCase()
+              .includes(
+                marketSlug === "winner" ? "match result" : marketSlug || "",
+              ) ||
+            m.name?.toLocaleLowerCase().includes(marketSlug || ""),
+        )?.id ||
+        (allowAutoSelect ? markets?.[0]?.id : undefined) ||
+        ""
+      );
+    }
+  };
+
+  // Get winner market (usually the first market)
+  const winnerMarket = getSelectedMarket(
+    marketSlug || "match-result" || "winner",
+  );
+
+  // Get totals market (usually the second market or find by name)
+  // const totalsMarket = markets.find(
+  //   (m) =>
+  //     m.properties?.uni_name?.includes("total_goals") ||
+  //     m.name?.includes("Total Goals"),
+  // );
+
+  // const handicapMarket = markets.find(
+  //   (m) =>
+  //     m.properties?.uni_name?.includes("handicap") ||
+  //     m.name?.includes("Handicap"),
+  // );
+
+  const [compact, setCompact] = useState<number>();
+  const matchRef = useRef<HTMLDivElement>(null);
+  const [rootWidthPx, setRootWidthPx] = useState<number>(0);
+
+  // Track live elapsed seconds and auto-increment every second while live
+  const [liveSeconds, setLiveSeconds] = useState<number | null>(null);
+
+  const parseLiveTime = (t: any): number | null => {
+    if (t == null) return null;
+    if (typeof t === "number") return t;
+    if (typeof t === "string") {
+      const parts = t.split(":").map((p) => parseInt(p, 10));
+      if (parts.length === 2 && !isNaN(parts[0]))
+        return parts[0] * 60 + (isNaN(parts[1]) ? 0 : parts[1]);
+      if (parts.length === 3 && !isNaN(parts[0]))
+        return (
+          parts[0] * 3600 +
+          (isNaN(parts[1]) ? 0 : parts[1]) * 60 +
+          (isNaN(parts[2]) ? 0 : parts[2])
+        );
+      const num = parseInt(t.replace(/\D/g, ""), 10);
+      if (!isNaN(num)) return num * 60;
+    }
+    return null;
+  };
+
+  const formatMMSS = (secs: number) => {
+    const minutes = Math.floor(secs / 60);
+    const seconds = secs % 60;
+    return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+  };
+
+  useEffect(() => {
+    let timer: number | undefined;
+    const raw = (live as any)?.status?.time ?? (live as any)?.scoreBoard?.time;
+    const initial = parseLiveTime(raw);
+    setLiveSeconds(initial);
+    if (initial != null) {
+      timer = window.setInterval(() => {
+        setLiveSeconds((prev) => (prev != null ? prev + 1 : 1));
+      }, 1000) as unknown as number;
+    }
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, [live?.status?.time, (live as any)?.scoreBoard?.time, event?.id]);
+
+  useEffect(() => {
+    if (panelCompactState.value === 1) {
+      currentCompactState.value = compact;
+      setCompact(1);
+    } else if (panelCompactState.value === 3) {
+      currentCompactState.value = compact;
+      setCompact(3);
+    } else {
+      setCompact(currentCompactState.value || 2);
+    }
+  }, [panelCompactState.value]);
+
+  const calculateWidth = useCallback(() => {
+    setRootWidthPx(window.innerWidth);
+  }, []);
+
+  useEffect(() => {
+    const rafId = requestAnimationFrame(() => {
+      calculateWidth();
+    });
+
+    window.addEventListener("resize", calculateWidth);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", calculateWidth);
+    };
+  }, [calculateWidth]);
+
+  useEffect(() => {
+    if (rootWidthPx > 0) {
+      if (rootWidthPx < 1600) {
+        setCompact(1);
+      } else if (rootWidthPx < 1900) {
+        setCompact(2);
+      } else if (rootWidthPx >= 1900) {
+        setCompact(3);
+      }
+    }
+  }, [rootWidthPx]);
+
+  const eventPath = `/event-view/${isLive ? "live" : "pre-match"}/${event?.sport}/${event?.region}/${event?.league}/${event?.id}`;
+
+  return (
+    <div
+      ref={matchRef}
+      className={`flex flex-col md:flex-row w-full cursor-pointer text-[14px] font-bold py-[10px] px-3 border-[1px] ${theme === "dark" ? "bg-[var(--sub-element-color-dark)] border-white/5 text-[var(--text-basic-color-dark)]" : "bg-[var(--sub-element-color)] black/10 text-[var(--text-basic-color)]"}`}
+    >
+      <span
+        className={`${theme === "dark" ? "text-[var(--text-sub-color-dark)]" : "text-[var(--text-sub-color)]"} w-[60px] text-[12px] flex shrink-0 flex-col md:h-full p-[4px] items-center justify-start md:justify-center md:text-right`}
+      >
+        {isLive ? (
+          <span>
+            {liveSeconds != null ? formatMMSS(liveSeconds as number) : "00:00"}
+          </span>
+        ) : (
+          <>
+            <span>{formatStartDate(event?.startDate || 0)}</span>
+            <span>{formatStartTime(event?.startDate || 0)}</span>
+          </>
+        )}
+      </span>
+      <div className="flex flex-col md:flex-row w-full md:w-[calc(100%-60px)] h-full">
+        <div
+          className="flex flex-1 w-full md:max-w-[calc(50%)] px-1 min-w-0 overflow-hidden"
+          onClick={(e) => {
+            linkButtonOnClick(e, eventPath, setLocation);
+          }}
+        >
+          {event?.outright ? (
+            <>
+              <span className="flex flex-1 h-full items-center text-ellipsis overflow-hidden font-bold">
+                OutRight
+              </span>
+            </>
+          ) : (
+            <div className="flex flex-col min-w-0 h-full flex-1">
+              <span className="h-full justify-center truncate text-ellipsis overflow-hidden">
+                {homeTeam}
+              </span>
+              <span className="h-full justify-center truncate text-ellipsis overflow-hidden">
+                {awayTeam}
+              </span>
+            </div>
+          )}
+          <div className="flex flex-col justify-between px-2 items-center py-1 h-full">
+            <span>{homeGoals}</span>
+            <span>{awayGoals}</span>
+          </div>
+        </div>
+
+        <div className="flex gap-2 flex-1 w-full md:min-w-[calc(50%)] md:max-w-[calc(50%)] items-center justify-center">
+          <Market
+            marketId={winnerMarket}
+            single={true}
+            eventId={eventId}
+            theme={theme}
+          />
+          {/* {compact !== 1 && (
+          <Market
+            market={totalsMarket?.market as MarketType}
+            single={false}
+            event={event}
+          />
+        )}
+        {compact === 3 && (
+          <Market
+            market={handicapMarket?.market as MarketType}
+            single={false}
+            event={event}
+          />
+        )} */}
+        </div>
+      </div>
+    </div>
+  );
+};

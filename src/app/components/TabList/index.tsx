@@ -1,0 +1,73 @@
+/** @jsxImportSource preact */
+import { FunctionComponent } from "preact";
+import { useLocation } from "wouter-preact";
+import { isMobile } from "@/state/isMobile";
+import { useTranslate } from "@/shared/i18n/i18n";
+import { useRouteParams } from "@/hooks/useRotueParams";
+import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+
+export const TabList: FunctionComponent = () => {
+  const [location, setLocation] = useLocation();
+  const { t } = useTranslate("navigation");
+  const { pageName } = useRouteParams();
+
+  const onClickLinkButton = (e: MouseEvent, path: string) => {
+    e.stopPropagation();
+    // Check if Control (Windows/Linux) or Cmd (Mac) is pressed
+    if (e.ctrlKey || e.metaKey) {
+      // Open in new tab with hash-based URL
+      const fullUrl = `${window.location.origin}${window.location.pathname}#sportsbook=${path}`;
+      window.open(fullUrl, "_blank");
+    } else {
+      // Normal navigation in same tab
+      setLocation(path);
+    }
+  };
+
+  const tabs = [
+    { id: 1, label: t("sport"), key: "pre-match", route: "/" },
+    {
+      id: 2,
+      label: t("live-betting"),
+      key: "live",
+      route: "event-view/live",
+    },
+  ];
+
+  const isActive = (key: string) => {
+    if (location === "/" && key === "pre-match") return true;
+    return pageName === key;
+  };
+
+  return (
+    <div>
+      <nav className="relative flex min-h-[64px] items-center gap-8 px-4 bg-[var(--sub-element-secondary-dark)]">
+        <img
+          className="h-full items-center object-cover"
+          src={`${BASE_ASSET_PUBLIC_URL}/logo/stoiximan-logo.png`}
+          alt="Logo"
+        />
+        {tabs.map((tab) => {
+          const active = isActive(tab.key);
+          return (
+            <div
+              key={tab.id}
+              onClick={(e) => {
+                onClickLinkButton(e, tab.route);
+              }}
+              className={`relative h-full text-[12px] text-[#FFFFFF] uppercase font-medium transition-colors cursor-pointer
+                ${active ? "font-bold" : ""}
+              `}
+            >
+              {tab.label}
+              {active && (
+                <div className="absolute -bottom-[24px] left-0 right-0 h-[4px] rounded-t-[2px] bg-[var(--primary-color)]" />
+              )}
+            </div>
+          );
+        })}
+      </nav>
+      {/* <div className="h-px bg-[#808080]" /> */}
+    </div>
+  );
+};
