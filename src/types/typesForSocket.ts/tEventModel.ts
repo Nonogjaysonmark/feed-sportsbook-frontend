@@ -10,11 +10,12 @@ import {
 } from "@/shared/utils/types";
 import { OddProperties, OddStatus } from "@/shared/utils/types";
 import { tParticipant } from "../tEvent";
+import { Signal } from "@preact/signals";
 
 export type tOddsModel = {
   oddIdList: string[]; // List of oddIds for this market, to maintain order of odds as provided by server
-  [key: string]:
-    | {
+  [oddId: string]:
+    | Signal<{
         id: string;
         value: number;
         status: string;
@@ -26,7 +27,7 @@ export type tOddsModel = {
           h?: string;
           uuid: string;
         };
-      }
+      }>
     | string[]; // oddId to Odd model mapping, plus the oddIdList
 };
 
@@ -61,7 +62,29 @@ export type tEventModel = {
   sportRadarId: string;
   racing: boolean;
   outright: boolean;
-  markets: Record<string, tMarketModel>; //marketSlug to marketId (uuid)
+  markets: Record<string, Signal<tMarketModel>>; //marketSlug to marketId (uuid)
   marketTotalCount?: number;
   live?: Live;
 };
+
+export type tBetOddsModel = {
+  eId: number;
+  mId: string;
+  status: string;
+  value: number;
+  mv: number;
+};
+
+// export type tBetMarketModel = {
+//   mStatus: Signal<string>;
+//   [oddId: string]: Signal<tBetOddsModel | string>;
+// };
+
+// export type tBetEventModel = {
+//   eStatus: Signal<string>;
+//   [marketId: string]: Signal<tBetMarketModel | string>;
+// };
+
+// export type tOddsStoreModel = {
+//   [eventId: number]: Signal<tBetEventModel>;
+// };

@@ -1,11 +1,5 @@
 import { FunctionComponent } from "preact";
-import {
-  useEffect,
-  useState,
-  useCallback,
-  useRef,
-  useMemo,
-} from "preact/hooks";
+import { useEffect, useState, useCallback, useRef, useMemo } from "preact/hooks";
 import { useLocation } from "wouter-preact";
 import { Select, SelectItem } from "@/app/components/Select/index";
 import { isMobile } from "@/state/isMobile";
@@ -13,24 +7,18 @@ import { useTranslate } from "@/shared/i18n/i18n";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { summarySports } from "@/state/summarySports";
-import {
-  apiGetMatchesBoard,
-  tMatchesBoardResponse,
-} from "@/api/apiGetMatchesBoard";
+import { apiGetMatchesBoard, tMatchesBoardResponse } from "@/api/apiGetMatchesBoard";
 import { MarketTypes } from "@/shared/utils/Market";
 import { Match } from "./components/Match";
 import { prematchMarkets } from "@/state/prematchMarkets";
 import { UpcomingMatchSkeleton } from "../Loading";
 import { storeState } from "@/state/storeState";
-import type {
-  tEventModel,
-  tMarketModel,
-  tOddsModel,
-} from "@/types/typesForSocket.ts/tEventModel";
+import type { tEventModel, tMarketModel, tOddsModel } from "@/types/typesForSocket.ts/tEventModel";
 import type { Odd } from "@/shared/utils/types";
 import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { getAppConfig } from "@/shared/config/appConfig";
+import { loadedSidebarState } from "@/state/loadedSidebarState";
 
 interface props {
   theme?: "light" | "dark";
@@ -41,8 +29,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
   const { sportName, regionName, leagueName } = useRouteParams();
   const [, setLocation] = useLocation();
   const [selectedMarketSlug, setSelectedMarketSlug] = useState<string>(
-    summarySports.value.config.find((s) => s.sport === sportName)?.markets?.[0]
-      ?.market || "",
+    summarySports.value.config.find((s) => s.sport === sportName)?.markets?.[0]?.market || "",
   );
   const [loading, setLoading] = useState(true);
   const [compact, setCompact] = useState<number>();
@@ -52,21 +39,17 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
   const { baseTheme } = getAppConfig();
   const eventIds =
     Object.values(
-      summarySports.value?.data?.[sportName || ""]?.[regionName || ""]?.[
-        leagueName || ""
-      ] || {},
+      summarySports.value?.data?.[sportName || ""]?.[regionName || ""]?.[leagueName || ""] || {},
     )?.map((m) => m?.id) || ([] as number[]);
 
   useEffect(() => {
     setSelectedMarketSlug(
-      summarySports.value.config.find((s) => s.sport === sportName)
-        ?.markets?.[0]?.market || "",
+      summarySports.value.config.find((s) => s.sport === sportName)?.markets?.[0]?.market || "",
     );
   }, [sportName, summarySports.value.config.length]);
 
   const selectedMarkets =
-    summarySports.value.config.find((s) => s.sport === sportName)?.markets ||
-    [];
+    summarySports.value.config.find((s) => s.sport === sportName)?.markets || [];
 
   // All regions (with leagues) for the selected sport
   // const sportRegions = useMemo(() => {
@@ -82,8 +65,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
   //   );
   // }, [summarySports.value, sportName, regionName]);
 
-  const [selectedleagueNameLocal, setSelectedleagueNameLocal] =
-    useState<string>(leagueName || "");
+  const [selectedleagueNameLocal, setSelectedleagueNameLocal] = useState<string>(leagueName || "");
 
   useEffect(() => {
     setSelectedleagueNameLocal(leagueName || "");
@@ -129,24 +111,18 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
       !regionName ||
       !leagueName ||
       Object.keys(
-        summarySports.value.data[sportName || ""]?.[regionName || ""]?.[
-          leagueName || ""
-        ] || {},
+        summarySports.value.data[sportName || ""]?.[regionName || ""]?.[leagueName || ""] || {},
       ).length === 0
     )
       return;
     try {
       const eventIds: number[] =
         Object.values(
-          summarySports.value.data[sportName || ""]?.[regionName || ""]?.[
-            leagueName || ""
-          ] || {},
+          summarySports.value.data[sportName || ""]?.[regionName || ""]?.[leagueName || ""] || {},
         ).map((m) => m.id) || ([] as number[]);
 
       const res = await apiGetMatches(eventIds);
-      const newEvents = res.sort(
-        (a, b) => (a.startDate ?? 0) - (b.startDate ?? 0),
-      );
+      const newEvents = res.sort((a, b) => (a.startDate ?? 0) - (b.startDate ?? 0));
 
       newEvents.forEach((event) => storeEvent(event));
     } catch (error) {
@@ -161,9 +137,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
       !regionName ||
       !leagueName ||
       Object.keys(
-        summarySports.value.data[sportName || ""]?.[regionName || ""]?.[
-          leagueName || ""
-        ] || {},
+        summarySports.value.data[sportName || ""]?.[regionName || ""]?.[leagueName || ""] || {},
       ).length === 0
     )
       return;
@@ -184,9 +158,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
       regionName &&
       leagueName &&
       Object.keys(
-        summarySports.value.data[sportName || ""]?.[regionName || ""]?.[
-          leagueName || ""
-        ] || {},
+        summarySports.value.data[sportName || ""]?.[regionName || ""]?.[leagueName || ""] || {},
       ).length > 0 &&
       loading
     ) {
@@ -200,7 +172,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
         }
       })();
     }
-  }, [summarySports.value, leagueName]);
+  }, [loadedSidebarState.value, leagueName]);
 
   return (
     <div
@@ -272,8 +244,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
             {selectedMarkets.map((m) => {
               const isSelected = selectedMarketSlug === m.market;
               const label =
-                prematchMarkets.value[m.market || ""]?.marketInfo
-                  ?.name_template || m.market;
+                prematchMarkets.value[m.market || ""]?.marketInfo?.name_template || m.market;
               return (
                 <button
                   role="tab"
@@ -314,7 +285,12 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
           eventIds
             // .filter((event: any) => !event.outright)
             .map((eventId: number) => (
-              <Match key={eventId} eventId={eventId} theme={theme} />
+              <Match
+                key={eventId}
+                eventId={eventId}
+                marketSlug={selectedMarketSlug}
+                theme={theme}
+              />
             ))
         )}
       </div>

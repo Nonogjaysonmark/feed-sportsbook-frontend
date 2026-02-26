@@ -22,10 +22,7 @@ const marketLabels = {
 export const UpcomingMatches: FunctionComponent = () => {
   const { t } = useTranslate("liveCalendar");
 
-  const timeFilterOptions: Record<
-    number,
-    { id: number; name: string; value: number }
-  > = {
+  const timeFilterOptions: Record<number, { id: number; name: string; value: number }> = {
     1: { id: 1, name: "3 hours", value: 3 },
     2: { id: 2, name: "12 hours", value: 12 },
     3: { id: 3, name: "24 hours", value: 24 },
@@ -40,6 +37,7 @@ export const UpcomingMatches: FunctionComponent = () => {
   >([]);
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
   const [loadedSports, setLoadedSports] = useState<string[]>([]);
+  const [loadingSumary, setLoadingSummary] = useState<boolean>(false);
 
   const filteredMatchesByTime = useMemo(() => {
     if (!selectedSport || !data[selectedSport]) return [];
@@ -71,6 +69,7 @@ export const UpcomingMatches: FunctionComponent = () => {
       try {
         setLoading(true);
         setLoadingMatches(true);
+        setLoadingSummary(true);
         const res = await apiGetUpcomingMatches(
           {
             from: new Date().getTime(),
@@ -84,12 +83,7 @@ export const UpcomingMatches: FunctionComponent = () => {
         setUpcomingSummaryCount(
           Object.keys(res).map((s) => ({
             count: Object.values(res?.[s]).reduce(
-              (acc, r) =>
-                acc +
-                Object.values(r).reduce(
-                  (acc, l) => acc + Object.keys(l).length,
-                  0,
-                ),
+              (acc, r) => acc + Object.values(r).reduce((acc, l) => acc + Object.keys(l).length, 0),
               0,
             ),
             name: s,
@@ -101,17 +95,18 @@ export const UpcomingMatches: FunctionComponent = () => {
       } finally {
         setLoading(false);
         // setLoadingMatches(false);
+        setLoadingSummary(false);
       }
     })();
   }, []);
 
   useEffect(() => {
+    if (loadingSumary) {
+      setLoadingMatches(false);
+      return;
+    }
     (async () => {
-      if (
-        selectedSport &&
-        data[selectedSport] &&
-        !loadedSports.includes(selectedSport)
-      ) {
+      if (selectedSport && data[selectedSport] && !loadedSports.includes(selectedSport)) {
         const promises = Object.keys(data[selectedSport]).map(async (r) => {
           const eventsTemp: Record<number, { l: string }> = {};
           const eventIds = Object.keys(data[selectedSport][r]).flatMap((l) =>
@@ -146,7 +141,7 @@ export const UpcomingMatches: FunctionComponent = () => {
         // const results = await Promise.all(pro);
       }
     })();
-  }, [selectedSport, upcomingSummaryCount]);
+  }, [selectedSport, upcomingSummaryCount, loadingSumary]);
 
   return (
     <div className={`flex flex-col w-full ${isMobile ? "" : "p-2"} min-h-0`}>
@@ -184,11 +179,7 @@ export const UpcomingMatches: FunctionComponent = () => {
               Show matches in:
             </SelectItem>
             {Object.values(timeFilterOptions).map((option) => (
-              <SelectItem
-                key={option.id}
-                value={option.id}
-                className="hover:bg-black/15"
-              >
+              <SelectItem key={option.value} value={option.value} className="hover:bg-black/15">
                 {option.name}
               </SelectItem>
             ))}
@@ -197,9 +188,7 @@ export const UpcomingMatches: FunctionComponent = () => {
         <div className="flex w-full pb-[10px]">
           <SportsList
             sportsData={upcomingSummaryCount}
-            selectedSport={
-              selectedSport || upcomingSummaryCount[0]?.slug || "soccer"
-            }
+            selectedSport={selectedSport || upcomingSummaryCount[0]?.slug || "soccer"}
             onSelectSport={setSelectedSport}
             theme="dark"
             loading={loading}
@@ -209,19 +198,13 @@ export const UpcomingMatches: FunctionComponent = () => {
       {loadingMatches ? (
         <UpcomingMatchesLoader matchesCount={4} />
       ) : (
-        <div
-          className={`flex flex-col w-full gap-1 ${
-            isMobile.value ? "" : "overflow-y-auto"
-          }`}
-        >
+        <div className={`flex flex-col w-full gap-1 ${isMobile.value ? "" : "overflow-y-auto"}`}>
           <div
             className="flex flex-col gap-[2px] w-full h-full scrollbar-none"
             style={{ height: "-webkit-fill-available" }}
           >
             <div className="flex w-full rounded-[4px] h-[36px] bg-[var(--sub-element-secondary)] gap-[2px] pl-3 pr-[6px] items-center">
-              <div className="font-bold text-[11px] w-[60px]">
-                {t("Matches")}
-              </div>
+              <div className="font-bold text-[11px] w-[60px]">{t("Matches")}</div>
               <div className="flex flex-1">
                 <Select
                   value={selectedMarket}
@@ -237,11 +220,7 @@ export const UpcomingMatches: FunctionComponent = () => {
                   }}
                 >
                   {marketSelectOptions.map((market) => (
-                    <SelectItem
-                      key={market}
-                      value={market}
-                      className="hover:bg-black/15"
-                    >
+                    <SelectItem key={market} value={market} className="hover:bg-black/15">
                       {market}
                     </SelectItem>
                   ))}
@@ -253,20 +232,18 @@ export const UpcomingMatches: FunctionComponent = () => {
                 } rounded-r-[4px] overflow-hidden h-full bg-white/15 gap-[2px] items-center justify-end`}
               >
                 <div
-                  className={`flex py-1 ${
-                    isMobile.value ? "w-full" : "w-full"
-                  } h-full gap-[1px]`}
+                  className={`flex py-1 ${isMobile.value ? "w-full" : "w-full"} h-full gap-[1px]`}
                 >
-                  {marketLabels[
-                    selectedMarket as keyof typeof marketLabels
-                  ].map((label: string) => (
-                    <div
-                      key={label}
-                      className="flex text-[11px] w-full h-full rounded-lg border-[1px] border-[var(--border-color)] bg-white/20 items-center justify-center"
-                    >
-                      {label}
-                    </div>
-                  ))}
+                  {marketLabels[selectedMarket as keyof typeof marketLabels].map(
+                    (label: string) => (
+                      <div
+                        key={label}
+                        className="flex text-[11px] w-full h-full rounded-lg border-[1px] border-[var(--border-color)] bg-white/20 items-center justify-center"
+                      >
+                        {label}
+                      </div>
+                    ),
+                  )}
                 </div>
               </div>
             </div>
@@ -275,10 +252,7 @@ export const UpcomingMatches: FunctionComponent = () => {
                 // const selectedMarketId =
                 //   match.markets[selectedMarket].marketId;
                 return (
-                  <div
-                    className="flex w-full h-full"
-                    style={{ height: "-webkit-fill-available" }}
-                  >
+                  <div className="flex w-full h-full" style={{ height: "-webkit-fill-available" }}>
                     <UpcomingMatchComponent
                       key={match}
                       eventId={match}

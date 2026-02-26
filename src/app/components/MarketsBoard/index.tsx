@@ -17,10 +17,7 @@ import { apiGetMatchData } from "@/api/apiGetMatchData";
 import { apiGetMarketGroups } from "@/api/apiGetMarketGroups";
 import { storeEvent } from "@/helpers/storeEvent";
 import { storeState } from "@/state/storeState";
-import {
-  tEventModel,
-  tMarketModel,
-} from "@/types/typesForSocket.ts/tEventModel";
+import { tEventModel, tMarketModel } from "@/types/typesForSocket.ts/tEventModel";
 import slugify from "slugify";
 
 interface markteGroupType {
@@ -40,29 +37,22 @@ export const MarketsBoard: FunctionComponent = () => {
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(true);
   const tabListRef = useRef<HTMLDivElement>(null);
-  const { pageName, sportName, regionName, leagueName, eventId, sportName2 } =
-    useRouteParams();
+  const { pageName, sportName, regionName, leagueName, eventId, sportName2 } = useRouteParams();
   const [marketGroups, setMarketGroups] = useState<any>(null);
   // const [selectedGroupMarkets, setSelectedGroupMarkets] = useState<
   //   tMarketModel[]
   // >([]); //markets to display
-  const [marketsByGroup, setMarketsByGroup] = useState<
-    Record<number, tMarketModel[]>
-  >({});
+  const [marketsByGroup, setMarketsByGroup] = useState<Record<number, tMarketModel[]>>({});
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState<boolean>(true);
-  const [searchResultMarkets, setSearchResultMarkets] = useState<
-    tMarketModel[]
-  >([]);
+  const [searchResultMarkets, setSearchResultMarkets] = useState<tMarketModel[]>([]);
   const inFlight = useRef(false);
   const theme = pageName === "live" ? "dark" : "light";
   const [liveSeconds, setLiveSeconds] = useState<number | null>(null);
 
-  const eventData = eventId
-    ? storeState.value[parseInt(eventId)]?.value
-    : ({} as tEventModel);
+  const eventData = eventId ? storeState.value[parseInt(eventId)]?.value : ({} as tEventModel);
   const live = eventData?.live;
-  const markets = Object.values(eventData?.markets ?? {}) || [];
+  const markets = Object.values(eventData?.markets ?? {}).map((sig) => sig.value) || [];
 
   const parseLiveTime = (t: any): number | null => {
     if (t == null) return null;
@@ -73,9 +63,7 @@ export const MarketsBoard: FunctionComponent = () => {
         return parts[0] * 60 + (isNaN(parts[1]) ? 0 : parts[1]);
       if (parts.length === 3 && !isNaN(parts[0]))
         return (
-          parts[0] * 3600 +
-          (isNaN(parts[1]) ? 0 : parts[1]) * 60 +
-          (isNaN(parts[2]) ? 0 : parts[2])
+          parts[0] * 3600 + (isNaN(parts[1]) ? 0 : parts[1]) * 60 + (isNaN(parts[2]) ? 0 : parts[2])
         );
       const num = parseInt(t.replace(/\D/g, ""), 10);
       if (!isNaN(num)) return num * 60;
@@ -105,21 +93,12 @@ export const MarketsBoard: FunctionComponent = () => {
     return () => {
       if (timer) clearInterval(timer);
     };
-  }, [
-    live?.status?.time,
-    (live as any)?.clock,
-    eventData?.id,
-    (live as any)?.scoreBoard?.time,
-  ]);
+  }, [live?.status?.time, (live as any)?.clock, eventData?.id, (live as any)?.scoreBoard?.time]);
 
-  const sortMarketsBySort = (
-    markets: tMarketModel[] | undefined,
-  ): tMarketModel[] =>
+  const sortMarketsBySort = (markets: tMarketModel[] | undefined): tMarketModel[] =>
     (markets ?? []).sort((a, b) => a.properties?.sort - b.properties?.sort);
 
-  const sortMarketsByGroup = (
-    grouped: Record<number, tMarketModel[]> | undefined,
-  ): void => {
+  const sortMarketsByGroup = (grouped: Record<number, tMarketModel[]> | undefined): void => {
     if (!grouped) return;
     (Object.values(grouped) as tMarketModel[][]).forEach((arr) =>
       arr.sort((a, b) => a.properties?.sort - b.properties?.sort),
@@ -181,10 +160,11 @@ export const MarketsBoard: FunctionComponent = () => {
     (async () => {
       try {
         const res: any = await apiGetMarketGroups(
-          slugify(
-            sportName2 && pageName === "special" ? sportName2 : sportName || "",
-            { lower: true, strict: true, trim: true },
-          ),
+          slugify(sportName2 && pageName === "special" ? sportName2 : sportName || "", {
+            lower: true,
+            strict: true,
+            trim: true,
+          }),
         );
         setMarketGroups(res as markteGroupType[]);
       } catch (error) {
@@ -251,10 +231,9 @@ export const MarketsBoard: FunctionComponent = () => {
 
   useEffect(() => {
     if (searchQuery) {
-      const filteredMarkets = Object.values(eventData?.markets)?.filter(
-        (market) =>
-          market.name.toLowerCase().includes(searchQuery.toLowerCase()),
-      );
+      const filteredMarkets = Object.values(eventData?.markets ?? {})
+        .map((sig) => sig.value)
+        .filter((market) => market.name.toLowerCase().includes(searchQuery.toLowerCase()));
       setSearchResultMarkets(sortMarketsBySort(filteredMarkets));
     }
   }, [searchQuery]);
@@ -263,8 +242,7 @@ export const MarketsBoard: FunctionComponent = () => {
     if (!tabListRef.current) return;
     const scrollAmount = 200;
     const newScrollLeft =
-      tabListRef.current.scrollLeft +
-      (direction === "right" ? scrollAmount : -scrollAmount);
+      tabListRef.current.scrollLeft + (direction === "right" ? scrollAmount : -scrollAmount);
     tabListRef.current.scrollTo({ left: newScrollLeft, behavior: "smooth" });
   };
 
@@ -299,9 +277,7 @@ export const MarketsBoard: FunctionComponent = () => {
                 {eventData?.status === "Finished" ? (
                   "Finished"
                 ) : eventData?.status === "Coverage lost" || !eventData ? (
-                  <span className="py-1 px-2">
-                    This event is no longer available
-                  </span>
+                  <span className="py-1 px-2">This event is no longer available</span>
                 ) : liveSeconds != null ? (
                   formatMMSS(liveSeconds as number)
                 ) : (
@@ -342,18 +318,14 @@ export const MarketsBoard: FunctionComponent = () => {
               <div className="flex w-full bg-[var(--sub-element-secondary-dark)] justify-center h-[1px]" />
               <div className="flex w-[448px] gap-8 items-center justify-center">
                 <div className="flex items-center gap-2">
-                  <img
-                    src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/yellow-card.png`}
-                  />
+                  <img src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/yellow-card.png`} />
                   <span className="text-[14px]">
                     {(live?.scoreBoard as any)?.yellows?.h ?? 0} -{" "}
                     {(live?.scoreBoard as any)?.yellows?.g ?? 0}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <img
-                    src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/corner.png`}
-                  />
+                  <img src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/corner.png`} />
                   <span className="text-[14px]">
                     {(live?.scoreBoard as any)?.corners?.h ?? 0} -{" "}
                     {(live?.scoreBoard as any)?.corners?.g ?? 0}
@@ -476,9 +448,7 @@ export const MarketsBoard: FunctionComponent = () => {
                       `${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
                     }`}
                   >
-                    <span className="text-[14px] leading-[36px]">
-                      {tMarkets("all")}
-                    </span>
+                    <span className="text-[14px] leading-[36px]">{tMarkets("all")}</span>
                     {activeTab === 0 && (
                       <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--primary-color)]"></span>
                     )}
@@ -498,9 +468,7 @@ export const MarketsBoard: FunctionComponent = () => {
                             `${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
                           }`}
                         >
-                          <span className="text-[14px] leading-[36px]">
-                            {tab.name}
-                          </span>
+                          <span className="text-[14px] leading-[36px]">{tab.name}</span>
                           {marketsByGroup[tab.id]?.length > 0 && (
                             <sup className="text-[9px] text-white/60 ml-0.5 leading-none">
                               {marketsByGroup[tab.id]?.length}
@@ -562,7 +530,7 @@ export const MarketsBoard: FunctionComponent = () => {
                 className={`flex items-center justify-center w-full py-4 ${theme === "dark" ? "bg-[var(--sub-element-secondary-dark)]" : "bg-[var(--sub-element-secondary)]"} rounded-[4px]`}
               >
                 <span
-                  className={`text-[14px] ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`}
+                  className={`text-[14px] w-full text-center ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`}
                 >
                   There is no available market for this event
                 </span>

@@ -7,6 +7,7 @@ import {
 import { isMobile } from "@/state/isMobile";
 import { tEvent, tOdd } from "@/types/tEvent";
 import { storeState } from "@/state/storeState";
+import { Signal } from "@preact/signals";
 
 interface LiveCalendarMarketProps {
   market: string;
@@ -24,12 +25,12 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
     if (!isWinner) return name.includes(market.toLowerCase());
     return ["winner", "match result"].some((s) => name.includes(s));
   });
-  const column = MarketData?.properties?.column || 3;
+  const column = MarketData?.value?.properties?.column || 3;
   const isTwoColumn = column === 2;
-  const oddsIdList = MarketData?.odds.oddIdList || [];
-  const odd1 = MarketData?.odds[oddsIdList[0]] as tOdd;
-  const odd2 = MarketData?.odds[oddsIdList[1]] as tOdd;
-  const odd3 = MarketData?.odds[oddsIdList[2]] as tOdd;
+  const oddsIdList = MarketData?.value?.odds.oddIdList || [];
+  const odd1 = (MarketData?.value?.odds[oddsIdList[0]] as Signal<tOdd>)?.value;
+  const odd2 = (MarketData?.value?.odds[oddsIdList[1]] as Signal<tOdd>)?.value;
+  const odd3 = (MarketData?.value?.odds[oddsIdList[2]] as Signal<tOdd>)?.value;
 
   return (
     <div className="flex gap-2 h-[36px] w-full items-center cursor-pointer">
@@ -39,12 +40,12 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
           odd1 &&
           handleClickOdd({
             eventId: event.id,
-            marketId: MarketData?.id || "",
-            marketName: MarketData?.name || "",
+            marketId: MarketData?.value?.id || "",
+            marketName: MarketData?.value?.name || "",
             participants: event.participants || [],
             startDate: event.startDate || 0,
-            oddId: odd1.properties?.uuid || "",
-            oddName: odd1.name || "",
+            oddId: odd1?.properties?.uuid || "",
+            oddName: odd1?.name || "",
             sportSlug: event.sport || "",
           })
         }
@@ -68,12 +69,12 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
               odd2 &&
               handleClickOdd({
                 eventId: event.id,
-                marketId: MarketData?.id || "",
-                marketName: MarketData?.name || "",
+                marketId: MarketData?.value?.id || "",
+                marketName: MarketData?.value?.name || "",
                 participants: event.participants || [],
                 startDate: event.startDate || 0,
                 oddId: odd2.properties.uuid,
-                oddName: odd2.name,
+                oddName: odd2?.name || "",
                 sportSlug: event.sport || "",
               })
             }
@@ -92,12 +93,12 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
           (isTwoColumn ? odd2 : odd3) &&
           handleClickOdd({
             eventId: event.id,
-            marketId: MarketData?.id || "",
-            marketName: MarketData?.name || "",
+            marketId: MarketData?.value?.id || "",
+            marketName: MarketData?.value?.name || "",
             participants: event.participants || [],
             startDate: event.startDate || 0,
-            oddId: (isTwoColumn ? odd2 : odd3).properties.uuid,
-            oddName: (isTwoColumn ? odd2 : odd3).name,
+            oddId: (isTwoColumn ? odd2 : odd3)?.properties.uuid || "",
+            oddName: (isTwoColumn ? odd2 : odd3)?.name || "",
             sportSlug: event.sport || "",
           })
         }

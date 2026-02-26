@@ -6,8 +6,10 @@ import { selectedOdds } from "@/state/betState";
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { useMemo, useState } from "preact/compat";
-import { storeState } from "@/state/storeState";
+import { oddsStoreState, storeState } from "@/state/storeState";
 import { getOddsValue } from "@/helpers/getOddsValue";
+import { computed } from "@preact/signals";
+import { removeFromOddsStore } from "@/helpers/storeEvent";
 
 interface SelectedOddComponentProps {
   bet: SelectedOddType;
@@ -17,20 +19,17 @@ interface SelectedOddComponentProps {
   setForceUpdate: (updater: (prev: number) => number) => void;
 }
 
-export const SelectedOddComponent: FunctionComponent<
-  SelectedOddComponentProps
-> = ({ bet, index, forceUpdate, selectedBetType, setForceUpdate }) => {
+export const SelectedOddComponent: FunctionComponent<SelectedOddComponentProps> = ({
+  bet,
+  index,
+  forceUpdate,
+  selectedBetType,
+  setForceUpdate,
+}) => {
   const { t } = useTranslate("betslip");
-  const oddsValue = useMemo(() => {
+  const oddsValue = computed(() => {
     return getOddsValue(bet.eventId, bet.marketId, bet.oddsId);
-  }, [
-    bet.eventId,
-    bet.marketId,
-    bet.oddsId,
-    storeState.value[bet.eventId]?.value.markets[bet.marketId]?.odds[
-      bet.oddsId
-    ],
-  ]);
+  });
 
   const calculatePossibleWin = (stake: number, odds: number): number => {
     return stake * odds;
@@ -38,6 +37,7 @@ export const SelectedOddComponent: FunctionComponent<
 
   const onRemove = (id: string) => {
     selectedOdds.value = selectedOdds.value.filter((bet) => bet.oddsId !== id);
+    removeFromOddsStore([id]);
   };
 
   const handleCopyStakeToAll = (stake: number) => {
@@ -50,11 +50,11 @@ export const SelectedOddComponent: FunctionComponent<
     setForceUpdate((prev) => prev + 1);
   };
 
-  const possibleWin = calculatePossibleWin(bet.amount, oddsValue);
+  const possibleWin = calculatePossibleWin(bet.amount, oddsValue.value);
 
   return (
     <div
-      className={`flex flex-col w-full bg-[var(--background-element)] border-[1px] p-2 border-[var(--border-color)] rounded-[12px] animate-[fade-in_0.3s_ease-out]`}
+      className={`flex flex-col w-full bg-[var(--sub-element-secondary)] border-[1px] p-2 border-[var(--border-color)] rounded-[12px] animate-[fade-in_0.3s_ease-out]`}
     >
       <div
         className={`w-full rounded-[4px] flex flex-col gap-1 overflow-hidden relative ${bet.isBuilding ? "border-l-[2px] border-[var(--primary-color)]" : ""}`}
@@ -74,7 +74,7 @@ export const SelectedOddComponent: FunctionComponent<
               />
             </button>
             <span className="text-[var(--primary-color)] text-[12px] font-normal">
-              {oddsValue.toFixed(2)}
+              {oddsValue.value.toFixed(2)}
             </span>
           </div>
         </div>
@@ -86,9 +86,7 @@ export const SelectedOddComponent: FunctionComponent<
               className={`w-5 h-5 rounded-[2px] ${bet.selectedBank ? "bg-[var(--primary-color)] text-black" : "bg-[var(--background-element)] "}`}
               onClick={(e) => {
                 e.stopPropagation();
-                const idx = selectedOdds.value.findIndex(
-                  (o) => o.oddsId === bet.oddsId,
-                );
+                const idx = selectedOdds.value.findIndex((o) => o.oddsId === bet.oddsId);
                 if (idx !== -1) {
                   // toggle on the item in the shared state and replace the array to trigger reactivity
                   selectedOdds.value[idx] = {
@@ -152,9 +150,7 @@ export const SelectedOddComponent: FunctionComponent<
             </div>
             <div className="flex items-center justify-between text-[12px]">
               <span className="">{t("possibleWin")}:</span>
-              <span className="text-[var(--primary-color)]">
-                {possibleWin.toFixed(2)}₺
-              </span>
+              <span className="text-[var(--primary-color)]">{possibleWin.toFixed(2)}₺</span>
             </div>
           </div>
         )}

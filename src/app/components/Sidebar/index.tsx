@@ -14,6 +14,7 @@ import { liveMarkets } from "@/state/liveMarkets";
 import { ComponentLoader } from "../Loading/ComponentLoader";
 import { apiGetMarketsDetails } from "@/api/apiGetMarketsDetails";
 import { tMarket } from "@/types/tMarket";
+import { loadedSidebarState } from "@/state/loadedSidebarState";
 
 export const Sidebar: FunctionComponent = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -59,12 +60,10 @@ export const Sidebar: FunctionComponent = () => {
         return;
       try {
         setLoading(true);
-        const [res1, res2] = await Promise.all([
-          apiGetPrematchSidebar(),
-          apiGetLiveSidebar(),
-        ]);
+        const [res1, res2] = await Promise.all([apiGetPrematchSidebar(), apiGetLiveSidebar()]);
         summarySports.value = res1;
         summarySportsLive.value = res2;
+
         // prematchCount.value = res1.reduce(
         //   (acc, curr) => acc + curr.matchCount,
         //   0,
@@ -76,6 +75,7 @@ export const Sidebar: FunctionComponent = () => {
         setLoading(false);
       } finally {
         setLoading(false);
+        loadedSidebarState.value = true;
       }
     })();
   }, []);
@@ -106,13 +106,15 @@ export const Sidebar: FunctionComponent = () => {
         apiGetMarketsDetails("inPlay", uniqueLive),
       ]);
 
-      prematchMarkets.value = Object.fromEntries(
-        res1.map((m) => [m.marketSlug, m]),
-      ) as Record<string, tMarket>;
+      prematchMarkets.value = Object.fromEntries(res1.map((m) => [m.marketSlug, m])) as Record<
+        string,
+        tMarket
+      >;
 
-      liveMarkets.value = Object.fromEntries(
-        res2.map((m) => [m.marketSlug, m]),
-      ) as Record<string, tMarket>;
+      liveMarkets.value = Object.fromEntries(res2.map((m) => [m.marketSlug, m])) as Record<
+        string,
+        tMarket
+      >;
     })();
   }, [
     Object.keys(summarySports.value.config).length,
@@ -141,11 +143,7 @@ export const Sidebar: FunctionComponent = () => {
 
             <SpecialNavigation />
             {loading ? (
-              <PrematchLoader
-                sportsCount={3}
-                regionsPerSport={5}
-                competitionsPerRegion={2}
-              />
+              <PrematchLoader sportsCount={3} regionsPerSport={5} competitionsPerRegion={2} />
             ) : (
               <>
                 <PrematchSportsNavigation />

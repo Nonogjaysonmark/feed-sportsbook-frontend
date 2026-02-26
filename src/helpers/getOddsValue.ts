@@ -1,13 +1,16 @@
-import { Odd } from "@/shared/utils/types";
 import { storeState } from "@/state/storeState";
-import { tOdd } from "@/types/tEvent";
+import { Signal } from "@preact/signals";
 
 export const getOddsValue = (
   eventId: number,
   marketId: string,
   oddId: string,
 ): number => {
-  const odd = storeState.value[eventId]?.value.markets[marketId]?.odds[oddId];
-  // Return the value if it exists, or fallback to 0
-  return odd ? (odd as tOdd).value || 0 : 0;
+  const marketSig = storeState.value[eventId]?.value?.markets?.[marketId];
+  const odds = marketSig?.value?.odds;
+  const oddSig = odds?.[oddId];
+  if (oddSig && typeof oddSig === "object" && "value" in oddSig) {
+    return (oddSig as Signal<{ value: number }>).value?.value ?? 1;
+  }
+  return 1;
 };

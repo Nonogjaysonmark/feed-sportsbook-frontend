@@ -24,12 +24,6 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
   loading = false,
   isLive = false,
 }) => {
-  console.log(
-    "Rendering SportsList with data:",
-    sportsData,
-    "Selected Sport:",
-    selectedSport,
-  );
   const { t: tAlt } = useTranslate("alt");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState<boolean>(false);
@@ -100,8 +94,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
             isMobile.value ? "h-[64px]" : "h-[32px]"
           }`}
           style={{
-            background:
-              "linear-gradient(to right, var(--background-color), #00000000)",
+            background: "linear-gradient(to right, var(--background-color), #00000000)",
           }}
         >
           <img
@@ -122,7 +115,11 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
         }}
       >
         {sportsData
-          .filter((sport) => sport.count > 0)
+          .filter((sport) => {
+            if (isLive) {
+              return summarySportsLive.value.counts[sport.name]?.total > 0;
+            } else return summarySports.value.counts[sport.name]?.total > 0;
+          })
           .map((sport) => (
             <div
               key={sport.name}
@@ -183,9 +180,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
                 </span>
               </div>
             )} */}
-              <span className="text-[12px] truncate w-full block text-center">
-                {sport.name}
-              </span>
+              <span className="text-[12px] truncate w-full block text-center">{sport.name}</span>
             </div>
           ))}
       </div>
@@ -202,8 +197,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
             isMobile.value ? "h-[64px]" : "h-[32px]"
           }`}
           style={{
-            background:
-              "linear-gradient(to left, var(--background-color), #00000000)",
+            background: "linear-gradient(to left, var(--background-color), #00000000)",
           }}
         >
           <img

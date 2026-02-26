@@ -7,7 +7,7 @@ import { isOpenedMyBet } from "@/state/betState";
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { getAppConfig } from "@/shared/config/appConfig";
-import { betHistoryState, totalPagesState } from "@/state/betHistoryState";
+import { betHistoryState, currentPageState, totalPagesState } from "@/state/betHistoryState";
 
 export const OpenBets: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -45,7 +45,7 @@ export const OpenBets: FunctionComponent = () => {
   };
 
   useEffect(() => {
-    if (betHistoryState.value.length > 0 || !xUserId) {
+    if (!xUserId || (betHistoryState.value.length > 0 && currentPageState.value === page)) {
       return; // Don't fetch if we already have data for the current page
     }
     let alive = true;
@@ -151,10 +151,7 @@ export const OpenBets: FunctionComponent = () => {
         </div>
       ) : (
         betHistoryState.value.map((bet) => (
-          <div
-            key={bet.betId}
-            className="w-full flex items-center justify-center px-2"
-          >
+          <div key={bet.betId} className="w-full flex items-center justify-center px-2">
             <BetComponent bet={bet} onCashoutSuccess={handleCashoutSuccess} />
           </div>
         ))
@@ -193,9 +190,7 @@ export const OpenBets: FunctionComponent = () => {
             of {totalPagesState.value}
           </span>
           <button
-            onClick={() =>
-              setPage((prev) => Math.min(totalPagesState.value, prev + 1))
-            }
+            onClick={() => setPage((prev) => Math.min(totalPagesState.value, prev + 1))}
             disabled={page === totalPagesState.value}
             className={`px-4 py-2 rounded-[4px] text-[12px] transition-colors ${
               page === totalPagesState.value

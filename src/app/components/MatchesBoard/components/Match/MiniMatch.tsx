@@ -10,10 +10,7 @@ import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { favoriteMatches } from "@/state/Favorite";
 import { storeState } from "@/state/storeState";
-import {
-  tEventModel,
-  tMarketModel,
-} from "@/types/typesForSocket.ts/tEventModel";
+import { tEventModel, tMarketModel } from "@/types/typesForSocket.ts/tEventModel";
 
 interface MiniMatchProps {
   selectedEventId: number;
@@ -44,9 +41,7 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
   const formatMMSS = useCallback((secs: number) => {
     const minutes = Math.floor(secs / 60);
     const seconds = secs % 60;
-    return `${minutes.toString().padStart(2, "0")}:${seconds
-      .toString()
-      .padStart(2, "0")}`;
+    return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
   }, []);
 
   const parseLiveTime = useCallback((t: any): number | null => {
@@ -62,9 +57,7 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
 
       if (parts.length === 3 && !isNaN(parts[0])) {
         return (
-          parts[0] * 3600 +
-          (isNaN(parts[1]) ? 0 : parts[1]) * 60 +
-          (isNaN(parts[2]) ? 0 : parts[2])
+          parts[0] * 3600 + (isNaN(parts[1]) ? 0 : parts[1]) * 60 + (isNaN(parts[2]) ? 0 : parts[2])
         );
       }
 
@@ -96,18 +89,15 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
     };
   }, [match?.id, live, parseLiveTime]);
 
-  const getTeamNames = useCallback(
-    (m: tEventModel): { homeTeam: string; awayTeam: string } => {
-      if (m?.participants) {
-        return {
-          homeTeam: m?.participants[0]?.name || "Team 1",
-          awayTeam: m?.participants[1]?.name || "Team 2",
-        };
-      }
-      return { homeTeam: "Team 1", awayTeam: "Team 2" };
-    },
-    [],
-  );
+  const getTeamNames = useCallback((m: tEventModel): { homeTeam: string; awayTeam: string } => {
+    if (m?.participants) {
+      return {
+        homeTeam: m?.participants[0]?.name || "Team 1",
+        awayTeam: m?.participants[1]?.name || "Team 2",
+      };
+    }
+    return { homeTeam: "Team 1", awayTeam: "Team 2" };
+  }, []);
 
   const { homeTeam, awayTeam } = getTeamNames(match);
 
@@ -136,26 +126,31 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
   // if (!Array.isArray(markets) || markets.length === 0) return undefined;
 
   const desiredId = liveMarketsState.value[marketSlug]?.marketInfo?.id;
+  const marketsList = Object.values(markets || {}).map((sig) => sig.value);
   const selectedMarket =
-    (Object.values(markets || {}).find((m) => {
+    marketsList.find((m) => {
       const idMatch = desiredId != null && m?.properties?.id === desiredId;
 
       const name = (m?.name || "").toLowerCase();
       const slug = (marketSlug || "").toLowerCase();
 
       const nameMatch =
-        name.includes(slug === "winner" ? "match result" : slug) ||
-        name.includes(slug);
-
-      return idMatch || nameMatch;
-    }) ||
-      markets?.[0]) ??
+        name.includes(slug === "winner" ? "match result" : slug) || name.includes(slug);
+      // const winnerMarket = name.includes("match result") || name.includes("winner");
+      return (
+        idMatch ||
+        nameMatch ||
+        name.includes("match result") ||
+        name.includes("winner") ||
+        name.includes("total") ||
+        name.includes("handicap")
+      );
+    }) ??
+    // marketsList[0] ??
     ({} as tMarketModel);
 
   const EmptyMarketPlaceholder = () => (
-    <div
-      className={`flex w-full gap-[2px] ${isMobile.value ? "h-full" : "h-[34px]"}`}
-    >
+    <div className={`flex w-full gap-[2px] ${isMobile.value ? "h-full" : "h-[34px]"}`}>
       <div className="flex w-full h-full bg-[var(--sub-element-secondary-dark)] border border-white/5 items-center justify-center rounded-[8px]">
         <span className="text-[var(--text-sub-color)] text-[12px]">
           There are no available markets
@@ -194,10 +189,8 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
           }}
           className="flex w-full h-full cursor-pointer"
         >
-          <div className="flex flex-col items-start justify-center h-full overflow-hidden min-w-0">
-            <span className="pb-3">
-              {liveSeconds != null ? formatMMSS(liveSeconds) : "00:00"}
-            </span>
+          <div className="flex flex-col w-full items-start justify-center h-full overflow-hidden">
+            <span className="pb-3">{liveSeconds != null ? formatMMSS(liveSeconds) : "00:00"}</span>
             <span className="text-[12px] text-white/90 min-w-0 text-ellipsis overflow-hidden truncate">
               {homeTeam}
             </span>
@@ -206,7 +199,7 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
             </span>
           </div>
 
-          <div className="flex flex-col items-end justify-center w-full h-full relative">
+          <div className="flex flex-col items-end justify-center h-full relative">
             {loading ? (
               <>
                 <div

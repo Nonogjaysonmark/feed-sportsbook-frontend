@@ -5,6 +5,7 @@ import { parse } from "path";
 import { outRightSummarySports } from "@/state/summarySports";
 import { tParticipant } from "@/types/tEvent";
 import { isEmpty } from "@/helpers/isEmpty";
+import { count } from "console";
 
 export type tSummaryEventResponse = {
   id: number;
@@ -87,6 +88,24 @@ export type tPrematchSidebarData = {
       };
     };
   };
+  counts: tCounts;
+  permatchTotalCount: number;
+};
+
+export type tCountTree = {
+  total: number;
+  regions?: {
+    [regionName: string]: {
+      total: number;
+      leagues: {
+        [leagueName: string]: number; // match count in that league
+      };
+    };
+  };
+};
+
+export type tCounts = {
+  [sportName: string]: tCountTree;
 };
 
 export const apiGetPrematchSidebar = async () => {
@@ -102,6 +121,7 @@ export const apiGetPrematchSidebar = async () => {
 
   const resData = response.data.data[0];
   const outrights: any = {};
+  const counts: tCounts = {};
 
   for (const sport in resData) {
     const sportObj = resData[sport];
@@ -110,12 +130,17 @@ export const apiGetPrematchSidebar = async () => {
       continue;
     }
 
+    let sportTotal = 0;
+
     for (const region in sportObj) {
       const regionObj = sportObj[region];
       if (!regionObj) {
         delete sportObj[region];
         continue;
       }
+
+      let regionTotal = 0;
+      const leagueCounts: Record<string, number> = {};
 
       for (const league in regionObj) {
         const leagueObj = regionObj[league];
@@ -124,33 +149,65 @@ export const apiGetPrematchSidebar = async () => {
           continue;
         }
 
+        // remove outrights (same as you already do)
         for (const eventIdStr in leagueObj) {
           const id = Number(eventIdStr);
           const ev = leagueObj[id];
-
           if (ev?.outright === true) {
             outrights[sport] ??= {};
             outrights[sport][region] ??= {};
             outrights[sport][region][league] ??= {};
             outrights[sport][region][league][id] = ev;
-
-            delete leagueObj[id]; // remove only outrights from resData
+            delete leagueObj[id];
           }
         }
 
-        if (isEmpty(leagueObj)) delete regionObj[league];
+        if (isEmpty(leagueObj)) {
+          delete regionObj[league];
+          continue;
+        }
+
+        const leagueTotal = Object.keys(leagueObj).length;
+        leagueCounts[league] = leagueTotal;
+        regionTotal += leagueTotal;
       }
 
-      if (isEmpty(regionObj)) delete sportObj[region];
+      if (isEmpty(regionObj)) {
+        delete sportObj[region];
+        continue;
+      }
+
+      // write region counts (only if region still exists)
+      counts[sport] ??= { total: 0, regions: {} };
+      counts[sport].regions![region] = {
+        total: regionTotal,
+        leagues: leagueCounts,
+      };
+
+      sportTotal += regionTotal;
     }
 
-    if (isEmpty(sportObj)) delete resData[sport];
-  }
+    if (isEmpty(sportObj)) {
+      delete resData[sport];
+      delete counts[sport];
+      continue;
+    }
 
+    // write sport total (only if sport still exists)
+    counts[sport] ??= { total: 0, regions: {} };
+    counts[sport].total = sportTotal;
+
+    // // optional cleanup if sport ended up with no regions in counts
+    // if (!counts[sport].regions || Object.keys(counts[sport].regions!).length === 0) {
+    //   delete counts[sport];
+    // }
+  }
   outRightSummarySports.value = outrights;
   outRightSummarySports.value = { ...outRightSummarySports.value };
   return {
     config: config,
     data: resData,
+    counts: counts,
+    permatchTotalCount: Object.values(counts).reduce((acc, curr) => acc + curr.total, 0),
   };
 };

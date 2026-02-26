@@ -16,6 +16,7 @@ import { useLocation } from "wouter-preact";
 import slugify from "slugify";
 import { storeState } from "@/state/storeState";
 import { set } from "date-fns";
+import { loadedSidebarState } from "@/state/loadedSidebarState";
 
 export const LiveMatchesPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -27,31 +28,29 @@ export const LiveMatchesPanel: FunctionComponent = () => {
   const [loadingMatches, setLoadingMatches] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedMarketSlug, setSelectedMarketSlug] = useState<string>("");
-  const [sportsData, setSportsData] = useState<
-    { count: number; name: string; slug: string }[]
-  >([]);
+  const [sportsData, setSportsData] = useState<{ count: number; name: string; slug: string }[]>([]);
   const [loadedAll, setLoadedAll] = useState<boolean>(false);
   const { pageName } = useRouteParams();
   const selectedMarkets = useMemo(() => {
     return (
       summarySportsLive.value.config.find(
-        (s) =>
-          s.sportSlug ===
-          slugify(selectedSport, { lower: true, trim: true, strict: true }),
+        (s) => s.sportSlug === slugify(selectedSport, { lower: true, trim: true, strict: true }),
       )?.selectedMarkets || []
     );
   }, [selectedSport, summarySportsLive.value]);
 
   useEffect(() => {
-    setSelectedMarketSlug(
-      selectedMarkets.length > 0 ? selectedMarkets[0] || "" : "",
-    );
+    setSelectedMarketSlug(selectedMarkets.length > 0 ? selectedMarkets[0] || "" : "");
   }, [selectedMarkets.length]);
 
   // Fetch live matches for all sports concurrently and populate eventsBySport
   useEffect(() => {
     pendingDeleteRef.current = [];
-    if (!summarySportsLive.value.data || !summarySportsLive.value.config) {
+    if (
+      !loadedSidebarState.value ||
+      !summarySportsLive.value.data ||
+      !summarySportsLive.value.config
+    ) {
       return;
     }
     let cancelled = false;
@@ -75,32 +74,31 @@ export const LiveMatchesPanel: FunctionComponent = () => {
         //               ),
         //             ) || [],
         //     ) || [];
-        const eventsTemp: Record<number, { region: string; league: string }> =
-          {};
+        const eventsTemp: Record<number, { region: string; league: string }> = {};
         if (pageName === "live") {
-          const promises = Object.keys(
-            summarySportsLive.value.data?.[selectedSport] || {},
-          ).flatMap((r) => {
-            const eventIds = Object.keys(
-              summarySportsLive.value.data?.[selectedSport]?.[r] || {},
-            )?.flatMap(
-              (l) =>
-                Object.keys(
-                  summarySportsLive.value.data?.[selectedSport]?.[r]?.[l] || {},
-                ).map((m) => {
-                  eventsTemp[parseInt(m)] = {
-                    region: r,
-                    league: l,
-                  };
-                  return parseInt(m);
-                }) || [],
-            );
-            if (eventIds.length === 0) return [];
-            pendingDeleteRef.current.push(...eventIds);
-            return apiGetMatches(eventIds || []).then((res) => ({
-              events: res,
-            }));
-          });
+          const promises = Object.keys(summarySportsLive.value.data?.[selectedSport] || {}).flatMap(
+            (r) => {
+              const eventIds = Object.keys(
+                summarySportsLive.value.data?.[selectedSport]?.[r] || {},
+              )?.flatMap(
+                (l) =>
+                  Object.keys(summarySportsLive.value.data?.[selectedSport]?.[r]?.[l] || {}).map(
+                    (m) => {
+                      eventsTemp[parseInt(m)] = {
+                        region: r,
+                        league: l,
+                      };
+                      return parseInt(m);
+                    },
+                  ) || [],
+              );
+              if (eventIds.length === 0) return [];
+              pendingDeleteRef.current.push(...eventIds);
+              return apiGetMatches(eventIds || []).then((res) => ({
+                events: res,
+              }));
+            },
+          );
           const results = await Promise.all(promises);
           if (cancelled) return;
           results.forEach(({ events }) => {
@@ -113,24 +111,22 @@ export const LiveMatchesPanel: FunctionComponent = () => {
             });
           });
         } else {
-          const promises = Object.keys(
-            summarySportsLive.value.data?.[selectedSport] ?? {},
-          )
+          const promises = Object.keys(summarySportsLive.value.data?.[selectedSport] ?? {})
             .slice(0, 2)
             .flatMap((r) => {
               const eventIds =
                 Object.keys(summarySportsLive.value.data?.[selectedSport]?.[r])
                   ?.slice(0, 2)
                   .flatMap((l) =>
-                    Object.keys(
-                      summarySportsLive.value.data?.[selectedSport]?.[r]?.[l],
-                    ).map((m) => {
-                      eventsTemp[parseInt(m)] = {
-                        region: r,
-                        league: l,
-                      };
-                      return parseInt(m);
-                    }),
+                    Object.keys(summarySportsLive.value.data?.[selectedSport]?.[r]?.[l]).map(
+                      (m) => {
+                        eventsTemp[parseInt(m)] = {
+                          region: r,
+                          league: l,
+                        };
+                        return parseInt(m);
+                      },
+                    ),
                   ) || [];
               if (eventIds.length === 0) return [];
               pendingDeleteRef.current.push(...eventIds);
@@ -168,7 +164,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
       });
       pendingDeleteRef.current = [];
     };
-  }, [selectedSport, pageName, summarySportsLive.value]);
+  }, [selectedSport, pageName, loadedSidebarState.value]);
 
   useEffect(() => {
     setSportsData(
@@ -176,10 +172,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
         count: Object.values(summarySportsLive.value.data[sport]).reduce(
           (acc, region) =>
             acc +
-            Object.values(region).reduce(
-              (acc, league) => acc + Object.keys(league).length,
-              0,
-            ),
+            Object.values(region).reduce((acc, league) => acc + Object.keys(league).length, 0),
           0,
         ),
         name: sport,
@@ -199,9 +192,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
               src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/live.png`}
               className="w-[24px] h-[24px] object-contain"
             />
-            <span className="text-[20px] font-bold">
-              {tCommon("liveMatches")}
-            </span>
+            <span className="text-[20px] font-bold">{tCommon("liveMatches")}</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-[12px] text-[var(--text-secondary-color-dark)] rounded-full bg-[var(--sub-element-secondary-dark)] px-2 py-1">
@@ -240,8 +231,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
               >
                 {selectedMarkets.map((m) => {
                   const isSelected = selectedMarketSlug === m;
-                  const label =
-                    liveMarkets.value[m || ""]?.marketInfo?.name_template || m;
+                  const label = liveMarkets.value[m || ""]?.marketInfo?.name_template || m;
                   return (
                     <button
                       role="tab"
@@ -266,21 +256,24 @@ export const LiveMatchesPanel: FunctionComponent = () => {
             </div>
           )}
           <div className="flex flex-col mt-1 rounded-[4px]">
-            {Object.keys(summarySportsLive.value.data?.[selectedSport] ?? {})
-              ?.length === 0 ? (
+            {Object.keys(summarySportsLive.value.data?.[selectedSport] ?? {})?.length === 0 ? (
               <div className="px-2 py-2">{tCommon("noDataAvailable")}</div>
             ) : pageName === "live" ? (
               Object.keys(summarySportsLive.value.data?.[selectedSport] ?? {})
                 .map((region) => {
+                  if (summarySportsLive.value.counts[selectedSport]?.regions?.[region]?.total === 0)
+                    return null;
                   return Object.keys(
-                    summarySportsLive.value.data?.[selectedSport]?.[region] ??
-                      {},
+                    summarySportsLive.value.data?.[selectedSport]?.[region] ?? {},
                   ).map((league) => {
+                    if (
+                      summarySportsLive.value.counts[selectedSport]?.regions?.[region]?.leagues?.[
+                        league
+                      ] === 0
+                    )
+                      return null;
                     return (
-                      <div
-                        key={`${region}-${league}`}
-                        className={`flex flex-col px-[5px]`}
-                      >
+                      <div key={`${region}-${league}`} className={`flex flex-col px-[5px]`}>
                         <button
                           className={`flex items-center h-[34px] justify-start py-2 transition-colors w-full`}
                         >
@@ -300,16 +293,12 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                         <div className="overflow-hidden transition-all duration-300 ease-in-out">
                           <div className="flex flex-col w-full h-full gap-[2px] py-[2px]">
                             {Object.keys(
-                              summarySportsLive.value.data[selectedSport][
-                                region
-                              ][league] || {},
+                              summarySportsLive.value.data[selectedSport][region][league] || {},
                             ).length > 0 && (
                               <MatchesGroup
                                 key={selectedSport + league}
                                 events={Object.values(
-                                  summarySportsLive.value.data[selectedSport][
-                                    region
-                                  ][league],
+                                  summarySportsLive.value.data[selectedSport][region][league],
                                 ).map((event) => event.id)}
                                 theme="dark"
                                 marketSlug={selectedMarketSlug}
@@ -327,9 +316,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
               Object.keys(summarySportsLive.value.data[selectedSport])
                 .slice(0, 2)
                 ?.map((region) => {
-                  return Object.keys(
-                    summarySportsLive.value.data[selectedSport][region],
-                  )
+                  return Object.keys(summarySportsLive.value.data[selectedSport][region])
                     ?.slice(0, 2)
                     .map((league) => {
                       return (
@@ -359,9 +346,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                                 <MatchesGroup
                                   key={selectedSport + league}
                                   events={Object.values(
-                                    summarySportsLive.value.data[selectedSport][
-                                      region
-                                    ][league],
+                                    summarySportsLive.value.data[selectedSport][region][league],
                                   )?.map((event) => event.id)}
                                   theme="dark"
                                   allowAutoSelect={true}

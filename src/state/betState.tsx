@@ -1,8 +1,8 @@
-import { betType, SelectedOddType } from '@/shared/utils/bet';
-import { signal } from '@preact/signals';
-import { BetSelection } from '@/shared/utils/EventsUtils';
-import { BetItemType } from '@/shared/utils/bet';
-import { CashoutOfferResponse } from '@/api/bet/cashout';
+import { betType, SelectedOddType } from "@/shared/utils/bet";
+import { signal } from "@preact/signals";
+import { BetSelection } from "@/shared/utils/EventsUtils";
+import { BetItemType } from "@/shared/utils/bet";
+import { CashoutOfferResponse } from "@/api/bet/cashout";
 
 export const balance = signal<number>(0);
 export const currency = signal<string>("USD");
@@ -11,10 +11,8 @@ export const accessToken = signal<string>("");
 //open novi bet
 export const selectedBets = signal<BetSelection[]>([]);
 
-
-
 export const selectedOdds = signal<SelectedOddType[]>([]);
-export const selectedBetType = signal<betType>('single');
+export const selectedBetType = signal<betType>("single");
 export const multipleBetAmount = signal<number>(0);
 export const buildingBetAmount = signal<number>(0);
 export const myBetsState = signal<BetItemType[]>([]);

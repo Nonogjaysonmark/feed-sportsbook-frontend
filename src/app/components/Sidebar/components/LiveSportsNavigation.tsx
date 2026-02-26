@@ -1,4 +1,4 @@
-import { liveCount, summarySportsLive } from "@/state/summarySports";
+import { liveCount, summarySports, summarySportsLive } from "@/state/summarySports";
 import { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { useLocation } from "wouter-preact";
@@ -14,19 +14,15 @@ interface LiveSportsNavigationProps {
   groupByRegions?: boolean;
 }
 
-export const LiveSportsNavigation: FunctionComponent<
-  LiveSportsNavigationProps
-> = ({ selectedSport, groupByRegions = false }) => {
-  const { pageName, sportName, regionName, leagueName, eventId } =
-    useRouteParams();
+export const LiveSportsNavigation: FunctionComponent<LiveSportsNavigationProps> = ({
+  selectedSport,
+  groupByRegions = false,
+}) => {
+  const { pageName, sportName, regionName, leagueName, eventId } = useRouteParams();
   const [, setLocation] = useLocation();
-  const [expandedSports, setExpandedSports] = useState<Set<string>>(
-    new Set(["Soccer"]),
-  ); // Football expanded by default
+  const [expandedSports, setExpandedSports] = useState<Set<string>>(new Set(["Soccer"])); // Football expanded by default
   const [loading, setLoading] = useState<boolean>(true);
-  const [expandedRegions, setExpandedRegions] = useState<Set<string>>(
-    new Set([]),
-  );
+  const [expandedRegions, setExpandedRegions] = useState<Set<string>>(new Set([]));
 
   useEffect(() => {
     if (pageName !== "live" || isMobile.value) return;
@@ -57,9 +53,8 @@ export const LiveSportsNavigation: FunctionComponent<
   return (
     <div className="flex flex-col w-full gap-[2px] rounded-[4px]">
       {Object.keys(summarySportsLive.value.data)?.map((sport) => {
-        const isExpanded = isMobile.value
-          ? selectedSport === sport
-          : expandedSports.has(sport);
+        if (summarySportsLive.value.counts[sport]?.total === 0) return null;
+        const isExpanded = isMobile.value ? selectedSport === sport : expandedSports.has(sport);
         if (!isExpanded && isMobile.value) return null;
         return (
           <div
@@ -69,8 +64,7 @@ export const LiveSportsNavigation: FunctionComponent<
               order:
                 summarySportsLive.value.config.find(
                   (item) =>
-                    item.sportSlug ===
-                    slugify(sport, { lower: true, trim: true, strict: true }),
+                    item.sportSlug === slugify(sport, { lower: true, trim: true, strict: true }),
                 )?.order ?? 999,
             }}
           >

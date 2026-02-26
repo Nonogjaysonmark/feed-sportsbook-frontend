@@ -36,9 +36,10 @@ const formatStartTime = (timestamp: number): string => {
   }
 };
 
-export const UpcomingMatchComponent: FunctionComponent<
-  UpcomingMatchComponentProps
-> = ({ eventId, selectedMarket }) => {
+export const UpcomingMatchComponent: FunctionComponent<UpcomingMatchComponentProps> = ({
+  eventId,
+  selectedMarket,
+}) => {
   const [, setLocation] = useLocation();
   const [selectedMarketData, setSelectedMarketData] = useState<Market>();
   const { pageName, sportName, regionName, leagueName } = useRouteParams();
@@ -47,6 +48,9 @@ export const UpcomingMatchComponent: FunctionComponent<
   const { homeTeam, awayTeam } = useMemo(() => {
     const homeIndex = event?.participants[0]?.home ? 0 : 1;
     const awayIndex = 1 - homeIndex;
+    if (!event?.participants || event.participants.length < 2) {
+      console.log(`Event ${eventId} has insufficient participant data:`, event?.participants);
+    }
     return {
       homeTeam: event?.participants[homeIndex]?.name || "Team 1",
       awayTeam: event?.participants[awayIndex]?.name || "Team 2",
@@ -130,7 +134,6 @@ export const UpcomingMatchComponent: FunctionComponent<
     : event?.status === "Not started yet"
       ? "Not Started"
       : event?.status;
-
   if (!event) return null;
 
   // if (isMobile.value)
@@ -288,16 +291,10 @@ export const UpcomingMatchComponent: FunctionComponent<
         {/* First div: Sport icon and start time (165px width) */}
 
         {/* Second div: Team names, flag, market count, and icons */}
-        <div
-          className={`flex flex-1 items-center justify-between px-[5px] md:px-3 h-full min-w-0`}
-        >
+        <div className={`flex flex-1 items-center justify-between px-[5px] md:px-3 h-full min-w-0`}>
           <div className="flex flex-col flex-1 min-w-0 pr-2">
-            <span className="text-[13px] truncate text-ellipsis overflow-hidden">
-              {homeTeam}
-            </span>
-            <span className="text-[13px] truncate text-ellipsis overflow-hidden">
-              {awayTeam}
-            </span>
+            <span className="text-[13px] truncate text-ellipsis overflow-hidden">{homeTeam}</span>
+            <span className="text-[13px] truncate text-ellipsis overflow-hidden">{awayTeam}</span>
           </div>
         </div>
       </div>

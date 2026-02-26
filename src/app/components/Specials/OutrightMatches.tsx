@@ -18,20 +18,31 @@ export const OutrightMatches: FunctionComponent = () => {
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
   const [loading, setLoading] = useState<boolean>(true);
   const { baseTheme } = getAppConfig();
-  const sportsWithCount = useMemo<{ count: number; name: string; slug: string }[]>(() => {
+  const sportsWithCount = useMemo<
+    { count: number; name: string; slug: string }[]
+  >(() => {
     const result: { count: number; name: string; slug: string }[] = [];
     Object.keys(outRightSummarySports.value).forEach((sport) => {
       result.push({
-        count: Object.keys(outRightSummarySports.value[sport]).reduce((regionAcc, region) => {
-          return (
-            regionAcc +
-            Object.keys(outRightSummarySports.value[sport][region]).reduce((leagueAcc, league) => {
-              return (
-                leagueAcc + Object.keys(outRightSummarySports.value[sport][region][league]).length
-              );
-            }, 0)
-          );
-        }, 0),
+        count: Object.keys(outRightSummarySports.value[sport]).reduce(
+          (regionAcc, region) => {
+            return (
+              regionAcc +
+              Object.keys(outRightSummarySports.value[sport][region]).reduce(
+                (leagueAcc, league) => {
+                  return (
+                    leagueAcc +
+                    Object.keys(
+                      outRightSummarySports.value[sport][region][league],
+                    ).length
+                  );
+                },
+                0,
+              )
+            );
+          },
+          0,
+        ),
         name: sport,
         slug: sport,
       });
@@ -44,29 +55,31 @@ export const OutrightMatches: FunctionComponent = () => {
       setLoading(true);
       const eventsTemp: Record<number, { region: string; league: string }> = {};
       try {
-        const promises = Object.keys(outRightSummarySports.value?.[selectedSport] || {}).flatMap(
-          (r) => {
-            const eventIds = Object.keys(
-              outRightSummarySports.value?.[selectedSport]?.[r] || {},
-            )?.flatMap(
-              (l) =>
-                Object.keys(
-                  (outRightSummarySports.value?.[selectedSport]?.[r] as any)?.[l] || {},
-                ).map((m) => {
-                  eventsTemp[parseInt(m)] = {
-                    region: r,
-                    league: l,
-                  };
-                  return parseInt(m);
-                }) || [],
-            );
-            if (eventIds.length === 0) return [];
-            // pendingDeleteRef.current.push(...eventIds);
-            return apiGetMatches(eventIds || []).then((res) => ({
-              events: res,
-            }));
-          },
-        );
+        const promises = Object.keys(
+          outRightSummarySports.value?.[selectedSport] || {},
+        ).flatMap((r) => {
+          const eventIds = Object.keys(
+            outRightSummarySports.value?.[selectedSport]?.[r] || {},
+          )?.flatMap(
+            (l) =>
+              Object.keys(
+                (outRightSummarySports.value?.[selectedSport]?.[r] as any)?.[
+                  l
+                ] || {},
+              ).map((m) => {
+                eventsTemp[parseInt(m)] = {
+                  region: r,
+                  league: l,
+                };
+                return parseInt(m);
+              }) || [],
+          );
+          if (eventIds.length === 0) return [];
+          // pendingDeleteRef.current.push(...eventIds);
+          return apiGetMatches(eventIds || []).then((res) => ({
+            events: res,
+          }));
+        });
         const results = await Promise.all(promises);
         // if (cancelled) return;
         results.forEach(({ events }) => {
@@ -102,7 +115,9 @@ export const OutrightMatches: FunctionComponent = () => {
         <div className="flex w-full pb-[10px]">
           <SportsList
             sportsData={sportsWithCount}
-            selectedSport={selectedSport || sportsWithCount[0]?.slug || "Soccer"}
+            selectedSport={
+              selectedSport || sportsWithCount[0]?.slug || "Soccer"
+            }
             onSelectSport={setSelectedSport}
             theme="dark"
             loading={loading}
@@ -113,22 +128,40 @@ export const OutrightMatches: FunctionComponent = () => {
         <UpcomingMatchesLoader matchesCount={4} />
       ) : (
         <div className="flex flex-col w-full">
-          {Object.keys(outRightSummarySports.value[selectedSport] || {}).map((region) => {
-            const r = summarySports.value.config
-              .find(
-                (s) =>
-                  s.sport === slugify(selectedSport, { lower: true, strict: true, trim: true }),
-              )
-              ?.regions.find(
-                (r) => r.region === slugify(region, { lower: true, strict: true, trim: true }),
-              );
-            return (
-              <div key={region} className="flex flex-col w-full" style={{ order: r?.order ?? 999 }}>
-                {Object.keys(outRightSummarySports.value[selectedSport][region] || {}).map(
-                  (league) => {
+          {Object.keys(outRightSummarySports.value[selectedSport] || {}).map(
+            (region) => {
+              const r = summarySports.value.config
+                .find(
+                  (s) =>
+                    s.sport ===
+                    slugify(selectedSport, {
+                      lower: true,
+                      strict: true,
+                      trim: true,
+                    }),
+                )
+                ?.regions.find(
+                  (r) =>
+                    r.region ===
+                    slugify(region, { lower: true, strict: true, trim: true }),
+                );
+              return (
+                <div
+                  key={region}
+                  className="flex flex-col w-full"
+                  style={{ order: r?.order ?? 999 }}
+                >
+                  {Object.keys(
+                    outRightSummarySports.value[selectedSport][region] || {},
+                  ).map((league) => {
                     const l = r?.leagues.find(
                       (l) =>
-                        l.league === slugify(league, { lower: true, strict: true, trim: true }),
+                        l.league ===
+                        slugify(league, {
+                          lower: true,
+                          strict: true,
+                          trim: true,
+                        }),
                     );
                     return (
                       <details
@@ -147,9 +180,12 @@ export const OutrightMatches: FunctionComponent = () => {
                         </summary>
                         <div className="flex flex-col w-full gap-1 pb-2">
                           {Object.values(
-                            outRightSummarySports.value[selectedSport][region][league] || {},
+                            outRightSummarySports.value[selectedSport][region][
+                              league
+                            ] || {},
                           ).map((match) => {
-                            const markets = storeState.value?.[match.id]?.value.markets;
+                            const markets =
+                              storeState.value?.[match.id]?.value.markets;
                             if (!markets)
                               return (
                                 <span className="flex items-center justify-center w-full py-4 text-[12px]">
@@ -172,14 +208,16 @@ export const OutrightMatches: FunctionComponent = () => {
                                   />
                                 </summary>
                                 <div className="flex flex-col w-full rounded-[8px] gap-2 p-2">
-                                  {Object.values(markets || {})?.map((market) => (
-                                    <MarketComponent
-                                      key={market.id}
-                                      marketId={market.id}
-                                      eventId={match.id}
-                                      theme="light"
-                                    />
-                                  ))}
+                                  {Object.values(markets || {}).map(
+                                    (marketSig) => (
+                                      <MarketComponent
+                                        key={marketSig.value.id}
+                                        marketId={marketSig.value.id}
+                                        eventId={match.id}
+                                        theme="light"
+                                      />
+                                    ),
+                                  )}
                                 </div>
                               </details>
                             );
@@ -187,11 +225,11 @@ export const OutrightMatches: FunctionComponent = () => {
                         </div>
                       </details>
                     );
-                  },
-                )}
-              </div>
-            );
-          })}
+                  })}
+                </div>
+              );
+            },
+          )}
         </div>
       )}
     </div>

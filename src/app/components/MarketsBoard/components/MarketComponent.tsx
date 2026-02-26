@@ -3,11 +3,15 @@ import { FunctionComponent } from "preact";
 import { useState, useEffect } from "preact/hooks";
 import { Market as MarketType, Odd } from "@/shared/utils/types";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
-import { handleClickOdd, isSelected } from "@/app/components/MatchesBoard/components/Match/Market";
+import {
+  handleClickOdd,
+  isSelected,
+} from "@/app/components/MatchesBoard/components/Match/Market";
 import { isMobile } from "@/state/isMobile";
 
 import { storeState } from "@/state/storeState";
 import { tOdd } from "@/types/tEvent";
+import { Signal } from "@preact/signals";
 
 // type MarketWithTick = MarketType & { __tick?: number };
 
@@ -33,12 +37,17 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
   // console.log("Rendering MarketComponent", { eventId, marketId, isCollapsed });
 
   const event = storeState.value[eventId]?.value;
-  const { name, properties } = event?.markets?.[marketId] || {};
+  const market = event?.markets?.[marketId]?.value;
+  const { name, properties } = market || {};
   const { column } = properties || {};
-  const oddsIdList = event?.markets?.[marketId]?.odds?.oddIdList || [];
-  const odds = Object.values(event?.markets?.[marketId]?.odds || {}).filter(
-    (o) => typeof o === "object",
-  );
+  const oddsIdList = market?.odds?.oddIdList || [];
+  const odds = (oddsIdList as string[])
+    .map((id) => market?.odds?.[id])
+    .filter(
+      (o): o is Signal<tOdd> =>
+        o != null && typeof o === "object" && "value" in o,
+    )
+    .map((sig) => sig.value);
 
   return (
     <div
@@ -105,12 +114,13 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
             }}
           >
             {oddsIdList.map((oddsId) => {
-              // const ind = get(odd.properties.uuid);
-              // const isFullRow = column === odds.length;
-              const odd = storeState.value[eventId]?.value?.markets?.[marketId]?.odds?.[
-                oddsId
-              ] as tOdd;
+              const oddSig = event?.markets?.[marketId]?.value?.odds?.[oddsId];
+              const odd =
+                oddSig && typeof oddSig === "object" && "value" in oddSig
+                  ? (oddSig as { value: tOdd }).value
+                  : null;
 
+              if (!odd) return null;
               if (odd.status === "suspended") {
                 return (
                   <div
@@ -150,7 +160,7 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
                     handleClickOdd({
                       eventId: eventId,
                       marketId: marketId,
-                      marketName: storeState.value[eventId]?.value?.markets?.[marketId]?.name || "",
+                      marketName: market?.name || "",
                       participants: event.participants || [],
                       oddId: odd.properties.uuid,
                       oddName: odd.name || "",
@@ -161,7 +171,9 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
                 >
                   <span
                     className={`truncate ${
-                      isSelected(odd.properties.uuid) ? "text-black" : "group-hover/m:text-black"
+                      isSelected(odd.properties.uuid)
+                        ? "text-black"
+                        : "group-hover/m:text-black"
                     } mr-2`}
                   >
                     {odd.name || odd.properties?.o || odd.properties?.e}
@@ -188,7 +200,8 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
                         borderRightColor: "#16C72E",
                         borderBottomColor: "#000000",
                         borderLeftColor: "transparent",
-                        background: "linear-gradient(to top right, #000000 0%, #16C72E 100%)",
+                        background:
+                          "linear-gradient(to top right, #000000 0%, #16C72E 100%)",
                         clipPath: "polygon(0 0, 100% 0, 100% 100%)",
                       }}
                     />
@@ -205,7 +218,8 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
                         borderRightColor: "#000000",
                         borderBottomColor: "#FF3449",
                         borderLeftColor: "transparent",
-                        background: "linear-gradient(to top right, #000000 0%, #FF3449 100%)",
+                        background:
+                          "linear-gradient(to top right, #000000 0%, #FF3449 100%)",
                       }}
                     />
                   )}

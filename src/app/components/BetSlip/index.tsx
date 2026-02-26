@@ -12,11 +12,7 @@ import "@shoelace-style/shoelace/dist/components/select/select.js";
 import "@shoelace-style/shoelace/dist/components/option/option.js";
 import "@shoelace-style/shoelace/dist/themes/dark.css"; // or light.css
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
-import {
-  betRequestType,
-  BetItemType,
-  SelectedOddType,
-} from "@/shared/utils/bet";
+import { betRequestType, BetItemType, SelectedOddType } from "@/shared/utils/bet";
 import { notify } from "@/shared/toast";
 import { isMobile } from "@/state/isMobile";
 import Loader from "../Loading/Loader";
@@ -29,10 +25,11 @@ import { formatCurrency } from "@/shared/utils/formatters";
 import { sendBetRequestCybet } from "@/api/bet/sendBetRequest";
 import { useEnableBetType } from "@/hooks/useEnableBetType";
 import { Switch } from "../Switch";
-import { storeState } from "@/state/storeState";
+import { oddsStoreState, storeState } from "@/state/storeState";
 import { Odd } from "@/shared/utils/types";
 import { getOddsValue } from "@/helpers/getOddsValue";
 import { tOdd } from "@/types/tEvent";
+import { computed } from "@preact/signals";
 
 export const BetSlip: FunctionComponent = () => {
   const { t } = useTranslate("betslip");
@@ -103,11 +100,7 @@ export const BetSlip: FunctionComponent = () => {
 
   useEffect(() => {
     // Check basic conditions
-    if (
-      selectedOdds.value.length === 0 ||
-      config.xUserBalance === 0 ||
-      config.xUserId === ""
-    ) {
+    if (selectedOdds.value.length === 0 || config.xUserBalance === 0 || config.xUserId === "") {
       setBetable(false);
       return;
     }
@@ -124,9 +117,7 @@ export const BetSlip: FunctionComponent = () => {
     // Check bet amounts based on bet type
     if (selectedBetType.value === "single") {
       // For single bets: all bets must have a valid amount > 0
-      const allAmountsValid = selectedOdds.value.every(
-        (bet) => bet.amount && bet.amount > 0,
-      );
+      const allAmountsValid = selectedOdds.value.every((bet) => bet.amount && bet.amount > 0);
       if (!allAmountsValid) {
         setBetable(false);
         return;
@@ -153,22 +144,22 @@ export const BetSlip: FunctionComponent = () => {
     buildingOdds.length,
   ]);
 
-  const combinedMultipleOdds =
+  const combinedMultipleOdds = computed(() =>
     nonBuildingOdds.length > 0
       ? nonBuildingOdds.reduce((acc, bet) => {
-          const odd = storeState.value[bet.eventId].value?.markets[bet.marketId]
-            ?.odds[bet.oddsId] as tOdd;
-          return acc * (odd?.value ?? 1);
+          // const odd = storeState.value[bet.eventId].value?.markets[bet.marketId]
+          //   ?.odds[bet.oddsId] as tOdd;
+          return acc * (getOddsValue(bet.eventId, bet.marketId, bet.oddsId) ?? 1);
         }, 1)
-      : 0;
-  const combinedBuildingOdds =
+      : 1,
+  );
+  const combinedBuildingOdds = computed(() =>
     buildingOdds.length > 0
       ? buildingOdds.reduce((acc, bet) => {
-          const odd = storeState.value[bet.eventId].value?.markets[bet.marketId]
-            ?.odds[bet.oddsId] as tOdd;
-          return acc * (odd?.value ?? 1);
+          return acc * (getOddsValue(bet.eventId, bet.marketId, bet.oddsId) ?? 1);
         }, 1)
-      : 0;
+      : 1,
+  );
 
   const handleQuickAmountClick = (amount: number) => {
     if (selectedBetType.value === "single") {
@@ -188,6 +179,7 @@ export const BetSlip: FunctionComponent = () => {
 
   const RemoveAllBets = () => {
     selectedOdds.value = [];
+    oddsStoreState.value = {};
     selectedBetType.value = "single";
     multipleBetAmount.value = 0;
     window.localStorage.removeItem("selectedOdds");
@@ -200,12 +192,7 @@ export const BetSlip: FunctionComponent = () => {
     setIsLoading(true);
     try {
       if (!betable) {
-        notify(
-          "Please check your betslip and try again",
-          "error",
-          "x-circle",
-          2500,
-        );
+        notify("Please check your betslip and try again", "error", "x-circle", 2500);
         return;
       }
 
@@ -231,17 +218,10 @@ export const BetSlip: FunctionComponent = () => {
           } else if (response && (response as BetItemType).betId) {
             // Add successful multi bet to myBetsState
             const betItem = response as BetItemType;
-            selectedOdds.value = selectedOdds.value.filter(
-              (odd) => !odd.isBuilding,
-            );
+            selectedOdds.value = selectedOdds.value.filter((odd) => !odd.isBuilding);
             setBuildingOdds([]);
             buildingBetAmount.value = 0;
-            notify(
-              `Bet placed successfully! ${betItem.status}`,
-              "success",
-              "check2-circle",
-              2500,
-            );
+            notify(`Bet placed successfully! ${betItem.status}`, "success", "check2-circle", 2500);
           } else {
             console.error("Unexpected response structure:", response);
             notify((response as any).message, "error", "x-circle", 2500);
@@ -251,10 +231,9 @@ export const BetSlip: FunctionComponent = () => {
           const Error = error as any;
           console.log("Error--------", Error.response.data);
           if (Error.response.data.code === 1) {
-            const misMatchingOddsIds =
-              Error.response.data.data.mismatchingOdds?.map(
-                (row: any) => row.oddsId,
-              );
+            const misMatchingOddsIds = Error.response.data.data.mismatchingOdds?.map(
+              (row: any) => row.oddsId,
+            );
             const misMatchingOddsNames = Error.response.data.data.rows
               ?.flatMap((row: any) =>
                 row.odds.map((odd: any) => {
@@ -313,12 +292,7 @@ export const BetSlip: FunctionComponent = () => {
               );
             } else {
               console.error("Unexpected response structure:", response);
-              notify(
-                "Unexpected response from server",
-                "error",
-                "x-circle",
-                2500,
-              );
+              notify("Unexpected response from server", "error", "x-circle", 2500);
               failedBets.push(odd);
             }
           } catch (error) {
@@ -326,10 +300,9 @@ export const BetSlip: FunctionComponent = () => {
             const Error = error as any;
             console.log("Error--------", Error.response.data);
             if (Error.response.data.code === 1) {
-              const misMatchingOddsIds =
-                Error.response.data.data.mismatchingOdds?.map(
-                  (row: any) => row.oddsId,
-                );
+              const misMatchingOddsIds = Error.response.data.data.mismatchingOdds?.map(
+                (row: any) => row.oddsId,
+              );
               const misMatchingOddsNames = Error.response.data.data.rows
                 ?.flatMap((row: any) =>
                   row.odds.map((odd: any) => {
@@ -357,10 +330,7 @@ export const BetSlip: FunctionComponent = () => {
             failedBets.push(odd);
           }
         }
-      } else if (
-        selectedOdds.value.length > 0 &&
-        selectedBetType.value === "multi"
-      ) {
+      } else if (selectedOdds.value.length > 0 && selectedBetType.value === "multi") {
         const placeBetRequest: betRequestType = {
           selections: selectedOdds.value.map((odd) => ({
             oddsId: odd.oddsId,
@@ -391,20 +361,10 @@ export const BetSlip: FunctionComponent = () => {
             const betItem = response as BetItemType;
             selectedOdds.value = [];
             window.localStorage.removeItem("selectedOdds");
-            notify(
-              `Bet placed successfully! ${betItem.status}`,
-              "success",
-              "check2-circle",
-              2500,
-            );
+            notify(`Bet placed successfully! ${betItem.status}`, "success", "check2-circle", 2500);
           } else {
             console.error("Unexpected response structure:", response);
-            notify(
-              "Unexpected response from server",
-              "error",
-              "x-circle",
-              2500,
-            );
+            notify("Unexpected response from server", "error", "x-circle", 2500);
             failedBets.push(...selectedOdds.value);
           }
         } catch (error) {
@@ -412,10 +372,9 @@ export const BetSlip: FunctionComponent = () => {
           const Error = error as any;
           console.log("Error--------", Error.response.data);
           if (Error.response.data.code === 1) {
-            const misMatchingOddsIds =
-              Error.response.data.data.mismatchingOdds?.map(
-                (row: any) => row.oddsId,
-              );
+            const misMatchingOddsIds = Error.response.data.data.mismatchingOdds?.map(
+              (row: any) => row.oddsId,
+            );
             const misMatchingOddsNames = Error.response.data.data.rows
               ?.flatMap((row: any) =>
                 row.odds.map((odd: any) => {
@@ -609,9 +568,7 @@ export const BetSlip: FunctionComponent = () => {
                       onClick={() => RemoveAllBets()}
                     />
                     <div className="w-[1px] h-6 bg-[var(--primary-border-color)]" />
-                    <span className="text-[14px] font-bold">
-                      {t("betSlip")}
-                    </span>
+                    <span className="text-[14px] font-bold">{t("betSlip")}</span>
                     <span className="px-1 py-[2px] rounded-full border-[2px] border-[var(--primary-border-color)] text-[10px] font-bold ml-2">
                       {selectedOdds.value.length}/30
                     </span>
@@ -639,14 +596,10 @@ export const BetSlip: FunctionComponent = () => {
                       : " max-h-0 opacity-0 -translate-y-2 pointer-events-none none")
                   }
                 >
-                  <span className="font-bold text-[12px]">
-                    {t("acceptance-of-odds-changes")}
-                  </span>
+                  <span className="font-bold text-[12px]">{t("acceptance-of-odds-changes")}</span>
                   <div className="flex w-full items-center justify-between gap-2">
                     <div className="flex items-center gap-1">
-                      <span className="text-[11px]">
-                        {t("any-odds-change")}
-                      </span>
+                      <span className="text-[11px]">{t("any-odds-change")}</span>
                       <img
                         src={`${BASE_ASSET_PUBLIC_URL}/icons/info.png`}
                         alt="info"
@@ -681,9 +634,7 @@ export const BetSlip: FunctionComponent = () => {
                 <div className="w-full flex items-center justify-center">
                   {selectedOdds.value.length === 0 ? (
                     <div className="w-full min-h-[114px] flex items-center justify-center">
-                      <span className="text-[12px] font-normal ">
-                        {t("empty")}
-                      </span>
+                      <span className="text-[12px] font-normal ">{t("empty")}</span>
                     </div>
                   ) : (
                     <div className="w-full flex flex-col gap-[2px] px-2">
@@ -698,12 +649,9 @@ export const BetSlip: FunctionComponent = () => {
                             <button
                               key={tab.value}
                               role="tab"
-                              aria-selected={
-                                selectedBetType.value === tab.value
-                              }
+                              aria-selected={selectedBetType.value === tab.value}
                               onClick={() =>
-                                tab.enabled &&
-                                (selectedBetType.value = tab.value as any)
+                                tab.enabled && (selectedBetType.value = tab.value as any)
                               }
                               disabled={!tab.enabled}
                               className={`px-4 py-2 text-[12px] ${selectedBetType.value === tab.value ? "border-b-[2px] border-[var(--background-element-dark)]" : ""} ${!tab.enabled ? "opacity-40 cursor-not-allowed" : ""}`}
@@ -721,9 +669,7 @@ export const BetSlip: FunctionComponent = () => {
                             bet={bet}
                             index={index}
                             forceUpdate={forceUpdate}
-                            selectedBetType={
-                              selectedBetType.value as "single" | "multi"
-                            }
+                            selectedBetType={selectedBetType.value as "single" | "multi"}
                             setForceUpdate={setForceUpdate}
                           />
                         ))}
@@ -732,11 +678,9 @@ export const BetSlip: FunctionComponent = () => {
                       {buildingOdds.length > 0 && (
                         <>
                           <div className="w-full flex items-center justify-between px-2 py-2">
-                            <span className=" text-[12px] font-normal">
-                              {t("betbuilderOdds")}
-                            </span>
+                            <span className=" text-[12px] font-normal">{t("betbuilderOdds")}</span>
                             <span className="text-[var(--primary-color)] text-[14px] font-normal">
-                              {combinedBuildingOdds.toFixed(3)}
+                              {combinedBuildingOdds.value.toFixed(3)}
                             </span>
                           </div>
 
@@ -747,10 +691,8 @@ export const BetSlip: FunctionComponent = () => {
                               inputMode="numeric"
                               value={buildingBetAmount?.value?.toString() || ""}
                               onInput={(e) => {
-                                const value = (e.target as HTMLInputElement)
-                                  .value;
-                                buildingBetAmount.value =
-                                  parseFloat(value) || 0;
+                                const value = (e.target as HTMLInputElement).value;
+                                buildingBetAmount.value = parseFloat(value) || 0;
                               }}
                               placeholder={t("enterStake")}
                               className="w-full px-2 py-1.5 text-[12px] border-[1px] border-[var(--primary-border-color)] rounded-[4px] placeholder: focus:outline-none focus:border-white/20"
@@ -760,8 +702,7 @@ export const BetSlip: FunctionComponent = () => {
                               <span className="">{t("possibleWin")}:</span>
                               <span className="text-[var(--primary-color)]">
                                 {formatCurrency(
-                                  buildingBetAmount?.value *
-                                    combinedBuildingOdds,
+                                  buildingBetAmount?.value * combinedBuildingOdds.value,
                                 )}
                               </span>
                             </div>
@@ -776,72 +717,63 @@ export const BetSlip: FunctionComponent = () => {
                             bet={bet}
                             index={index}
                             forceUpdate={forceUpdate}
-                            selectedBetType={
-                              selectedBetType.value as "single" | "multi"
-                            }
+                            selectedBetType={selectedBetType.value as "single" | "multi"}
                             setForceUpdate={setForceUpdate}
                           />
                         ))}
                       </div>
 
-                      {selectedBetType.value === "multi" &&
-                        nonBuildingOdds.length > 0 && (
-                          <>
-                            <div className="w-full flex items-center justify-between px-2 py-2">
-                              <span className=" text-[12px] font-normal">
-                                {t("odds")}
-                              </span>
-                              <span className="text-[var(--primary-color)] text-[14px] font-normal">
-                                {combinedMultipleOdds.toFixed(3)}
+                      {selectedBetType.value === "multi" && nonBuildingOdds.length > 0 && (
+                        <>
+                          <div className="w-full flex items-center justify-between px-2 py-2">
+                            <span className=" text-[12px] font-normal">{t("odds")}</span>
+                            <span className="text-[var(--primary-color)] text-[14px] font-normal">
+                              {combinedMultipleOdds.value.toFixed(3)}
+                            </span>
+                          </div>
+
+                          <div className="w-full flex flex-col gap-1 px-2 py-2">
+                            <input
+                              key={`multiple-${forceUpdate}`}
+                              type="number"
+                              inputMode="numeric"
+                              value={multipleBetAmount.value.toString() || ""}
+                              onInput={(e) => {
+                                const value = (e.target as HTMLInputElement).value;
+                                multipleBetAmount.value = parseFloat(value) || 0;
+                              }}
+                              placeholder={t("enterStake")}
+                              className="w-full px-2 py-1.5 text-[12px] border-[1px] border-[var(--primary-border-color)] rounded-[4px]  focus:outline-none focus:border-[var(--focused-primary-border-color)]"
+                            />
+
+                            <div className="flex items-center justify-between text-[12px]">
+                              <span className="">{t("possibleWin")}:</span>
+                              <span className="text-[var(--primary-color)]">
+                                {formatCurrency(
+                                  multipleBetAmount.value * combinedMultipleOdds.value,
+                                )}
                               </span>
                             </div>
-
-                            <div className="w-full flex flex-col gap-1 px-2 py-2">
-                              <input
-                                key={`multiple-${forceUpdate}`}
-                                type="number"
-                                inputMode="numeric"
-                                value={multipleBetAmount.value.toString() || ""}
-                                onInput={(e) => {
-                                  const value = (e.target as HTMLInputElement)
-                                    .value;
-                                  multipleBetAmount.value =
-                                    parseFloat(value) || 0;
-                                }}
-                                placeholder={t("enterStake")}
-                                className="w-full px-2 py-1.5 text-[12px] border-[1px] border-[var(--primary-border-color)] rounded-[4px]  focus:outline-none focus:border-[var(--focused-primary-border-color)]"
-                              />
-
-                              <div className="flex items-center justify-between text-[12px]">
-                                <span className="">{t("possibleWin")}:</span>
-                                <span className="text-[var(--primary-color)]">
-                                  {formatCurrency(
-                                    multipleBetAmount.value *
-                                      combinedMultipleOdds,
-                                  )}
-                                </span>
-                              </div>
-                            </div>
-                          </>
-                        )}
+                          </div>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
 
-                {selectedBetType.value === "multi" &&
-                  nonBuildingOdds.length > 1 && (
-                    <div
-                      className="flex items-center gap-2 mt-1 cursor-pointer"
-                      onClick={() => (isBonusInfoOpen.value = true)}
-                    >
-                      <img
-                        src={`${BASE_ASSET_PUBLIC_URL}/icons/info.png`}
-                        alt="bonus"
-                        className="w-4 h-4"
-                      />
-                      <span className=" text-[12px]">{t("bonusInfo")}</span>
-                    </div>
-                  )}
+                {selectedBetType.value === "multi" && nonBuildingOdds.length > 1 && (
+                  <div
+                    className="flex items-center gap-2 mt-1 cursor-pointer"
+                    onClick={() => (isBonusInfoOpen.value = true)}
+                  >
+                    <img
+                      src={`${BASE_ASSET_PUBLIC_URL}/icons/info.png`}
+                      alt="bonus"
+                      className="w-4 h-4"
+                    />
+                    <span className=" text-[12px]">{t("bonusInfo")}</span>
+                  </div>
+                )}
 
                 <div className="flex flex-col w-full h-full gap-[2px]">
                   {xUserId === "" && (
@@ -900,8 +832,7 @@ export const BetSlip: FunctionComponent = () => {
                             inputMode="numeric"
                             value={quickAmounts[0]}
                             onInput={(e) => {
-                              const value = (e.target as HTMLInputElement)
-                                .value;
+                              const value = (e.target as HTMLInputElement).value;
                               if (/^\d*\.?\d*$/.test(value)) {
                                 setQuickAmounts([
                                   parseFloat(value) || 0,
@@ -917,8 +848,7 @@ export const BetSlip: FunctionComponent = () => {
                             inputMode="numeric"
                             value={quickAmounts[1]}
                             onInput={(e) => {
-                              const value = (e.target as HTMLInputElement)
-                                .value;
+                              const value = (e.target as HTMLInputElement).value;
                               if (/^\d*\.?\d*$/.test(value)) {
                                 setQuickAmounts([
                                   quickAmounts[0],
@@ -934,8 +864,7 @@ export const BetSlip: FunctionComponent = () => {
                             inputMode="numeric"
                             value={quickAmounts[2]}
                             onInput={(e) => {
-                              const value = (e.target as HTMLInputElement)
-                                .value;
+                              const value = (e.target as HTMLInputElement).value;
                               if (/^\d*\.?\d*$/.test(value)) {
                                 setQuickAmounts([
                                   quickAmounts[0],
@@ -950,25 +879,19 @@ export const BetSlip: FunctionComponent = () => {
                       ) : (
                         <>
                           <button
-                            onClick={() =>
-                              handleQuickAmountClick(quickAmounts[0])
-                            }
+                            onClick={() => handleQuickAmountClick(quickAmounts[0])}
                             className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] transition-colors border-[1px] border-[var(--primary-border-color)] cursor-pointer ${!isMobile.value ? "" : ""}`}
                           >
                             {quickAmounts[0]}
                           </button>
                           <button
-                            onClick={() =>
-                              handleQuickAmountClick(quickAmounts[1])
-                            }
+                            onClick={() => handleQuickAmountClick(quickAmounts[1])}
                             className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal border-[1px] border-[var(--primary-border-color)] px-[2px] rounded-[4px] transition-colors cursor-pointer ${!isMobile.value ? "hover:bg-white/20" : ""}`}
                           >
                             {quickAmounts[1]}
                           </button>
                           <button
-                            onClick={() =>
-                              handleQuickAmountClick(quickAmounts[2])
-                            }
+                            onClick={() => handleQuickAmountClick(quickAmounts[2])}
                             className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal border-[1px] border-[var(--primary-border-color)] px-[2px] rounded-[4px] transition-colors cursor-pointer ${!isMobile.value ? "hover:bg-white/20" : ""}`}
                           >
                             {quickAmounts[2]}
@@ -987,11 +910,7 @@ export const BetSlip: FunctionComponent = () => {
                             strokeWidth="2"
                             viewBox="0 0 24 24"
                           >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M5 13l4 4L19 7"
-                            />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                           </svg>
                         ) : (
                           <img
