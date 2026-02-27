@@ -142,8 +142,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
             e.stopPropagation();
             scrollTabs("left");
           }}
-          className={`absolute left-0 top-[14px] flex items-center justify-start w-14 shrink-0 z-[5] ${
-            isMobile.value ? "h-[64px]" : "h-[32px]"
+          className={`absolute left-0 top-[14px] flex items-center justify-start w-14 shrink-0 z-[5] h-8
           }`}
           style={{
             background:
@@ -152,7 +151,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
         >
           <img
             src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-            className="w-4 h-4 rotate-180 brightness-0"
+            className="w-4 h-4 rotate-180 brightness-0 invert"
             alt={tAlt("scrollLeft")}
           />
         </button>
@@ -234,9 +233,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
             e.stopPropagation();
             scrollTabs("right");
           }}
-          className={`absolute right-0 top-[14px] flex items-center justify-end w-14 shrink-0 z-[5] ${
-            isMobile.value ? "h-[64px]" : "h-[32px]"
-          }`}
+          className={`absolute right-0 top-[14px] flex items-center justify-end w-14 shrink-0 z-[5] h-8`}
           style={{
             background:
               "linear-gradient(to left, var(--background-color), #00000000)",
