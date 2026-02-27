@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { isMobile } from "@/state/isMobile";
 import { FunctionComponent } from "preact";
@@ -25,53 +25,101 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
   isLive = false,
 }) => {
   const { t: tAlt } = useTranslate("alt");
+
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // start hidden to avoid "sometimes appears" before first measurement
   const [showLeftArrow, setShowLeftArrow] = useState<boolean>(false);
   const [showRightArrow, setShowRightArrow] = useState<boolean>(false);
+
+  // Keep your filter deterministic and avoid re-filtering during measurements
+  const filteredSports = useMemo(() => {
+    return sportsData.filter((sport) => {
+      if (isLive) {
+        return (summarySportsLive.value.counts[sport.name]?.total ?? 0) > 0;
+      }
+      return (summarySports.value.counts[sport.name]?.total ?? 0) > 0;
+    });
+  }, [sportsData, isLive]);
+
   const checkScrollPosition = () => {
-    if (!scrollContainerRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
-    setShowLeftArrow(scrollLeft > 0);
-    setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 1);
+    const el = scrollContainerRef.current;
+    if (!el) return;
+
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+
+    // if content doesn't overflow, hide both
+    const canScroll = scrollWidth > clientWidth + 1;
+
+    if (!canScroll) {
+      setShowLeftArrow(false);
+      setShowRightArrow(false);
+      return;
+    }
+
+    // small epsilon to reduce flicker on fractional pixels
+    const EPS = 1;
+
+    setShowLeftArrow(scrollLeft > EPS);
+    setShowRightArrow(scrollLeft < scrollWidth - clientWidth - EPS);
   };
+
+  const scheduleMeasure = () => {
+    // measure after paint; double rAF helps when icons/images affect width
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => checkScrollPosition());
+    });
+  };
+
   useEffect(() => {
     const scrollContainer = scrollContainerRef.current;
-    if (scrollContainer) {
-      // Hide webkit scrollbar
-      const style = document.createElement("style");
-      style.textContent = `
-        .sports-scroll::-webkit-scrollbar {
-          display: none;
-        }
-      `;
-      document.head.appendChild(style);
+    if (!scrollContainer) return;
 
-      // Check initial scroll position
-      setTimeout(() => checkScrollPosition(), 0);
-      scrollContainer.addEventListener("scroll", checkScrollPosition);
-      const resizeObserver = new ResizeObserver(() => checkScrollPosition());
-      resizeObserver.observe(scrollContainer);
+    // Hide webkit scrollbar (keep your behavior)
+    const style = document.createElement("style");
+    style.textContent = `
+      .sports-scroll::-webkit-scrollbar { display: none; }
+    `;
+    document.head.appendChild(style);
 
-      return () => {
-        scrollContainer.removeEventListener("scroll", checkScrollPosition);
-        resizeObserver.disconnect();
-        if (document.head.contains(style)) {
-          document.head.removeChild(style);
-        }
-      };
-    }
-  }, [sportsData]);
+    // Initial measure after mount/paint
+    scheduleMeasure();
+
+    const onScroll = () => checkScrollPosition();
+    scrollContainer.addEventListener("scroll", onScroll, { passive: true });
+
+    // Observe size changes of scroll container and its parent (parent width changes are common)
+    const ro = new ResizeObserver(() => scheduleMeasure());
+    ro.observe(scrollContainer);
+    if (scrollContainer.parentElement)
+      ro.observe(scrollContainer.parentElement);
+
+    // Also react when images inside load (they can change scrollWidth)
+    const imgs = Array.from(scrollContainer.querySelectorAll("img"));
+    const onImgLoad = () => scheduleMeasure();
+    imgs.forEach((img) => img.addEventListener("load", onImgLoad));
+
+    return () => {
+      scrollContainer.removeEventListener("scroll", onScroll);
+      ro.disconnect();
+      imgs.forEach((img) => img.removeEventListener("load", onImgLoad));
+      if (document.head.contains(style)) document.head.removeChild(style);
+    };
+    // run when the actual rendered list changes
+  }, [filteredSports.length, theme, selectedSport, isLive, isMobile.value]);
 
   const scrollTabs = (direction: "left" | "right") => {
-    if (!scrollContainerRef.current) return;
-    const scrollAmount = scrollContainerRef.current.clientWidth * 0.8; // Scroll 80% of visible width
+    const el = scrollContainerRef.current;
+    if (!el) return;
+
+    const scrollAmount = el.clientWidth * 0.8;
     const newScrollLeft =
-      scrollContainerRef.current.scrollLeft +
-      (direction === "right" ? scrollAmount : -scrollAmount);
-    scrollContainerRef.current.scrollTo({
-      left: newScrollLeft,
-      behavior: "smooth",
-    });
+      el.scrollLeft + (direction === "right" ? scrollAmount : -scrollAmount);
+
+    el.scrollTo({ left: newScrollLeft, behavior: "smooth" });
+
+    // ensure arrows update even if smooth scroll doesn't fire immediately
+    scheduleMeasure();
   };
 
   if (loading) {
@@ -80,7 +128,11 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
 
   return (
     <div
-      className={`relative -z-1 flex w-full py-[10px] gap-0 items-center ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"} rounded-full`}
+      className={`relative -z-1 flex w-full py-[10px] gap-0 items-center ${
+        theme === "dark"
+          ? "text-[var(--text-basic-color-dark)]"
+          : "text-[var(--text-basic-color)]"
+      } rounded-full`}
     >
       {/* Left Arrow */}
       {showLeftArrow && (
@@ -90,11 +142,12 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
             e.stopPropagation();
             scrollTabs("left");
           }}
-          className={`absolute  left-0 top-[14px] flex items-center justify-start w-14 shrink-0 z-[5] ${
+          className={`absolute left-0 top-[14px] flex items-center justify-start w-14 shrink-0 z-[5] ${
             isMobile.value ? "h-[64px]" : "h-[32px]"
           }`}
           style={{
-            background: "linear-gradient(to right, var(--background-color), #00000000)",
+            background:
+              "linear-gradient(to right, var(--background-color), #00000000)",
           }}
         >
           <img
@@ -114,75 +167,63 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
           msOverflowStyle: "none",
         }}
       >
-        {sportsData
-          .filter((sport) => {
-            if (isLive) {
-              return summarySportsLive.value.counts[sport.name]?.total > 0;
-            } else return summarySports.value.counts[sport.name]?.total > 0;
-          })
-          .map((sport) => (
-            <div
-              key={sport.name}
-              onClick={() => onSelectSport(sport.name)}
-              className={`relative flex  ${
-                sport.name === selectedSport
-                  ? theme === "dark"
-                    ? "bg-[var(--highlight-background-dark)]"
-                    : "bg-[var(--highlight-background)]"
-                  : ""
-              } rounded-full px-2 py-1 gap-1 items-center justify-center cursor-pointer`}
-              style={{
-                order: isLive
-                  ? (summarySportsLive.value.config.find(
-                      (s) =>
-                        s.sportSlug ===
-                        slugify(sport.name, {
-                          lower: true,
-                          trim: true,
-                          strict: true,
-                        }),
-                    )?.order ?? 999)
-                  : (summarySports.value.config.find(
-                      (s) =>
-                        s.sport ===
-                        slugify(sport.name, {
-                          lower: true,
-                          trim: true,
-                          strict: true,
-                        }),
-                    )?.order ?? 999),
-              }}
-            >
-              <div className="w-[28px] h-[24px] flex items-center justify-center">
-                <img
-                  src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${sport.name}.png`}
-                  onError={(e) => {
-                    e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
-                  }}
-                  // alt={sport.name}
-                  className={`w-full ${theme === "dark" ? "filter brightness-0 invert" : "brightness-0"}`}
-                />
-              </div>
-
-              {/* {isMobile.value ? (
-              <>
-                <span className="text-[12px] truncate w-full block text-center">
-                  {sport.name}
-                </span>
-                <span className="absolute text-[10px] top-[2px] right-[2px] pr-[10px]">
-                  {sport.count}
-                </span>
-              </>
-            ) : (
-              <div className="absolute z-5 top-[-4px] right-[-3px] rounded-full bg-[var(--background-color)] shadow-[0_0_2px_1px_rgba(0,0,0,0.2)] text-[10px] flex items-center justify-center w-[16px] h-[16px]">
-                <span className="bg-white/15 flex rounded-full items-center justify-center w-full h-full">
-                  {sport.count}
-                </span>
-              </div>
-            )} */}
-              <span className="text-[12px] truncate w-full block text-center">{sport.name}</span>
+        {filteredSports.map((sport) => (
+          <div
+            key={sport.name}
+            onClick={() => {
+              onSelectSport(sport.name);
+              // selection can change layout slightly; re-measure
+              scheduleMeasure();
+            }}
+            className={`relative flex ${
+              sport.name === selectedSport
+                ? theme === "dark"
+                  ? "bg-[var(--highlight-background-dark)]"
+                  : "bg-[var(--highlight-background)]"
+                : ""
+            } rounded-full px-2 py-1 gap-1 items-center justify-center cursor-pointer`}
+            style={{
+              order: isLive
+                ? (summarySportsLive.value.config.find(
+                    (s) =>
+                      s.sportSlug ===
+                      slugify(sport.name, {
+                        lower: true,
+                        trim: true,
+                        strict: true,
+                      }),
+                  )?.order ?? 999)
+                : (summarySports.value.config.find(
+                    (s) =>
+                      s.sport ===
+                      slugify(sport.name, {
+                        lower: true,
+                        trim: true,
+                        strict: true,
+                      }),
+                  )?.order ?? 999),
+            }}
+          >
+            <div className="w-[28px] h-[24px] flex items-center justify-center">
+              <img
+                src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${sport.name}.png`}
+                onError={(e) => {
+                  e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
+                }}
+                className={`w-full ${
+                  theme === "dark"
+                    ? "filter brightness-0 invert"
+                    : "brightness-0"
+                }`}
+                alt={sport.name}
+              />
             </div>
-          ))}
+
+            <span className="text-[12px] truncate w-full block text-center">
+              {sport.name}
+            </span>
+          </div>
+        ))}
       </div>
 
       {/* Right Arrow */}
@@ -197,7 +238,8 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
             isMobile.value ? "h-[64px]" : "h-[32px]"
           }`}
           style={{
-            background: "linear-gradient(to left, var(--background-color), #00000000)",
+            background:
+              "linear-gradient(to left, var(--background-color), #00000000)",
           }}
         >
           <img

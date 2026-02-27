@@ -574,7 +574,13 @@ export const BetSlip: FunctionComponent = () => {
   return (
     <>
       <div
-        className={`flex flex-col max-h-[calc(100vh-200px)] ${isExpanded ? "rounded-t-[32px]" : "rounded-full border border-[var(--border-color-dark)]"} overflow-hidden w-full text-[var(--text-basic-color-dark)] bg-[var(--background-color-dark)] relative shadow-[-8px_-4px_4px_rgba(0,0,0,0.1)] ${betSlipExpanded.value ? "z-[50]" : "z-45"}`}
+        className={`flex flex-col max-h-[calc(100vh-200px)] ${
+          isExpanded
+            ? "rounded-t-[32px]"
+            : "rounded-full border border-[var(--border-color-dark)]"
+        } overflow-hidden w-full text-[var(--text-basic-color-dark)] bg-[var(--background-color-dark)] relative shadow-[-8px_-4px_4px_rgba(0,0,0,0.1)] ${
+          betSlipExpanded.value ? "z-[50]" : "z-45"
+        }`}
       >
         {/* Header */}
         <div
@@ -600,12 +606,15 @@ export const BetSlip: FunctionComponent = () => {
 
         {/* Expandable content */}
         <div
-          className={`grid transition-[grid-template-rows] bg-[var(--sub-element-color-dark)] duration-300 ease-in-out ${isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+          className={`grid min-h-0 transition-[grid-template-rows] bg-[var(--sub-element-color-dark)] duration-300 ease-in-out ${
+            isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+          }`}
         >
-          <div className="min-h-0 overflow-hidden">
+          {/* IMPORTANT: min-h-0 so children can shrink and overflow can scroll */}
+          <div className="min-h-0 overflow-hidden flex flex-col">
             {/* Bet slip view */}
             {showContent && selectedBetslipTab.value === "bet-slip" && (
-              <div className="flex flex-col w-full">
+              <div className="flex flex-col w-full flex-1 min-h-0 overflow-hidden">
                 <div className="flex rounded-b-[4px] p-2 gap-2 justify-center items-center animate-[fade-in_0.3s_ease-out]">
                   <div className="flex flex-1 gap-2 items-center ">
                     <img
@@ -637,6 +646,7 @@ export const BetSlip: FunctionComponent = () => {
                     />
                   </div>
                 </div>
+
                 <div
                   className={
                     "flex flex-col text-[var(--text-sub-color-dark)] rounded-[8px] overflow-hidden border-[1px] gap-2 bg-[var(--sub-element-secondary-dark)] transition-all duration-300 ease-in-out" +
@@ -648,6 +658,7 @@ export const BetSlip: FunctionComponent = () => {
                   <span className="font-bold text-[12px]">
                     {t("acceptance-of-odds-changes")}
                   </span>
+
                   <div className="flex w-full items-center justify-between gap-2">
                     <div className="flex items-center gap-1">
                       <span className="text-[11px]">
@@ -663,10 +674,9 @@ export const BetSlip: FunctionComponent = () => {
                       checked={anyOddsChange}
                       onChange={(checked: boolean) => setAnyOddsChange(checked)}
                       className="bg-[#C2CEE5]"
-                    >
-                      {/* <span className="text-sm">{t("betBuilder")}</span> */}
-                    </Switch>
+                    />
                   </div>
+
                   <div className="flex w-full items-center justify-between gap-2">
                     <div className="flex items-center gap-1">
                       <span className="text-[11px]">{t("higher-odds")}</span>
@@ -680,353 +690,375 @@ export const BetSlip: FunctionComponent = () => {
                       checked={higherOdds}
                       onChange={(checked: boolean) => setHigherOdds(checked)}
                       className="bg-[var(--border-color-dark)]"
-                    ></Switch>
+                    />
                   </div>
                 </div>
 
-                <div className="w-full flex items-center justify-center">
-                  {selectedOdds.value.length === 0 ? (
-                    <div className="w-full min-h-[114px] flex items-center justify-center">
-                      <span className="text-[12px] font-normal ">
-                        {t("empty")}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="w-full flex flex-col gap-[2px] px-2">
-                      <div className="w-full flex items-center justify-between bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)] rounded-[4px]">
-                        {/* Tablist for bet types */}
-                        <nav
-                          role="tablist"
-                          aria-label="Bet types"
-                          className="flex w-full items-center justify-between px-4 gap-2"
-                        >
-                          {betTypeTabs.map((tab) => (
-                            <button
-                              key={tab.value}
-                              role="tab"
-                              aria-selected={
-                                selectedBetType.value === tab.value
-                              }
-                              onClick={() =>
-                                tab.enabled &&
-                                (selectedBetType.value = tab.value as any)
-                              }
-                              disabled={!tab.enabled}
-                              className={`px-4 py-2 text-[12px] ${selectedBetType.value === tab.value ? "border-b-[2px] border-[var(--primary-color)]" : ""} ${!tab.enabled ? "opacity-40 cursor-not-allowed" : ""}`}
-                            >
-                              {tab.label}
-                            </button>
-                          ))}
-                        </nav>
+                <div className="w-full flex px-2 items-center justify-between">
+                  {/* Tablist for bet types */}
+                  <nav
+                    role="tablist"
+                    aria-label="Bet types"
+                    className="flex w-full items-center bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)] rounded-[4px] justify-between px-4 gap-2"
+                  >
+                    {betTypeTabs.map((tab) => (
+                      <button
+                        key={tab.value}
+                        role="tab"
+                        aria-selected={selectedBetType.value === tab.value}
+                        onClick={() =>
+                          tab.enabled &&
+                          (selectedBetType.value = tab.value as any)
+                        }
+                        disabled={!tab.enabled}
+                        className={`px-4 py-2 text-[12px] ${
+                          selectedBetType.value === tab.value
+                            ? "border-b-[2px] border-[var(--primary-color)]"
+                            : ""
+                        } ${!tab.enabled ? "opacity-40 cursor-not-allowed" : ""}`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </nav>
+                </div>
+
+                {/* ✅ THIS is the scroll area. Needs ancestors with min-h-0 + container height */}
+                <div className="w-full flex flex-col flex-1 min-h-0 overflow-y-auto gap-[2px]">
+                  <div className="w-full flex items-center justify-center">
+                    {selectedOdds.value.length === 0 ? (
+                      <div className="w-full min-h-[114px] flex items-center justify-center">
+                        <span className="text-[12px] font-normal ">
+                          {t("empty")}
+                        </span>
                       </div>
-
-                      <div className="w-full flex flex-col gap-[2px] transition-[opacity,transform] duration-300 ease-in-out">
-                        {buildingOdds.map((bet, index) => (
-                          <SelectedOddComponent
-                            key={bet.oddsId}
-                            bet={bet}
-                            index={index}
-                            forceUpdate={forceUpdate}
-                            selectedBetType={
-                              selectedBetType.value as "single" | "multi"
-                            }
-                            setForceUpdate={setForceUpdate}
-                          />
-                        ))}
-                      </div>
-
-                      {buildingOdds.length > 0 && (
-                        <>
-                          <div className="w-full flex items-center justify-between px-2 py-2">
-                            <span className=" text-[12px] font-normal">
-                              {t("betbuilderOdds")}
-                            </span>
-                            <span className="text-[var(--primary-color)] text-[14px] font-normal">
-                              {combinedBuildingOdds.value.toFixed(3)}
-                            </span>
-                          </div>
-
-                          <div className="w-full flex flex-col gap-1 px-2 py-2">
-                            <input
-                              key={`building-${forceUpdate}`}
-                              type="number"
-                              inputMode="numeric"
-                              value={buildingBetAmount?.value?.toString() || ""}
-                              onInput={(e) => {
-                                const value = (e.target as HTMLInputElement)
-                                  .value;
-                                buildingBetAmount.value =
-                                  parseFloat(value) || 0;
-                              }}
-                              placeholder={t("enterStake")}
-                              className="w-full px-2 py-1.5 text-[12px] border-[1px] border-[var(--border-color-dark)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
+                    ) : (
+                      <div className="w-full flex flex-col gap-[2px] px-2">
+                        <div className="w-full flex flex-col gap-[2px] transition-[opacity,transform] duration-300 ease-in-out">
+                          {buildingOdds.map((bet, index) => (
+                            <SelectedOddComponent
+                              key={bet.oddsId}
+                              bet={bet}
+                              index={index}
+                              forceUpdate={forceUpdate}
+                              selectedBetType={
+                                selectedBetType.value as "single" | "multi"
+                              }
+                              setForceUpdate={setForceUpdate}
                             />
+                          ))}
+                        </div>
 
-                            <div className="flex items-center justify-between text-[12px]">
-                              <span className="">{t("possibleWin")}:</span>
-                              <span className="text-[var(--primary-color)]">
-                                {formatCurrency(
-                                  buildingBetAmount?.value *
-                                    combinedBuildingOdds.value,
-                                )}
-                              </span>
-                            </div>
-                          </div>
-                        </>
-                      )}
-
-                      <div className="w-full flex flex-col gap-[2px]">
-                        {nonBuildingOdds.map((bet, index) => (
-                          <SelectedOddComponent
-                            key={bet.oddsId}
-                            bet={bet}
-                            index={index}
-                            forceUpdate={forceUpdate}
-                            selectedBetType={
-                              selectedBetType.value as "single" | "multi"
-                            }
-                            setForceUpdate={setForceUpdate}
-                          />
-                        ))}
-                      </div>
-
-                      {selectedBetType.value === "multi" &&
-                        nonBuildingOdds.length > 0 && (
+                        {buildingOdds.length > 0 && (
                           <>
                             <div className="w-full flex items-center justify-between px-2 py-2">
                               <span className=" text-[12px] font-normal">
-                                {t("odds")}
+                                {t("betbuilderOdds")}
                               </span>
                               <span className="text-[var(--primary-color)] text-[14px] font-normal">
-                                {combinedMultipleOdds.value.toFixed(3)}
+                                {combinedBuildingOdds.value.toFixed(3)}
                               </span>
                             </div>
 
                             <div className="w-full flex flex-col gap-1 px-2 py-2">
                               <input
-                                key={`multiple-${forceUpdate}`}
+                                key={`building-${forceUpdate}`}
                                 type="number"
                                 inputMode="numeric"
-                                value={multipleBetAmount.value.toString() || ""}
+                                value={
+                                  buildingBetAmount?.value?.toString() || ""
+                                }
                                 onInput={(e) => {
                                   const value = (e.target as HTMLInputElement)
                                     .value;
-                                  multipleBetAmount.value =
+                                  buildingBetAmount.value =
                                     parseFloat(value) || 0;
                                 }}
                                 placeholder={t("enterStake")}
-                                className="w-full px-2 py-1.5 text-[12px] border-[1px] border-[var(--border-color-dark)] rounded-[4px]  focus:outline-none focus:border-[var(--focused-primary-border-color)]"
+                                className="w-full px-2 py-1.5 text-[12px] border-[1px] border-[var(--border-color-dark)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
                               />
 
                               <div className="flex items-center justify-between text-[12px]">
                                 <span className="">{t("possibleWin")}:</span>
                                 <span className="text-[var(--primary-color)]">
                                   {formatCurrency(
-                                    multipleBetAmount.value *
-                                      combinedMultipleOdds.value,
+                                    buildingBetAmount?.value *
+                                      combinedBuildingOdds.value,
                                   )}
                                 </span>
                               </div>
                             </div>
                           </>
                         )}
-                    </div>
-                  )}
-                </div>
 
-                {selectedBetType.value === "multi" &&
-                  nonBuildingOdds.length > 1 && (
-                    <div
-                      className="flex items-center gap-2 mt-1 cursor-pointer"
-                      onClick={() => (isBonusInfoOpen.value = true)}
-                    >
-                      <img
-                        src={`${BASE_ASSET_PUBLIC_URL}/icons/info.png`}
-                        alt="bonus"
-                        className="w-4 h-4 brightness-0 invert"
-                      />
-                      <span className=" text-[12px]">{t("bonusInfo")}</span>
-                    </div>
-                  )}
-
-                <div className="flex flex-col w-full h-full gap-[2px]">
-                  {xUserId === "" && (
-                    <div className="w-full min-h-[34px] flex items-center justify-center bg-[#AA7F0033] rounded-[4px] py-[9px] px-[5px]">
-                      <div className="flex items-center gap-2 px-[3px]">
-                        <img
-                          className="w-4 flex-shrink-0"
-                          src={`${BASE_ASSET_PUBLIC_URL}/icons/wanning.png`}
-                          alt="lock"
-                        />
-                        <span className="text-[12px] font-normal ">
-                          To place your bet, please{" "}
-                          <span
-                            className={` transition-colors cursor-pointer ${!isMobile.value ? "hover:" : ""}`}
-                            style={{ textDecoration: "underline" }}
-                            onClick={() => {
-                              window.postMessage(
-                                JSON.stringify({
-                                  type: "click",
-                                  target: "loginButton",
-                                }),
-                                "*",
-                              );
-                            }}
-                          >
-                            Sign in
-                          </span>{" "}
-                          or{" "}
-                          <span
-                            className={` transition-colors cursor-pointer ${!isMobile.value ? "hover:" : ""}`}
-                            style={{ textDecoration: "underline" }}
-                            onClick={() => {
-                              window.postMessage(
-                                JSON.stringify({
-                                  type: "click",
-                                  target: "loginButton",
-                                }),
-                                "*",
-                              );
-                            }}
-                          >
-                            Register
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="w-full p-[5px] rounded-[4px]">
-                    <div className="flex h-[37px] gap-[2px] items-center justify-center w-full min-w-0">
-                      {isEditMode ? (
-                        <>
-                          <input
-                            ref={firstInputRef}
-                            type="number"
-                            inputMode="numeric"
-                            value={quickAmounts[0]}
-                            onInput={(e) => {
-                              const value = (e.target as HTMLInputElement)
-                                .value;
-                              if (/^\d*\.?\d*$/.test(value)) {
-                                setQuickAmounts([
-                                  parseFloat(value) || 0,
-                                  quickAmounts[1],
-                                  quickAmounts[2],
-                                ]);
+                        <div className="w-full flex flex-col gap-[2px]">
+                          {nonBuildingOdds.map((bet, index) => (
+                            <SelectedOddComponent
+                              key={bet.oddsId}
+                              bet={bet}
+                              index={index}
+                              forceUpdate={forceUpdate}
+                              selectedBetType={
+                                selectedBetType.value as "single" | "multi"
                               }
-                            }}
-                            className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[1px] border-[var(--border-color-dark)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] bg-[var(--sub-element-secondary-dark)]"
-                          />
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            value={quickAmounts[1]}
-                            onInput={(e) => {
-                              const value = (e.target as HTMLInputElement)
-                                .value;
-                              if (/^\d*\.?\d*$/.test(value)) {
-                                setQuickAmounts([
-                                  quickAmounts[0],
-                                  parseFloat(value) || 0,
-                                  quickAmounts[2],
-                                ]);
-                              }
-                            }}
-                            className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[1px] border-[var(--border-color-dark)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] bg-[var(--sub-element-secondary-dark)]"
-                          />
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            value={quickAmounts[2]}
-                            onInput={(e) => {
-                              const value = (e.target as HTMLInputElement)
-                                .value;
-                              if (/^\d*\.?\d*$/.test(value)) {
-                                setQuickAmounts([
-                                  quickAmounts[0],
-                                  quickAmounts[1],
-                                  parseFloat(value) || 0,
-                                ]);
-                              }
-                            }}
-                            className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[1px] border-[var(--border-color-dark)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] bg-[var(--sub-element-secondary-dark)]"
-                          />
-                        </>
-                      ) : (
-                        <>
-                          <button
-                            onClick={() =>
-                              handleQuickAmountClick(quickAmounts[0])
-                            }
-                            className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] transition-colors border-[1px] border-[var(--border-color-dark)] cursor-pointer ${!isMobile.value ? "hover:bg-white/10" : ""}`}
-                          >
-                            {quickAmounts[0]}
-                          </button>
-                          <button
-                            onClick={() =>
-                              handleQuickAmountClick(quickAmounts[1])
-                            }
-                            className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal border-[1px] border-[var(--border-color-dark)] px-[2px] rounded-[4px] transition-colors cursor-pointer ${!isMobile.value ? "hover:bg-white/20" : ""}`}
-                          >
-                            {quickAmounts[1]}
-                          </button>
-                          <button
-                            onClick={() =>
-                              handleQuickAmountClick(quickAmounts[2])
-                            }
-                            className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal border-[1px] border-[var(--border-color-dark)] px-[2px] rounded-[4px] transition-colors cursor-pointer ${!isMobile.value ? "hover:bg-white/20" : ""}`}
-                          >
-                            {quickAmounts[2]}
-                          </button>
-                        </>
-                      )}
-                      <button
-                        onClick={() => setIsEditMode(!isEditMode)}
-                        className={`flex w-[34px] items-center justify-center h-full border-[1px] border-[var(--border-color-dark)] rounded-[4px] transition-colors cursor-pointer ${!isMobile.value ? "hover:bg-white/20" : ""}`}
-                      >
-                        {isEditMode ? (
-                          <svg
-                            className="w-[18px] h-[18px] "
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M5 13l4 4L19 7"
+                              setForceUpdate={setForceUpdate}
                             />
-                          </svg>
-                        ) : (
-                          <img
-                            src={`${BASE_ASSET_PUBLIC_URL}/icons/edit.png`}
-                            alt="edit"
-                            className="w-[18px] h-[18px]"
-                          />
-                        )}
-                      </button>
-                    </div>
-                  </div>
+                          ))}
+                        </div>
 
-                  <div className="w-full rounded-[4px] p-[5px] mb-[20px] relative">
-                    {isLoading && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-[var(--sub-element-secondary-dark)] rounded-[4px] z-10">
-                        <Loader />
+                        {selectedBetType.value === "multi" &&
+                          nonBuildingOdds.length > 0 && (
+                            <>
+                              <div className="w-full flex items-center justify-between px-2 py-2">
+                                <span className=" text-[12px] font-normal">
+                                  {t("odds")}
+                                </span>
+                                <span className="text-[var(--primary-color)] text-[14px] font-normal">
+                                  {combinedMultipleOdds.value.toFixed(3)}
+                                </span>
+                              </div>
+
+                              <div className="w-full flex flex-col gap-1 px-2 py-2">
+                                <input
+                                  key={`multiple-${forceUpdate}`}
+                                  type="number"
+                                  inputMode="numeric"
+                                  value={
+                                    multipleBetAmount.value.toString() || ""
+                                  }
+                                  onInput={(e) => {
+                                    const value = (e.target as HTMLInputElement)
+                                      .value;
+                                    multipleBetAmount.value =
+                                      parseFloat(value) || 0;
+                                  }}
+                                  placeholder={t("enterStake")}
+                                  className="w-full px-2 py-1.5 text-[12px] border-[1px] border-[var(--border-color-dark)] rounded-[4px]  focus:outline-none focus:border-[var(--focused-primary-border-color)]"
+                                />
+
+                                <div className="flex items-center justify-between text-[12px]">
+                                  <span className="">{t("possibleWin")}:</span>
+                                  <span className="text-[var(--primary-color)]">
+                                    {formatCurrency(
+                                      multipleBetAmount.value *
+                                        combinedMultipleOdds.value,
+                                    )}
+                                  </span>
+                                </div>
+                              </div>
+                            </>
+                          )}
                       </div>
                     )}
-                    <button
-                      onClick={() => {
-                        handleBetNow();
-                      }}
-                      disabled={isLoading || !betable}
-                      className={`w-full h-[36px] px-[10px] rounded-[4px] disabled:opacity-50 disabled:cursor-not-allowed bg-[var(--primary-color)]`}
-                    >
-                      <span className="text-[12px] text-[var(--text-basic-color-dark)] uppercase font-normal ">
-                        {t("betNow")}
-                      </span>
-                    </button>
+                  </div>
+
+                  {selectedBetType.value === "multi" &&
+                    nonBuildingOdds.length > 1 && (
+                      <div
+                        className="flex items-center gap-2 mt-1 px-2 cursor-pointer"
+                        onClick={() => (isBonusInfoOpen.value = true)}
+                      >
+                        <img
+                          src={`${BASE_ASSET_PUBLIC_URL}/icons/info.png`}
+                          alt="bonus"
+                          className="w-4 h-4 brightness-0 invert"
+                        />
+                        <span className=" text-[12px]">{t("bonusInfo")}</span>
+                      </div>
+                    )}
+
+                  <div className="flex flex-col w-full h-full gap-[2px]">
+                    {xUserId === "" && (
+                      <div className="w-full min-h-[34px] flex items-center justify-center bg-[#AA7F0033] rounded-[4px] py-[9px] px-[5px]">
+                        <div className="flex items-center gap-2 px-[3px]">
+                          <img
+                            className="w-4 flex-shrink-0"
+                            src={`${BASE_ASSET_PUBLIC_URL}/icons/wanning.png`}
+                            alt="lock"
+                          />
+                          <span className="text-[12px] font-normal ">
+                            To place your bet, please{" "}
+                            <span
+                              className={` transition-colors cursor-pointer ${
+                                !isMobile.value ? "hover:" : ""
+                              }`}
+                              style={{ textDecoration: "underline" }}
+                              onClick={() => {
+                                window.postMessage(
+                                  JSON.stringify({
+                                    type: "click",
+                                    target: "loginButton",
+                                  }),
+                                  "*",
+                                );
+                              }}
+                            >
+                              Sign in
+                            </span>{" "}
+                            or{" "}
+                            <span
+                              className={` transition-colors cursor-pointer ${
+                                !isMobile.value ? "hover:" : ""
+                              }`}
+                              style={{ textDecoration: "underline" }}
+                              onClick={() => {
+                                window.postMessage(
+                                  JSON.stringify({
+                                    type: "click",
+                                    target: "loginButton",
+                                  }),
+                                  "*",
+                                );
+                              }}
+                            >
+                              Register
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="w-full p-[5px] rounded-[4px]">
+                      <div className="flex h-[37px] gap-[2px] items-center justify-center w-full min-w-0">
+                        {isEditMode ? (
+                          <>
+                            <input
+                              ref={firstInputRef}
+                              type="number"
+                              inputMode="numeric"
+                              value={quickAmounts[0]}
+                              onInput={(e) => {
+                                const value = (e.target as HTMLInputElement)
+                                  .value;
+                                if (/^\d*\.?\d*$/.test(value)) {
+                                  setQuickAmounts([
+                                    parseFloat(value) || 0,
+                                    quickAmounts[1],
+                                    quickAmounts[2],
+                                  ]);
+                                }
+                              }}
+                              className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[1px] border-[var(--border-color-dark)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] bg-[var(--sub-element-secondary-dark)]"
+                            />
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              value={quickAmounts[1]}
+                              onInput={(e) => {
+                                const value = (e.target as HTMLInputElement)
+                                  .value;
+                                if (/^\d*\.?\d*$/.test(value)) {
+                                  setQuickAmounts([
+                                    quickAmounts[0],
+                                    parseFloat(value) || 0,
+                                    quickAmounts[2],
+                                  ]);
+                                }
+                              }}
+                              className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[1px] border-[var(--border-color-dark)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] bg-[var(--sub-element-secondary-dark)]"
+                            />
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              value={quickAmounts[2]}
+                              onInput={(e) => {
+                                const value = (e.target as HTMLInputElement)
+                                  .value;
+                                if (/^\d*\.?\d*$/.test(value)) {
+                                  setQuickAmounts([
+                                    quickAmounts[0],
+                                    quickAmounts[1],
+                                    parseFloat(value) || 0,
+                                  ]);
+                                }
+                              }}
+                              className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[1px] border-[var(--border-color-dark)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] bg-[var(--sub-element-secondary-dark)]"
+                            />
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() =>
+                                handleQuickAmountClick(quickAmounts[0])
+                              }
+                              className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] transition-colors border-[1px] border-[var(--border-color-dark)] cursor-pointer ${
+                                !isMobile.value ? "hover:bg-white/10" : ""
+                              }`}
+                            >
+                              {quickAmounts[0]}
+                            </button>
+                            <button
+                              onClick={() =>
+                                handleQuickAmountClick(quickAmounts[1])
+                              }
+                              className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal border-[1px] border-[var(--border-color-dark)] px-[2px] rounded-[4px] transition-colors cursor-pointer ${
+                                !isMobile.value ? "hover:bg-white/20" : ""
+                              }`}
+                            >
+                              {quickAmounts[1]}
+                            </button>
+                            <button
+                              onClick={() =>
+                                handleQuickAmountClick(quickAmounts[2])
+                              }
+                              className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal border-[1px] border-[var(--border-color-dark)] px-[2px] rounded-[4px] transition-colors cursor-pointer ${
+                                !isMobile.value ? "hover:bg-white/20" : ""
+                              }`}
+                            >
+                              {quickAmounts[2]}
+                            </button>
+                          </>
+                        )}
+
+                        <button
+                          onClick={() => setIsEditMode(!isEditMode)}
+                          className={`flex w-[34px] items-center justify-center h-full border-[1px] border-[var(--border-color-dark)] rounded-[4px] transition-colors cursor-pointer ${
+                            !isMobile.value ? "hover:bg-white/20" : ""
+                          }`}
+                        >
+                          {isEditMode ? (
+                            <svg
+                              className="w-[18px] h-[18px] "
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M5 13l4 4L19 7"
+                              />
+                            </svg>
+                          ) : (
+                            <img
+                              src={`${BASE_ASSET_PUBLIC_URL}/icons/edit.png`}
+                              alt="edit"
+                              className="w-[18px] h-[18px]"
+                            />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="w-full rounded-[4px] p-[5px] mb-[20px] relative">
+                      {isLoading && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-[var(--sub-element-secondary-dark)] rounded-[4px] z-10">
+                          <Loader />
+                        </div>
+                      )}
+                      <button
+                        onClick={() => {
+                          handleBetNow();
+                        }}
+                        disabled={isLoading || !betable}
+                        className={`w-full h-[36px] px-[10px] rounded-[4px] disabled:opacity-50 disabled:cursor-not-allowed bg-[var(--primary-color)]`}
+                      >
+                        <span className="text-[12px] text-[var(--text-basic-color-dark)] uppercase font-normal ">
+                          {t("betNow")}
+                        </span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

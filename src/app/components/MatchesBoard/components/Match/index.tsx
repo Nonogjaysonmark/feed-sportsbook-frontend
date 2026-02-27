@@ -3,7 +3,10 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { useLocation } from "wouter-preact";
 import { Market } from "./Market";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
-import { currentCompactState, panelCompactState } from "@/state/panelCompactState";
+import {
+  currentCompactState,
+  panelCompactState,
+} from "@/state/panelCompactState";
 import { prematchMarkets } from "@/state/prematchMarkets";
 import { liveMarkets } from "@/state/liveMarkets";
 import { storeState } from "@/state/storeState";
@@ -54,7 +57,9 @@ export const Match: FunctionComponent<MatchProps> = ({
   const homeTeam = participants[0]?.name || "Team 1";
   const awayTeam = participants[1]?.name || "Team 2";
 
-  const markets = event?.markets ? Object.values(event.markets).map((sig) => sig.value) : [];
+  const markets = event?.markets
+    ? Object.values(event.markets).map((sig) => sig.value)
+    : [];
   // const isLive = event?.status === "In progress";
   const homeGoals =
     live?.scoreBoard && "goals" in live.scoreBoard
@@ -70,13 +75,17 @@ export const Match: FunctionComponent<MatchProps> = ({
       return (
         markets?.find(
           (m) =>
-            prematchMarkets.value[marketSlug]?.marketInfo.id === m.properties?.id ||
+            prematchMarkets.value[marketSlug]?.marketInfo.id ===
+              m.properties?.id ||
             m.name
               .toLocaleLowerCase()
-              .includes(marketSlug === "winner" ? "match result" : marketSlug || "") ||
+              .includes(
+                marketSlug === "winner" ? "match result" : marketSlug || "",
+              ) ||
             m.name?.toLocaleLowerCase().includes(marketSlug || ""),
         )?.id ||
-        (allowAutoSelect ? markets?.[0]?.id : "") ||
+        markets?.[0]?.id ||
+        // (allowAutoSelect ? markets?.[0]?.id : "") ||
         ""
       );
     } else {
@@ -86,17 +95,22 @@ export const Match: FunctionComponent<MatchProps> = ({
             liveMarkets.value[marketSlug]?.marketInfo.id === m.properties?.id ||
             m.name
               ?.toLocaleLowerCase()
-              .includes(marketSlug === "winner" ? "match result" : marketSlug || "") ||
+              .includes(
+                marketSlug === "winner" ? "match result" : marketSlug || "",
+              ) ||
             m.name?.toLocaleLowerCase().includes(marketSlug || ""),
         )?.id ||
-        (allowAutoSelect ? markets?.[0]?.id : undefined) ||
+        markets?.[0]?.id ||
+        // (allowAutoSelect ? markets?.[0]?.id : undefined) ||
         ""
       );
     }
   };
 
   // Get winner market (usually the first market)
-  const winnerMarket = getSelectedMarket(marketSlug || "match-result" || "winner");
+  const winnerMarket = getSelectedMarket(
+    marketSlug || "match-result" || "winner",
+  );
 
   // Get totals market (usually the second market or find by name)
   // const totalsMarket = markets.find(
@@ -127,7 +141,9 @@ export const Match: FunctionComponent<MatchProps> = ({
         return parts[0] * 60 + (isNaN(parts[1]) ? 0 : parts[1]);
       if (parts.length === 3 && !isNaN(parts[0]))
         return (
-          parts[0] * 3600 + (isNaN(parts[1]) ? 0 : parts[1]) * 60 + (isNaN(parts[2]) ? 0 : parts[2])
+          parts[0] * 3600 +
+          (isNaN(parts[1]) ? 0 : parts[1]) * 60 +
+          (isNaN(parts[2]) ? 0 : parts[2])
         );
       const num = parseInt(t.replace(/\D/g, ""), 10);
       if (!isNaN(num)) return num * 60;
@@ -210,7 +226,9 @@ export const Match: FunctionComponent<MatchProps> = ({
         className={`${theme === "dark" ? "text-[var(--text-sub-color-dark)]" : "text-[var(--text-sub-color)]"} w-[60px] text-[12px] flex shrink-0 flex-col md:h-full p-[4px] items-center justify-start md:justify-center md:text-right`}
       >
         {isLive ? (
-          <span>{liveSeconds != null ? formatMMSS(liveSeconds as number) : "00:00"}</span>
+          <span>
+            {liveSeconds != null ? formatMMSS(liveSeconds as number) : "00:00"}
+          </span>
         ) : (
           <>
             <span>{formatStartDate(event?.startDate || 0)}</span>
@@ -248,7 +266,12 @@ export const Match: FunctionComponent<MatchProps> = ({
         </div>
 
         <div className="flex gap-2 flex-1 w-full md:min-w-[calc(50%)] md:max-w-[calc(50%)] items-center justify-center">
-          <Market marketId={winnerMarket} single={true} eventId={eventId} theme={theme} />
+          <Market
+            marketId={winnerMarket}
+            single={true}
+            eventId={eventId}
+            theme={theme}
+          />
           {/* {compact !== 1 && (
           <Market
             market={totalsMarket?.market as MarketType}

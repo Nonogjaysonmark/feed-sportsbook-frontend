@@ -210,7 +210,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
             className={`text-[#black] `}
             classNames={{
               trigger: "max-w-fit gap-3 text-[20px] text-white",
-              panel: `bg-[var(--background-element)] ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"} gap-1 rounded-[20px] min-w-fit border border-[var(--primary-border-color)] p-2 max-h-[60vh] overflow-auto`,
+              panel: `bg-[var(--background-element-dark)] ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"} gap-1 rounded-[20px] min-w-fit border border-[var(--primary-border-color)] p-2 max-h-[60vh] overflow-auto`,
               item: `flex ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"} min-w-fit rounded-[4px] transition-colors `,
             }}
             notInvert
