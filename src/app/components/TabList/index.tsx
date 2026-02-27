@@ -5,6 +5,7 @@ import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { isOpenedSidebar } from "@/state/isOpenedSidebar";
 
 export const TabList: FunctionComponent = () => {
   const [location, setLocation] = useLocation();
@@ -41,7 +42,7 @@ export const TabList: FunctionComponent = () => {
 
   return (
     <div>
-      <nav className="relative flex min-h-[64px] items-center gap-8 px-4 bg-[var(--sub-element-secondary-dark)]">
+      <nav className="relative flex w-full min-h-[64px] items-center gap-8 px-4 bg-[var(--sub-element-secondary-dark)]">
         <img
           className="h-full items-center object-cover"
           src={`${BASE_ASSET_PUBLIC_URL}/logo/stoiximan-logo.png`}
@@ -66,6 +67,21 @@ export const TabList: FunctionComponent = () => {
             </div>
           );
         })}
+        <button
+          className="flex md:hidden flex-1 items-center justify-end h-full py-1"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (isMobile.value) {
+              isOpenedSidebar.value = !isOpenedSidebar.value;
+            }
+          }}
+        >
+          <img
+            src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/menu.png`}
+            alt="menu"
+            className="w-5 min-w-5  object-contain invert cursor-pointer"
+          />
+        </button>
       </nav>
       {/* <div className="h-px bg-[#808080]" /> */}
     </div>

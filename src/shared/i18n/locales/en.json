@@ -41,7 +41,8 @@
     "retry": "Retry",
     "today": "today",
     "liveMatches": "Live Matches",
-    "sports": "Sports"
+    "sports": "Sports",
+    "top_matches": "Top Matches"
   },
   "navigation": {
     "sport": "Sport",
@@ -78,7 +79,8 @@
     "Outright_Winners": "Outright Winners",
     "Special_Bets": "Special Bets",
     "Odds-on_coupon": "Odds-on Coupon",
-    "FAVOURITE_COMPETITIONS": "Favourite Competitions"
+    "FAVOURITE_COMPETITIONS": "Favourite Competitions",
+    "top_matches": "Top Matches"
   },
   "results": {
     "filter": "Filter",

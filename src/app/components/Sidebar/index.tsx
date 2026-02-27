@@ -16,6 +16,7 @@ import { apiGetMarketsDetails } from "@/api/apiGetMarketsDetails";
 import { tMarket } from "@/types/tMarket";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { MiniMatchLoader } from "../Loading";
+import { isOpenedSidebar } from "@/state/isOpenedSidebar";
 
 export const Sidebar: FunctionComponent = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -123,15 +124,17 @@ export const Sidebar: FunctionComponent = () => {
     Object.keys(summarySportsLive.value.config).length,
   ]);
 
+  if (isMobile.value && !isOpenedSidebar.value) return null;
+
   return (
     <div
-      className={`hidden md:flex flex-col min-h-0 p-2 pr-1 sticky text-[var(--text-basic-color)] ${pageName === "live" ? "bg-[var(--background-element-dark)]" : "bg-[var(--background-element)]"} top-0 self-start h-screen ${
+      className={`flex flex-col min-h-0 p-2 pr-1 z-[100] absolute right-0 left-0 h-full md:sticky md:top-0 text-[var(--text-basic-color)] ${pageName === "live" && !isMobile.value ? "bg-[var(--background-element-dark)]" : "bg-[var(--background-element)]"}  self-start md:h-screen ${
         isMobile.value
           ? "text-[14px] w-full"
           : `text-[12px] shrink-0 ${pageName === "live" ? "w-[320px]" : "w-[200px]"}`
       }`}
     >
-      {pageName === "live" ? (
+      {pageName === "live" && !isMobile.value ? (
         loading ? (
           <div className="flex flex-col w-full gap-2">
             {Array.from({ length: 5 }).map((_, index) => (

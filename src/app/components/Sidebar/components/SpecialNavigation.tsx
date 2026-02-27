@@ -17,10 +17,13 @@ import { popularLeaguesState } from "@/state/popularLeaguesState";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { summarySports } from "@/state/summarySports";
 import { useTranslate } from "@/shared/i18n/i18n";
+import { isOpenedSidebar } from "@/state/isOpenedSidebar";
 
 interface SpecialNavigationProps {}
 
-export const SpecialNavigation: FunctionComponent<SpecialNavigationProps> = () => {
+export const SpecialNavigation: FunctionComponent<
+  SpecialNavigationProps
+> = () => {
   const { baseTheme } = getAppConfig();
   const [, setLocation] = useLocation();
   const { sportName } = useRouteParams();
@@ -70,6 +73,9 @@ export const SpecialNavigation: FunctionComponent<SpecialNavigationProps> = () =
     if (item.isExpandable) {
       setItemExpanded((prev) => ({ ...prev, [item.id]: !prev[item.id] }));
     } else {
+      if (isMobile.value) {
+        isOpenedSidebar.value = false;
+      }
       setLocation(`/event-view/special/${item.id}`);
     }
   };
@@ -83,7 +89,11 @@ export const SpecialNavigation: FunctionComponent<SpecialNavigationProps> = () =
           className={`flex flex-col w-full rounded-[4px] px-1 md:hover:bg-white/10 overflow-hidden ${
             item.id === sportName ? "font-bold" : ""
           }`}
-          style={item.id === sportName ? { background: "var(--selected-item-color)" } : undefined}
+          style={
+            item.id === sportName
+              ? { background: "var(--selected-item-color)" }
+              : undefined
+          }
         >
           <button
             onClick={() => {
@@ -126,7 +136,9 @@ export const SpecialNavigation: FunctionComponent<SpecialNavigationProps> = () =
           {item.isExpandable && (
             <div
               className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                itemExpanded[item.id] ? "max-h-[2000px] opacity-100" : "max-h-0 opacity-0"
+                itemExpanded[item.id]
+                  ? "max-h-[2000px] opacity-100"
+                  : "max-h-0 opacity-0"
               }`}
             >
               <div className="flex flex-col gap-[2px] py-[2px]">

@@ -1,27 +1,34 @@
 import { FunctionComponent } from "preact";
-import { useState, useRef, useEffect, useCallback, useMemo } from "preact/hooks";
+import {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useMemo,
+} from "preact/hooks";
 import { MarketComponent } from "@/app/components/MarketsBoard/components/MarketComponent";
-import { Live, Market, Market as MarketType } from "@/shared/utils/types";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { MarketBoardLoader } from "@/app/components/Loading/MarketBoardLoader";
-import { MatchCardSectionSkeleton } from "@/app/components/Loading/MatchCardSectionSkeleton";
 import { stateScoreBoardId, summarySports } from "@/state/summarySports";
 import { isMobile } from "@/state/isMobile";
 import { StateScoreBoard } from "../StateScoreBoard";
-import { formatDate, formatTime } from "@/shared/utils/formatters";
-import { isBuilding, selectedOdds } from "@/state/betState";
+import { isBuilding } from "@/state/betState";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { useRouteParams } from "@/hooks/useRotueParams";
-import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { apiGetMatchData } from "@/api/apiGetMatchData";
 import { apiGetMarketGroups } from "@/api/apiGetMarketGroups";
 import { storeEvent } from "@/helpers/storeEvent";
 import { storeState } from "@/state/storeState";
-import { tEventModel, tMarketModel } from "@/types/typesForSocket.ts/tEventModel";
+import {
+  tEventModel,
+  tMarketModel,
+} from "@/types/typesForSocket.ts/tEventModel";
 import slugify from "slugify";
-import { formatScore, normalizeScoreboardFast } from "@/helpers/normalizeScoreboard";
+import {
+  formatScore,
+  normalizeScoreboardFast,
+} from "@/helpers/normalizeScoreboard";
 import { useImperativeLiveClock } from "@/hooks/useLiveClock";
-import { format } from "path";
 
 interface markteGroupType {
   id: number;
@@ -40,53 +47,41 @@ export const MarketsBoard: FunctionComponent = () => {
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(true);
   const tabListRef = useRef<HTMLDivElement>(null);
-  const { pageName, sportName, regionName, leagueName, eventId, sportName2 } = useRouteParams();
+  const { pageName, sportName, regionName, leagueName, eventId, sportName2 } =
+    useRouteParams();
   const [marketGroups, setMarketGroups] = useState<any>(null);
   // const [selectedGroupMarkets, setSelectedGroupMarkets] = useState<
   //   tMarketModel[]
   // >([]); //markets to display
-  const [marketsByGroup, setMarketsByGroup] = useState<Record<number, tMarketModel[]>>({});
+  const [marketsByGroup, setMarketsByGroup] = useState<
+    Record<number, tMarketModel[]>
+  >({});
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState<boolean>(true);
-  const [searchResultMarkets, setSearchResultMarkets] = useState<tMarketModel[]>([]);
+  const [searchResultMarkets, setSearchResultMarkets] = useState<
+    tMarketModel[]
+  >([]);
   const inFlight = useRef(false);
   const theme = pageName === "live" ? "dark" : "light";
   const clockRef = useRef<HTMLSpanElement>(null);
 
-  const eventData = eventId ? storeState.value[parseInt(eventId)]?.value : ({} as tEventModel);
+  const eventData = eventId
+    ? storeState.value[parseInt(eventId)]?.value
+    : ({} as tEventModel);
   const live = useMemo(() => eventData?.live, [eventData]);
 
-  console.log("normalized Scoreboard:", normalizeScoreboardFast((live as any)?.scoreBoard));
-  const markets = Object.values(eventData?.markets ?? {}).map((sig) => sig.value) || [];
-
-  const parseLiveTime = (t: any): number | null => {
-    if (t == null) return null;
-    if (typeof t === "number") return t;
-    if (typeof t === "string") {
-      const parts = t.split(":").map((p) => parseInt(p, 10));
-      if (parts.length === 2 && !isNaN(parts[0]))
-        return parts[0] * 60 + (isNaN(parts[1]) ? 0 : parts[1]);
-      if (parts.length === 3 && !isNaN(parts[0]))
-        return (
-          parts[0] * 3600 + (isNaN(parts[1]) ? 0 : parts[1]) * 60 + (isNaN(parts[2]) ? 0 : parts[2])
-        );
-      const num = parseInt(t.replace(/\D/g, ""), 10);
-      if (!isNaN(num)) return num * 60;
-    }
-    return null;
-  };
-
-  const formatMMSS = (secs: number) => {
-    const minutes = Math.floor(secs / 60);
-    const seconds = secs % 60;
-    return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-  };
+  console.log(
+    "normalized Scoreboard:",
+    normalizeScoreboardFast((live as any)?.scoreBoard),
+  );
+  const markets =
+    Object.values(eventData?.markets ?? {}).map((sig) => sig.value) || [];
 
   const rawTime = useMemo(
     () =>
-      (live as any)?.status?.time ??
-      (live as any)?.clock?.clock_seconds ??
-      (live as any)?.scoreBoard?.time ??
+      (live as any)?.status?.time ||
+      (live as any)?.clock?.clock_seconds ||
+      (live as any)?.scoreBoard?.time ||
       null,
     [
       (live as any)?.status?.time,
@@ -99,13 +94,19 @@ export const MarketsBoard: FunctionComponent = () => {
     pageName === "live" &&
     eventData?.status !== "Finished" &&
     eventData?.status !== "Coverage lost" &&
-    !!eventData;
+    !!eventData &&
+    rawTime !== null;
+  console.log("showClock", showClock, rawTime);
 
   useImperativeLiveClock(clockRef, rawTime, showClock);
-  const sortMarketsBySort = (markets: tMarketModel[] | undefined): tMarketModel[] =>
+  const sortMarketsBySort = (
+    markets: tMarketModel[] | undefined,
+  ): tMarketModel[] =>
     (markets ?? []).sort((a, b) => a.properties?.sort - b.properties?.sort);
 
-  const sortMarketsByGroup = (grouped: Record<number, tMarketModel[]> | undefined): void => {
+  const sortMarketsByGroup = (
+    grouped: Record<number, tMarketModel[]> | undefined,
+  ): void => {
     if (!grouped) return;
     (Object.values(grouped) as tMarketModel[][]).forEach((arr) =>
       arr.sort((a, b) => a.properties?.sort - b.properties?.sort),
@@ -167,11 +168,14 @@ export const MarketsBoard: FunctionComponent = () => {
     (async () => {
       try {
         const res: any = await apiGetMarketGroups(
-          slugify(sportName2 && pageName === "special" ? sportName2 : sportName || "", {
-            lower: true,
-            strict: true,
-            trim: true,
-          }),
+          slugify(
+            sportName2 && pageName === "special" ? sportName2 : sportName || "",
+            {
+              lower: true,
+              strict: true,
+              trim: true,
+            },
+          ),
         );
         setMarketGroups(res as markteGroupType[]);
       } catch (error) {
@@ -240,7 +244,9 @@ export const MarketsBoard: FunctionComponent = () => {
     if (searchQuery) {
       const filteredMarkets = Object.values(eventData?.markets ?? {})
         .map((sig) => sig.value)
-        .filter((market) => market.name.toLowerCase().includes(searchQuery.toLowerCase()));
+        .filter((market) =>
+          market.name.toLowerCase().includes(searchQuery.toLowerCase()),
+        );
       setSearchResultMarkets(sortMarketsBySort(filteredMarkets));
     }
   }, [searchQuery]);
@@ -249,7 +255,8 @@ export const MarketsBoard: FunctionComponent = () => {
     if (!tabListRef.current) return;
     const scrollAmount = 200;
     const newScrollLeft =
-      tabListRef.current.scrollLeft + (direction === "right" ? scrollAmount : -scrollAmount);
+      tabListRef.current.scrollLeft +
+      (direction === "right" ? scrollAmount : -scrollAmount);
     tabListRef.current.scrollTo({ left: newScrollLeft, behavior: "smooth" });
   };
 
@@ -257,96 +264,109 @@ export const MarketsBoard: FunctionComponent = () => {
     <div
       className={`flex flex-col flex-1 min-w-0 text-[var(--text-basic-color${theme === "dark" ? "-dark" : ""})] ${
         isMobile.value ? "w-full" : "w-full"
-      } min-h-0 h-full my-2 px-2 gap-2 overflow-y-auto overflow-x-hidden`}
+      } min-h-0 h-full my-2 md:px-2 gap-2 overflow-y-auto overflow-x-hidden`}
     >
-      <div
-        className={`relative w-full flex flex-col items-center rounded-[8px] pb-2 px-1 overflow-hidden flex-shrink-0 border ${theme === "dark" ? "border-[var(--border-color-dark)]" : " border-[var(--border-color)]"}`}
-      >
+      {!loading && (
         <div
-          className={`flex w-full h-[48px] items-center ${pageName === "live" ? "justify-between" : "bg-[var(--background-element)] max-w-[752px]  justify-center"} px-3`}
+          className={`relative w-full flex flex-col items-center rounded-[8px] pb-2 px-1 overflow-hidden flex-shrink-0 border ${theme === "dark" ? "border-[var(--border-color-dark)]" : " border-[var(--border-color)]"}`}
         >
-          <div className="flex items-center gap-2">
-            <img
-              src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${eventData?.sport}.png`}
-              className={`w-[20px] h-[20px] ${theme === "dark" ? "invert" : ""}`}
-            />
-            <span className="text-[12px] font-normal">
-              {eventData?.region ?? ""} - {eventData?.league || ""}
-            </span>
-          </div>
-        </div>
-        <div
-          className={`flex flex-col border border-[var(--sub-element-secondary${theme === "dark" ? "-dark" : ""})] items-center w-full max-w-[752px] bg-[var(--background-element${theme === "dark" ? "-dark" : ""})] p-2 rounded-lg gap-2`}
-        >
-          <div className="flex w-full flex-col justify-center items-center">
-            {pageName === "live" && (
-              <span className="bg-[var(--sub-element-secondary-dark)] flex w-fit items-center py-[2px] px-[6px] rounded-full text-[11px] leading-[12px] font-bold">
-                {eventData?.status === "Finished" ? (
-                  "Finished"
-                ) : eventData?.status === "Coverage lost" || !eventData ? (
-                  "This event is no longer available"
-                ) : (
-                  <span ref={clockRef}>00:00</span>
-                )}
-              </span>
-            )}
-            <div className="flex w-full justify-center items-center gap-1">
-              <span className="flex flex-1 h-full items-end justify-end">
-                {eventData?.participants?.[0]?.name}{" "}
-              </span>
+          <div
+            className={`flex w-full h-[48px] items-center ${pageName === "live" ? "justify-between" : "bg-[var(--background-element)] max-w-[752px]  justify-center"} px-3`}
+          >
+            <div className="flex items-center gap-2">
               <img
-                src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/part-home.png`}
-                className="w-6 h-6"
+                src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${eventData?.sport}.png`}
+                className={`w-[20px] h-[20px] ${theme === "dark" ? "invert" : ""}`}
               />
-              {pageName === "live" ? (
-                <span className="w-[64px] gap-1 height-8 items-center justify-center text-[20px] flex font-bold">
-                  {/* {(live as any)?.scoreBoard?.goals?.h ?? 0} -{" "}
-                  {(live as any)?.scoreBoard?.goals?.g ?? 0} */}
-                  {formatScore((live as any)?.scoreBoard).main}
-                </span>
-              ) : (
-                <img
-                  src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/light.png`}
-                  className="w-5 h-5 mx-3 brightness-0"
-                />
-              )}
-              <img
-                src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/part-away.png`}
-                className="w-6 h-6"
-              />
-              <span className="flex h-full flex-1 items-end justify-start">
-                {eventData?.participants?.[1]?.name}{" "}
+              <span className="text-[12px] font-normal">
+                {eventData?.region ?? ""} - {eventData?.league || ""}
               </span>
             </div>
           </div>
-          {pageName === "live" && sportName === "Soccer" ? (
-            <>
-              <div className="flex w-full bg-[var(--sub-element-secondary-dark)] justify-center h-[1px]" />
-              <div className="flex w-[448px] gap-8 items-center justify-center">
-                <div className="flex items-center gap-2">
-                  <img src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/yellow-card.png`} />
-                  <span className="text-[14px]">
-                    {(live?.scoreBoard as any)?.yellows?.h ?? 0} -{" "}
-                    {(live?.scoreBoard as any)?.yellows?.g ?? 0}
+          <div
+            className={`flex flex-col border border-[var(--sub-element-secondary${theme === "dark" ? "-dark" : ""})] items-center w-full max-w-[752px] bg-[var(--background-element${theme === "dark" ? "-dark" : ""})] p-2 rounded-lg gap-2`}
+          >
+            <div className="flex w-full flex-col justify-center items-center">
+              {pageName === "live" && (
+                <span className="bg-[var(--sub-element-secondary-dark)] flex w-fit items-center py-[2px] px-[6px] rounded-full text-[11px] leading-[12px] font-bold">
+                  {eventData?.status === "Finished" ? (
+                    "Finished"
+                  ) : eventData?.status === "Coverage lost" || !eventData ? (
+                    "This event is no longer available"
+                  ) : (
+                    <span ref={clockRef}>00:00</span>
+                  )}
+                </span>
+              )}
+              <div className="flex w-full justify-center items-center gap-1">
+                <span className="flex flex-1 h-full items-end justify-end">
+                  {eventData?.participants?.[0]?.name}{" "}
+                </span>
+                <img
+                  src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/part-home.png`}
+                  className="w-6 h-6"
+                />
+                {pageName === "live" ? (
+                  <span className="w-[64px] gap-1 height-8 items-center justify-center text-[20px] flex font-bold">
+                    {formatScore((live as any)?.scoreBoard).main}
                   </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <img src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/corner.png`} />
-                  <span className="text-[14px]">
-                    {(live?.scoreBoard as any)?.corners?.h ?? 0} -{" "}
-                    {(live?.scoreBoard as any)?.corners?.g ?? 0}
-                  </span>
-                </div>
+                ) : (
+                  <img
+                    src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/light.png`}
+                    className="w-5 h-5 mx-3 brightness-0"
+                  />
+                )}
+                <img
+                  src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/part-away.png`}
+                  className="w-6 h-6"
+                />
+                <span className="flex h-full flex-1 items-end justify-start">
+                  {eventData?.participants?.[1]?.name}{" "}
+                </span>
               </div>
-              <span className="text-[12px]">{formatScore((live as any)?.scoreBoard).sub}</span>
-            </>
-          ) : (
-            <span className="text-[12px]">{formatScore((live as any)?.scoreBoard).sub}</span>
-          )}
+            </div>
+            {pageName === "live" && sportName === "Soccer" ? (
+              <>
+                <div className="flex w-full bg-[var(--sub-element-secondary-dark)] justify-center h-[1px]" />
+                <div className="flex w-[448px] gap-8 items-center justify-center">
+                  <div className="flex items-center gap-2">
+                    <img
+                      src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/yellow-card.png`}
+                    />
+                    <span className="text-[14px]">
+                      {(live?.scoreBoard as any)?.yellows?.h ?? 0} -{" "}
+                      {(live?.scoreBoard as any)?.yellows?.g ?? 0}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <img
+                      src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/corner.png`}
+                    />
+                    <span className="text-[14px]">
+                      {(live?.scoreBoard as any)?.corners?.h ?? 0} -{" "}
+                      {(live?.scoreBoard as any)?.corners?.g ?? 0}
+                    </span>
+                  </div>
+                </div>
+                <span className="text-[12px] text-center">
+                  {formatScore((live as any)?.scoreBoard).sub}
+                </span>
+              </>
+            ) : (
+              <span className="text-[12px] text-center">
+                {formatScore((live as any)?.scoreBoard).sub}
+              </span>
+            )}
+          </div>
         </div>
-      </div>
+      )}
       {loading ? (
-        <MarketBoardLoader marketsCount={4} oddsPerMarket={3} theme={theme} />
+        <MarketBoardLoader
+          marketsCount={4}
+          oddsPerMarket={3}
+          theme={theme}
+          pageName={pageName}
+        />
       ) : (
         <>
           {isMobile.value && pageName === "live" && <StateScoreBoard />}
@@ -457,7 +477,9 @@ export const MarketsBoard: FunctionComponent = () => {
                       `${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
                     }`}
                   >
-                    <span className="text-[14px] leading-[36px]">{tMarkets("all")}</span>
+                    <span className="text-[14px] leading-[36px]">
+                      {tMarkets("all")}
+                    </span>
                     {activeTab === 0 && (
                       <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--primary-color)]"></span>
                     )}
@@ -477,7 +499,9 @@ export const MarketsBoard: FunctionComponent = () => {
                             `${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
                           }`}
                         >
-                          <span className="text-[14px] leading-[36px]">{tab.name}</span>
+                          <span className="text-[14px] leading-[36px]">
+                            {tab.name}
+                          </span>
                           {marketsByGroup[tab.id]?.length > 0 && (
                             <sup className="text-[9px] text-white/60 ml-0.5 leading-none">
                               {marketsByGroup[tab.id]?.length}

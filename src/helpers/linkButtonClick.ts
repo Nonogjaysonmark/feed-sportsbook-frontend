@@ -1,3 +1,5 @@
+import { isOpenedSidebar } from "@/state/isOpenedSidebar";
+
 export const linkButtonOnClick = (
   e: MouseEvent,
   path: string,
@@ -9,6 +11,7 @@ export const linkButtonOnClick = (
     top: 0,
     behavior: "auto",
   });
+  isOpenedSidebar.value = false;
   // Check if Control (Windows/Linux) or Cmd (Mac) is pressed
   if (e.ctrlKey || e.metaKey) {
     // Open in new tab with hash-based URL

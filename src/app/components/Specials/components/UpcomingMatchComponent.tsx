@@ -36,10 +36,9 @@ const formatStartTime = (timestamp: number): string => {
   }
 };
 
-export const UpcomingMatchComponent: FunctionComponent<UpcomingMatchComponentProps> = ({
-  eventId,
-  selectedMarket,
-}) => {
+export const UpcomingMatchComponent: FunctionComponent<
+  UpcomingMatchComponentProps
+> = ({ eventId, selectedMarket }) => {
   const [, setLocation] = useLocation();
   const [selectedMarketData, setSelectedMarketData] = useState<Market>();
   const { pageName, sportName, regionName, leagueName } = useRouteParams();
@@ -49,7 +48,10 @@ export const UpcomingMatchComponent: FunctionComponent<UpcomingMatchComponentPro
     const homeIndex = event?.participants[0]?.home ? 0 : 1;
     const awayIndex = 1 - homeIndex;
     if (!event?.participants || event.participants.length < 2) {
-      console.log(`Event ${eventId} has insufficient participant data:`, event?.participants);
+      console.log(
+        `Event ${eventId} has insufficient participant data:`,
+        event?.participants,
+      );
     }
     return {
       homeTeam: event?.participants[homeIndex]?.name || "Team 1",
@@ -270,7 +272,7 @@ export const UpcomingMatchComponent: FunctionComponent<UpcomingMatchComponentPro
 
   return (
     <div
-      className={`flex flex-col md:flex-row w-full h-full overflow-hidden border-[1px] items-center pl-3 pr-[6px] py-3 text-[var(--text-basic-color)] bg-[var(--sub-element-color)] border-[#E2E8F8]`}
+      className={`flex flex-col md:flex-row w-full h-full overflow-hidden border-[1px] items-center pl-3 pr-[6px] py-3 text-[var(--text-basic-color-dark)] bg-[var(--sub-element-color-dark)] border-[var(--border-color-dark)]`}
     >
       <div className="flex flex-col items-start md:items-center gap-2 w-full md:w-[60px] p-[5px] h-full">
         <div className="flex flex-row md:flex-col gap-1 items-center justify-center h-full">
@@ -291,10 +293,16 @@ export const UpcomingMatchComponent: FunctionComponent<UpcomingMatchComponentPro
         {/* First div: Sport icon and start time (165px width) */}
 
         {/* Second div: Team names, flag, market count, and icons */}
-        <div className={`flex flex-1 items-center justify-between px-[5px] md:px-3 h-full min-w-0`}>
+        <div
+          className={`flex flex-1 items-center justify-between px-[5px] md:px-3 h-full min-w-0`}
+        >
           <div className="flex flex-col flex-1 min-w-0 pr-2">
-            <span className="text-[13px] truncate text-ellipsis overflow-hidden">{homeTeam}</span>
-            <span className="text-[13px] truncate text-ellipsis overflow-hidden">{awayTeam}</span>
+            <span className="text-[13px] truncate text-ellipsis overflow-hidden">
+              {homeTeam}
+            </span>
+            <span className="text-[13px] truncate text-ellipsis overflow-hidden">
+              {awayTeam}
+            </span>
           </div>
         </div>
       </div>

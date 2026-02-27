@@ -1,11 +1,7 @@
 import { instance } from "./instance";
-import { apiGetMarketsDetails } from "./apiGetMarketsDetails";
-import { tMarket } from "@/types/tMarket";
-import { parse } from "path";
 import { outRightSummarySports } from "@/state/summarySports";
 import { tParticipant } from "@/types/tEvent";
 import { isEmpty } from "@/helpers/isEmpty";
-import { count } from "console";
 
 export type tSummaryEventResponse = {
   id: number;
@@ -109,7 +105,9 @@ export type tCounts = {
 };
 
 export const apiGetPrematchSidebar = async () => {
-  const response = await instance.get<tSidebarResponse>(`/cybet/matches/PreMatch`);
+  const response = await instance.get<tSidebarResponse>(
+    `/cybet/matches/PreMatch`,
+  );
 
   const config = [...response.data.config].sort((a, b) => a.order - b.order);
   for (const s of config) {
@@ -208,6 +206,9 @@ export const apiGetPrematchSidebar = async () => {
     config: config,
     data: resData,
     counts: counts,
-    permatchTotalCount: Object.values(counts).reduce((acc, curr) => acc + curr.total, 0),
+    permatchTotalCount: Object.values(counts).reduce(
+      (acc, curr) => acc + curr.total,
+      0,
+    ),
   };
 };

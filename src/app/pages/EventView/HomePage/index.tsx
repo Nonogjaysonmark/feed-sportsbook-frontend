@@ -9,7 +9,7 @@ export const HomePage: FunctionComponent = () => {
     <div className="flex w-full flex-col gap-4">
       <LiveMatchesPanel />
       <PopularMatches />
-      <StarPlayers />
+      {/* <StarPlayers /> */}
       {/* <UpcomingMatches /> */}
     </div>
   );

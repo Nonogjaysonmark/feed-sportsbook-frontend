@@ -19,13 +19,9 @@ interface SelectedOddComponentProps {
   setForceUpdate: (updater: (prev: number) => number) => void;
 }
 
-export const SelectedOddComponent: FunctionComponent<SelectedOddComponentProps> = ({
-  bet,
-  index,
-  forceUpdate,
-  selectedBetType,
-  setForceUpdate,
-}) => {
+export const SelectedOddComponent: FunctionComponent<
+  SelectedOddComponentProps
+> = ({ bet, index, forceUpdate, selectedBetType, setForceUpdate }) => {
   const { t } = useTranslate("betslip");
   const oddsValue = computed(() => {
     return getOddsValue(bet.eventId, bet.marketId, bet.oddsId);
@@ -54,7 +50,7 @@ export const SelectedOddComponent: FunctionComponent<SelectedOddComponentProps> 
 
   return (
     <div
-      className={`flex flex-col w-full bg-[var(--sub-element-secondary)] border-[1px] p-2 border-[var(--border-color)] rounded-[12px] animate-[fade-in_0.3s_ease-out]`}
+      className={`flex flex-col w-full bg-[var(--sub-element-secondary-dark)] border-[1px] p-2 border-[var(--border-color-dark)] rounded-[12px] animate-[fade-in_0.3s_ease-out]`}
     >
       <div
         className={`w-full rounded-[4px] flex flex-col gap-1 overflow-hidden relative ${bet.isBuilding ? "border-l-[2px] border-[var(--primary-color)]" : ""}`}
@@ -83,10 +79,12 @@ export const SelectedOddComponent: FunctionComponent<SelectedOddComponentProps> 
           <span>{bet.marketName || ""}</span>
           {!bet.isBuilding && selectedBetType === "system" && (
             <button
-              className={`w-5 h-5 rounded-[2px] ${bet.selectedBank ? "bg-[var(--primary-color)] text-black" : "bg-[var(--background-element)] "}`}
+              className={`w-5 h-5 rounded-[2px] ${bet.selectedBank ? "bg-[var(--primary-color)] text-black" : "bg-[var(--background-element-dark)] "}`}
               onClick={(e) => {
                 e.stopPropagation();
-                const idx = selectedOdds.value.findIndex((o) => o.oddsId === bet.oddsId);
+                const idx = selectedOdds.value.findIndex(
+                  (o) => o.oddsId === bet.oddsId,
+                );
                 if (idx !== -1) {
                   // toggle on the item in the shared state and replace the array to trigger reactivity
                   selectedOdds.value[idx] = {
@@ -127,13 +125,13 @@ export const SelectedOddComponent: FunctionComponent<SelectedOddComponentProps> 
                   }}
                   inputMode="numeric"
                   placeholder={t("enterStake")}
-                  className="w-full px-2 py-1.5 text-[12px] bg-white/5 border-[2px] border-[var(--primary-border-color)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
+                  className="w-full px-2 py-1.5 text-[12px] bg-[var(--sub-element-secondary-dark)] border-[2px] border-[var(--border-color-dark)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
                 />
               </div>
               {index === 0 && (
                 <button
                   onClick={() => handleCopyStakeToAll(bet.amount)}
-                  className={`px-2 py-1.5 border-[1px] border-[var(--primary-border-color)] rounded-[4px] transition-colors ${!isMobile.value ? "hover:bg-white/20" : ""}`}
+                  className={`px-2 py-1.5 border-[1px] border-[var(--border-color-dark)] rounded-[4px] transition-colors ${!isMobile.value ? "hover:bg-white/20" : ""}`}
                   title={t("copyStakeToAll")}
                 >
                   <svg
@@ -150,7 +148,9 @@ export const SelectedOddComponent: FunctionComponent<SelectedOddComponentProps> 
             </div>
             <div className="flex items-center justify-between text-[12px]">
               <span className="">{t("possibleWin")}:</span>
-              <span className="text-[var(--primary-color)]">{possibleWin.toFixed(2)}₺</span>
+              <span className="text-[var(--primary-color)]">
+                {possibleWin.toFixed(2)}₺
+              </span>
             </div>
           </div>
         )}

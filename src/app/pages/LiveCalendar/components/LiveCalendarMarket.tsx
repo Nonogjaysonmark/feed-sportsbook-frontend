@@ -35,7 +35,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
   return (
     <div className="flex gap-2 h-[36px] w-full items-center cursor-pointer">
       <div
-        className={`flex w-full min-h-full rounded-[8px] border-[1px] border-[var(--border-color)] items-center justify-center group ${!isMobile.value && "hover:bg-black/10 transition-colors"} ${isSelected(odd1?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-white/10"}`}
+        className={`flex w-full min-h-full rounded-[8px] border-[1px] border-[var(--border-color-dark)] items-center justify-center group ${!isMobile.value && "hover:bg-black/10 transition-colors"} ${isSelected(odd1?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
         onClick={() =>
           odd1 &&
           handleClickOdd({
@@ -59,12 +59,12 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
 
       {isWinner &&
         (isTwoColumn ? (
-          <div className="flex w-full min-h-full items-center justify-center bg-white/10">
+          <div className="flex w-full min-h-full items-center justify-center bg-[var(--sub-element-secondary-dark)]">
             <span className={`text-[12px] text-[var(--primary-color)]`}>-</span>
           </div>
         ) : (
           <div
-            className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color)] justify-center group ${!isMobile.value && "hover:bg-black/10 transition-colors"} ${isSelected(odd2?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : ""}`}
+            className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color-dark)] justify-center group ${!isMobile.value && "hover:bg-black/10 transition-colors"} ${isSelected(odd2?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
             onClick={() =>
               odd2 &&
               handleClickOdd({
@@ -88,7 +88,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
         ))}
 
       <div
-        className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color)] justify-center group ${!isMobile.value && "hover:bg-black/10 transition-colors"} ${isSelected((isTwoColumn ? odd2 : odd3)?.properties.uuid || "") ? "bg-[var(--primary-color)]" : "bg-white/10"}`}
+        className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color-dark)] justify-center group ${!isMobile.value && "hover:bg-black/10 transition-colors"} ${isSelected((isTwoColumn ? odd2 : odd3)?.properties.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
         onClick={() =>
           (isTwoColumn ? odd2 : odd3) &&
           handleClickOdd({

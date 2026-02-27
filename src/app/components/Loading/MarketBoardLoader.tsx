@@ -11,7 +11,67 @@ interface MarketBoardLoaderProps {
   marketsCount?: number;
   oddsPerMarket?: number;
   theme?: "dark" | "light";
+  pageName?: string;
 }
+
+const EventHeaderSkeleton: FunctionComponent<{
+  theme?: "dark" | "light";
+  pageName?: string;
+}> = ({ theme = "light", pageName }) => {
+  const isDark = theme === "dark";
+  const border = isDark
+    ? "border-[var(--border-color-dark)]"
+    : "border-[var(--border-color)]";
+  const subBorder = isDark
+    ? "border-[var(--sub-element-secondary-dark)]"
+    : "border-[var(--sub-element-secondary)]";
+  const bg = isDark
+    ? "bg-[var(--background-element-dark)]"
+    : "bg-[var(--background-element)]";
+  const headerBg =
+    pageName === "live" ? "" : isDark ? "" : "bg-[var(--background-element)]";
+  const placeholder = "bg-[var(--highlight-background-dark)]";
+
+  return (
+    <div
+      className={`relative w-full flex flex-col items-center rounded-[8px] pb-2 px-1 overflow-hidden flex-shrink-0 border ${border}`}
+    >
+      <div
+        className={`flex w-full h-[48px] items-center ${headerBg} max-w-[752px] justify-center px-3 relative`}
+      >
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={shimmerStyle}
+        />
+        <div className="flex items-center gap-2 relative z-0">
+          <div className={`w-[20px] h-[20px] ${placeholder} rounded`} />
+          <div className={`h-3 ${placeholder} rounded w-32`} />
+        </div>
+      </div>
+      <div
+        className={`flex flex-col border ${subBorder} items-center w-full max-w-[752px] ${bg} p-2 rounded-lg gap-2 relative overflow-hidden`}
+      >
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={shimmerStyle}
+        />
+        <div className="flex w-full flex-col justify-center items-center gap-2 relative z-0">
+          {pageName === "live" && (
+            <div className={`h-5 w-16 rounded-full ${placeholder} shrink-0`} />
+          )}
+          <div className="flex w-full justify-center items-center gap-1">
+            <div className={`h-3 ${placeholder} rounded flex-1 max-w-[80px]`} />
+            <div className={`w-6 h-6 ${placeholder} rounded shrink-0`} />
+            <div className={`h-5 w-12 ${placeholder} rounded shrink-0`} />
+            <div className={`w-6 h-6 ${placeholder} rounded shrink-0`} />
+            <div className={`h-3 ${placeholder} rounded flex-1 max-w-[80px]`} />
+          </div>
+        </div>
+        <div className={`h-3 ${placeholder} rounded w-20 relative z-0`} />
+      </div>
+    </div>
+  );
+};
 
 const MarketSkeleton: FunctionComponent<{
   oddsCount?: number;
@@ -71,6 +131,7 @@ export const MarketBoardLoader: FunctionComponent<MarketBoardLoaderProps> = ({
   marketsCount = 4,
   oddsPerMarket = 3,
   theme = "light",
+  pageName,
 }) => {
   const isDark = theme === "dark";
   const tabBg = isDark
@@ -86,6 +147,7 @@ export const MarketBoardLoader: FunctionComponent<MarketBoardLoaderProps> = ({
 
   return (
     <>
+      <EventHeaderSkeleton theme={theme} pageName={pageName} />
       {/* Tablist skeleton - matches MarketsBoard search + tabs row */}
       <div className="flex flex-col gap-[2px] min-w-0">
         <div

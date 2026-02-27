@@ -1,6 +1,12 @@
 import { FunctionComponent } from "preact";
 import { Live, Market } from "@/shared/utils/types";
-import { useEffect, useMemo, useState, useCallback, useRef } from "preact/hooks";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useCallback,
+  useRef,
+} from "preact/hooks";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { useLocation } from "wouter-preact";
 import { Market as MarketComponent } from "./Market";
@@ -10,8 +16,14 @@ import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { favoriteMatches } from "@/state/Favorite";
 import { storeState } from "@/state/storeState";
-import { tEventModel, tMarketModel } from "@/types/typesForSocket.ts/tEventModel";
+import {
+  tEventModel,
+  tMarketModel,
+} from "@/types/typesForSocket.ts/tEventModel";
 import { MiniMatchLoader } from "@/app/components/Loading";
+import { computed } from "@preact/signals-core";
+import { useImperativeLiveClock } from "@/hooks/useLiveClock";
+import { normalizeScoreboardFast } from "@/helpers/normalizeScoreboard";
 
 interface MiniMatchProps {
   selectedEventId: number;
@@ -34,96 +46,60 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
   const match = storeState.value[selectedEventId]?.value;
   const clockRef = useRef<HTMLSpanElement>(null);
 
-  // ✅ Avoid copying props into state (this is a common cause of growth/loops).
-  // Derive live + markets directly from `match`, memoized.
-
-  const live = storeState.value[match?.id]?.value.live ?? null;
+  // const live = storeState.value[match?.id]?.value.live ?? null;
   const markets = match?.markets || null;
+  const normalizeScoreboard = normalizeScoreboardFast(match?.live?.scoreBoard);
 
-  const formatMMSS = useCallback((secs: number) => {
-    const minutes = Math.floor(secs / 60);
-    const seconds = secs % 60;
-    return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-  }, []);
+  const rawTime =
+    match?.live?.status?.time ??
+    match?.live?.clock?.clock_seconds ??
+    normalizeScoreboard?.clock?.seconds ??
+    null;
 
-  const parseLiveTime = useCallback((t: any): number | null => {
-    if (t == null) return null;
-    if (typeof t === "number") return t;
+  const showClock =
+    match?.status !== "Finished" &&
+    match?.status !== "Coverage lost" &&
+    !!match &&
+    rawTime !== null;
 
-    if (typeof t === "string") {
-      const parts = t.split(":").map((p) => parseInt(p, 10));
+  useImperativeLiveClock(clockRef, rawTime, showClock);
 
-      if (parts.length === 2 && !isNaN(parts[0])) {
-        return parts[0] * 60 + (isNaN(parts[1]) ? 0 : parts[1]);
+  const getTeamNames = useCallback(
+    (m: tEventModel): { homeTeam: string; awayTeam: string } => {
+      if (m?.participants) {
+        return {
+          homeTeam: m?.participants[0]?.name || "Team 1",
+          awayTeam: m?.participants[1]?.name || "Team 2",
+        };
       }
-
-      if (parts.length === 3 && !isNaN(parts[0])) {
-        return (
-          parts[0] * 3600 + (isNaN(parts[1]) ? 0 : parts[1]) * 60 + (isNaN(parts[2]) ? 0 : parts[2])
-        );
-      }
-
-      const num = parseInt(t.replace(/\D/g, ""), 10);
-      if (!isNaN(num)) return num * 60;
-    }
-
-    return null;
-  }, []);
-
-  const [liveSeconds, setLiveSeconds] = useState<number | null>(null);
-
-  // ✅ One interval per match, always cleaned up. No extra deps that recreate it.
-  useEffect(() => {
-    let timer: number | undefined;
-
-    const raw = (live as any)?.status?.time ?? (live as any)?.scoreBoard?.time;
-    const initial = parseLiveTime(raw);
-    setLiveSeconds(initial);
-
-    if (initial != null) {
-      timer = window.setInterval(() => {
-        setLiveSeconds((prev) => (prev != null ? prev + 1 : 1));
-      }, 1000) as unknown as number;
-    }
-
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, [match?.id, live, parseLiveTime]);
-
-  const getTeamNames = useCallback((m: tEventModel): { homeTeam: string; awayTeam: string } => {
-    if (m?.participants) {
-      return {
-        homeTeam: m?.participants[0]?.name || "Team 1",
-        awayTeam: m?.participants[1]?.name || "Team 2",
-      };
-    }
-    return { homeTeam: "Team 1", awayTeam: "Team 2" };
-  }, []);
+      return { homeTeam: "Team 1", awayTeam: "Team 2" };
+    },
+    [],
+  );
 
   const { homeTeam, awayTeam } = getTeamNames(match);
 
-  const homeGoals =
-    live?.scoreBoard && "goals" in live.scoreBoard
-      ? (live.scoreBoard.goals as { h: number; g: number }).h || 0
-      : 0;
+  // const homeGoals =
+  //   live?.scoreBoard && "goals" in live.scoreBoard
+  //     ? (live.scoreBoard.goals as { h: number; g: number }).h || 0
+  //     : 0;
 
-  const awayGoals =
-    live?.scoreBoard && "goals" in live.scoreBoard
-      ? (live.scoreBoard.goals as { h: number; g: number }).g || 0
-      : 0;
+  // const awayGoals =
+  //   live?.scoreBoard && "goals" in live.scoreBoard
+  //     ? (live.scoreBoard.goals as { h: number; g: number }).g || 0
+  //     : 0;
 
-  const liveMinutes = live?.status?.time
-    ? live.status.time
-    : live?.scoreBoard && "time" in live.scoreBoard
-      ? (live.scoreBoard as { time: string }).time
-      : null;
+  // const liveMinutes = live?.status?.time
+  //   ? live.status.time
+  //   : live?.scoreBoard && "time" in live.scoreBoard
+  //     ? (live.scoreBoard as { time: string }).time
+  //     : null;
 
-  const minutesDisplay = liveMinutes
-    ? typeof liveMinutes === "string"
-      ? liveMinutes
-      : formatMinutes(liveMinutes as number)
-    : null;
+  // const minutesDisplay = liveMinutes
+  //   ? typeof liveMinutes === "string"
+  //     ? liveMinutes
+  //     : formatMinutes(liveMinutes as number)
+  //   : null;
 
   // if (!Array.isArray(markets) || markets.length === 0) return undefined;
 
@@ -137,7 +113,8 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
       const slug = (marketSlug || "").toLowerCase();
 
       const nameMatch =
-        name.includes(slug === "winner" ? "match result" : slug) || name.includes(slug);
+        name.includes(slug === "winner" ? "match result" : slug) ||
+        name.includes(slug);
       // const winnerMarket = name.includes("match result") || name.includes("winner");
       return (
         idMatch ||
@@ -152,7 +129,9 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
     ({} as tMarketModel);
 
   const EmptyMarketPlaceholder = () => (
-    <div className={`flex w-full gap-[2px] ${isMobile.value ? "h-full" : "h-[34px]"}`}>
+    <div
+      className={`flex w-full gap-[2px] ${isMobile.value ? "h-full" : "h-[34px]"}`}
+    >
       <div className="flex w-full h-full bg-[var(--sub-element-secondary-dark)] border border-white/5 items-center justify-center rounded-[8px]">
         <span className="text-[var(--text-sub-color)] text-[12px]">
           There are no available markets
@@ -161,6 +140,7 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
     </div>
   );
   if (loading) return <MiniMatchLoader />;
+  if (!match) return null;
 
   return (
     <div
@@ -185,7 +165,9 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
           className="flex w-full h-full cursor-pointer"
         >
           <div className="flex flex-col w-full items-start justify-center h-full overflow-hidden">
-            <span className="pb-3">{liveSeconds != null ? formatMMSS(liveSeconds) : "00:00"}</span>
+            <span ref={clockRef} className="pb-3">
+              00:00
+            </span>
             <span className="text-[12px] text-white/90 min-w-0 text-ellipsis overflow-hidden truncate">
               {homeTeam}
             </span>
@@ -202,8 +184,12 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
                 className="w-[14px] h-[14px]"
               />
             </div>
-            <span className="text-[12px]">{homeGoals}</span>
-            <span className="text-[12px]">{awayGoals}</span>
+            <span className="text-[12px]">
+              {normalizeScoreboard?.mainScore?.home}
+            </span>
+            <span className="text-[12px]">
+              {normalizeScoreboard?.mainScore?.away}
+            </span>
           </div>
         </div>
 

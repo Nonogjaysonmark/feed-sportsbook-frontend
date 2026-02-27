@@ -40,10 +40,7 @@ const SkeletonSection: FunctionComponent = () => {
   );
 };
 
-export const Loading: FunctionComponent<LoadingProps> = ({
-  message,
-  size = "lg",
-}) => {
+export const Loading: FunctionComponent<LoadingProps> = ({ message, size = "lg" }) => {
   const { t } = useTranslate("");
   const displayMessage = message ?? t("loading");
   return (
@@ -110,9 +107,10 @@ export const UpcomingMatchSkeleton: FunctionComponent = () => {
   );
 };
 
-export const UpcomingMatchesLoader: FunctionComponent<
-  UpcomingMatchesLoaderProps
-> = ({ matchesCount = 4, theme = "dark" }) => {
+export const UpcomingMatchesLoader: FunctionComponent<UpcomingMatchesLoaderProps> = ({
+  matchesCount = 4,
+  theme = "dark",
+}) => {
   const { pageName, sportName } = useRouteParams();
   if (sportName === "upcoming") {
     theme = "light";
@@ -296,10 +294,7 @@ const SportSkeleton: FunctionComponent<{
       {/* Regions skeleton */}
       <div className="flex flex-col bg-white/5">
         {Array.from({ length: regionsCount }).map((_, index) => (
-          <RegionSkeleton
-            key={`region-${index}`}
-            competitionsCount={competitionsPerRegion}
-          />
+          <RegionSkeleton key={`region-${index}`} competitionsCount={competitionsPerRegion} />
         ))}
       </div>
     </div>
@@ -349,11 +344,7 @@ export const MobileSidebarLoader: FunctionComponent = () => {
     <div className="flex flex-col w-full gap-[2px] rounded-[4px]">
       {/* Main Content Skeleton (Regions/Competitions) */}
       {Array.from({ length: 3 }).map((_, index) => (
-        <SportSkeleton
-          key={`sport-${index}`}
-          regionsCount={5}
-          competitionsPerRegion={2}
-        />
+        <SportSkeleton key={`sport-${index}`} regionsCount={5} competitionsPerRegion={2} />
       ))}
     </div>
   );
@@ -364,11 +355,7 @@ export const PrematchMobileSidebarLoader: FunctionComponent = () => {
     <div className="flex flex-col w-full gap-[2px] rounded-[4px]">
       {/* Vertical Regions/Competitions List Skeleton */}
       {Array.from({ length: 3 }).map((_, index) => (
-        <SportSkeleton
-          key={`sport-${index}`}
-          regionsCount={8}
-          competitionsPerRegion={3}
-        />
+        <SportSkeleton key={`sport-${index}`} regionsCount={8} competitionsPerRegion={3} />
       ))}
     </div>
   );
@@ -390,14 +377,8 @@ export const LiveMatchesPanelLoader: FunctionComponent<{
         <div className="flex w-full rounded-[4px] px-2 gap-[2px] items-center mb-[10px]">
           <nav className="flex gap-6 w-full px-4 overflow-x-auto">
             {[1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="relative h-8 min-w-[60px] rounded overflow-hidden"
-              >
-                <div
-                  className="absolute inset-0 pointer-events-none z-10"
-                  style={shimmerStyle}
-                />
+              <div key={i} className="relative h-8 min-w-[60px] rounded overflow-hidden">
+                <div className="absolute inset-0 pointer-events-none z-10" style={shimmerStyle} />
                 <div className="h-4 bg-[var(--highlight-background-dark)] rounded w-14 relative z-0" />
               </div>
             ))}
@@ -412,10 +393,7 @@ export const LiveMatchesPanelLoader: FunctionComponent<{
               <div className="flex items-center text-[12px] px-2 pb-1 pt-2 gap-2 flex-1 min-w-0">
                 <div className="w-[16px] h-[16px] bg-[var(--highlight-background-dark)] rounded shrink-0" />
                 <div className="h-3 flex-1 max-w-[180px] bg-[var(--highlight-background-dark)] rounded relative overflow-hidden">
-                  <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={shimmerStyle}
-                  />
+                  <div className="absolute inset-0 pointer-events-none" style={shimmerStyle} />
                 </div>
               </div>
             </div>
@@ -426,10 +404,7 @@ export const LiveMatchesPanelLoader: FunctionComponent<{
                   key={matchIndex}
                   className="flex items-center w-full min-h-[56px] rounded-[4px] overflow-hidden relative bg-[var(--sub-element-secondary-dark)]"
                 >
-                  <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={shimmerStyle}
-                  />
+                  <div className="absolute inset-0 pointer-events-none" style={shimmerStyle} />
                   <div className="flex flex-1 min-w-0 px-2 py-2 gap-2 relative z-0">
                     <div className="flex flex-col flex-1 gap-1">
                       <div className="h-3 bg-[var(--highlight-background-dark)] rounded w-3/4" />

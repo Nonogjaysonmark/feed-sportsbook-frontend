@@ -21,7 +21,11 @@ import { favoriteMatches } from "@/state/Favorite";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import useSocketEvent from "@/hooks/useSocketEvent";
 import { useSocket, useSocketStatus } from "@/context/SocketContext";
-import { oddsStoreState, storeState, willBeDeletedEventIds } from "@/state/storeState";
+import {
+  oddsStoreState,
+  storeState,
+  willBeDeletedEventIds,
+} from "@/state/storeState";
 import { MarketStatus, Odd, OddStatus } from "@/shared/utils/types";
 import { summarySports, summarySportsLive } from "@/state/summarySports";
 import { Signal } from "@preact/signals";
@@ -31,14 +35,16 @@ interface MainLayoutProps {
   children: JSX.Element | JSX.Element[];
 }
 
-export const MainLayout: FunctionComponent<MainLayoutProps> = ({ children }) => {
+export const MainLayout: FunctionComponent<MainLayoutProps> = ({
+  children,
+}) => {
   const { pageName, eventId } = useRouteParams();
   const socket = useSocket();
   const socketConnected = useSocketStatus();
 
   const getAccessToken = async () => {
     const response = await apiGetAccessToken();
-    accessToken.value = response?.access_token || "";
+    accessToken.value = response?.data.access_token || "";
   };
 
   useEffect(() => {
@@ -52,8 +58,16 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({ children }) => 
       multipleBetAmount: multipleBetAmount.value,
       buildingBetAmount: buildingBetAmount.value,
     };
-    window.localStorage.setItem("selectedBets", JSON.stringify(selectedBetsData));
-  }, [selectedOdds.value, selectedBetType.value, multipleBetAmount.value, buildingBetAmount.value]);
+    window.localStorage.setItem(
+      "selectedBets",
+      JSON.stringify(selectedBetsData),
+    );
+  }, [
+    selectedOdds.value,
+    selectedBetType.value,
+    multipleBetAmount.value,
+    buildingBetAmount.value,
+  ]);
 
   const getSBetsData = () => {
     const selectedBetsData = window.localStorage.getItem("selectedBets");
@@ -90,60 +104,86 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({ children }) => 
     console.log("Socket instance:", socket);
   }, [socketConnected, socket]);
 
-  useSocketEvent("f", (data: { i: number; s: string; sd: number; t: 1 | 2 }) => {
-    const evSig = storeState.value[data.i];
-    if (!evSig) return;
-    const prev = evSig.value;
-    console.log("received 'f' event for eventId:", data.i, "with status:", data.s);
-    if (data.s === "Finished" || data.s === "Coverage lost" || data.s === "PreFinished") {
-      if (summarySports.value.data[prev.sport]?.[prev.region]?.[prev.league]?.[data.i]) {
-        delete summarySports.value.data[prev.sport][prev.region][prev.league][data.i];
-        const sportCounts = summarySports.value.counts[prev.sport];
-        if (sportCounts) {
-          sportCounts.total -= 1;
-          const regionCounts = sportCounts.regions?.[prev.region];
-          if (regionCounts) {
-            regionCounts.total -= 1;
-            const leagueCount = regionCounts.leagues?.[prev.league];
-            if (leagueCount) {
-              regionCounts.leagues[prev.league] -= 1;
+  useSocketEvent(
+    "f",
+    (data: { i: number; s: string; sd: number; t: 1 | 2 }) => {
+      const evSig = storeState.value[data.i];
+      if (!evSig) return;
+      const prev = evSig.value;
+      console.log(
+        "received 'f' event for eventId:",
+        data.i,
+        "with status:",
+        data.s,
+      );
+      if (
+        data.s === "Finished" ||
+        data.s === "Coverage lost" ||
+        data.s === "PreFinished"
+      ) {
+        if (
+          summarySports.value.data[prev.sport]?.[prev.region]?.[prev.league]?.[
+            data.i
+          ]
+        ) {
+          delete summarySports.value.data[prev.sport][prev.region][prev.league][
+            data.i
+          ];
+          const sportCounts = summarySports.value.counts[prev.sport];
+          if (sportCounts) {
+            sportCounts.total -= 1;
+            const regionCounts = sportCounts.regions?.[prev.region];
+            if (regionCounts) {
+              regionCounts.total -= 1;
+              const leagueCount = regionCounts.leagues?.[prev.league];
+              if (leagueCount) {
+                regionCounts.leagues[prev.league] -= 1;
+              }
             }
           }
         }
-      }
-      delete summarySports.value.data[prev.sport]?.[prev.region]?.[prev.league]?.[data.i];
-      summarySports.value = { ...summarySports.value };
-      if (summarySportsLive.value.data[prev.sport]?.[prev.region]?.[prev.league]?.[data.i]) {
-        delete summarySportsLive.value.data[prev.sport][prev.region][prev.league][data.i];
-        const sportCounts = summarySportsLive.value.counts[prev.sport];
-        if (sportCounts) {
-          sportCounts.total -= 1;
-          const regionCounts = sportCounts.regions?.[prev.region];
-          if (regionCounts) {
-            regionCounts.total -= 1;
-            const leagueCount = regionCounts.leagues?.[prev.league];
-            if (leagueCount) {
-              regionCounts.leagues[prev.league] -= 1;
+        delete summarySports.value.data[prev.sport]?.[prev.region]?.[
+          prev.league
+        ]?.[data.i];
+        summarySports.value = { ...summarySports.value };
+        if (
+          summarySportsLive.value.data[prev.sport]?.[prev.region]?.[
+            prev.league
+          ]?.[data.i]
+        ) {
+          delete summarySportsLive.value.data[prev.sport][prev.region][
+            prev.league
+          ][data.i];
+          const sportCounts = summarySportsLive.value.counts[prev.sport];
+          if (sportCounts) {
+            sportCounts.total -= 1;
+            const regionCounts = sportCounts.regions?.[prev.region];
+            if (regionCounts) {
+              regionCounts.total -= 1;
+              const leagueCount = regionCounts.leagues?.[prev.league];
+              if (leagueCount) {
+                regionCounts.leagues[prev.league] -= 1;
+              }
             }
           }
         }
+        summarySportsLive.value = { ...summarySportsLive.value };
+        if (eventId && parseInt(eventId) === data.i) {
+          willBeDeletedEventIds.value = data.i;
+        } else {
+          delete storeState.value[data.i];
+          storeState.value = { ...storeState.value };
+          return;
+        }
       }
-      summarySportsLive.value = { ...summarySportsLive.value };
-      if (eventId && parseInt(eventId) === data.i) {
-        willBeDeletedEventIds.value = data.i;
-      } else {
-        delete storeState.value[data.i];
-        storeState.value = { ...storeState.value };
-        return;
-      }
-    }
-    evSig.value = {
-      ...prev,
-      status: data.s,
-      startDate: data.sd,
-      type: data.t,
-    };
-  });
+      evSig.value = {
+        ...prev,
+        status: data.s,
+        startDate: data.sd,
+        type: data.t,
+      };
+    },
+  );
 
   useSocketEvent("m", ({ e, i, s }) => {
     if (!storeState.value[e]) return;
@@ -175,7 +215,8 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({ children }) => 
   });
 
   useEffect(() => {
-    if (willBeDeletedEventIds.value) delete storeState.value[willBeDeletedEventIds.value];
+    if (willBeDeletedEventIds.value)
+      delete storeState.value[willBeDeletedEventIds.value];
   }, [eventId]);
 
   return (

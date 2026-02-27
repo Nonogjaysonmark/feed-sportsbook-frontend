@@ -110,6 +110,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
       });
 
       try {
+        setLoadingMatches(true);
         const res = await Promise.all(promises);
         res.forEach((result) =>
           result.forEach((event) => {
@@ -124,11 +125,9 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
         );
       } catch (error) {
         console.error("Error fetching live matches:", error);
-        setLoadingMatches(false);
       } finally {
         setLoadingMatches(false);
       }
-      setLoadingMatches(false);
     })();
     return () => {
       // Clear pending deletes on unmount or when sport changes
@@ -138,7 +137,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
       });
       pendingDeleteRef.current = [];
     };
-  }, [isExpanded, sportName]);
+  }, [isExpanded]);
 
   useEffect(() => {
     if (groupByRegions) {
@@ -355,8 +354,10 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                         {!unExpandedLeagues.has(league || "") && (
                           <div className="overflow-hidden transition-all duration-300 ease-in-out">
                             <div className="flex flex-col w-full h-full gap-2 rounded-[4px]">
-                              {Object.values(sport[region][league]).length >
-                              0 ? (
+                              {summarySportsLive.value?.counts[
+                                selectedSportName
+                              ]?.regions?.[region]?.leagues?.[league] ||
+                              0 > 0 ? (
                                 Object.values(sport[region][league]).map(
                                   (match) => {
                                     return (

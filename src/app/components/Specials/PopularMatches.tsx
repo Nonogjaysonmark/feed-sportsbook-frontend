@@ -116,14 +116,14 @@ export const PopularMatches: FunctionComponent = () => {
     <div
       className={`flex flex-col rounded-[16px] ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"} w-full min-h-0 overflow-y-auto`}
     >
-      <div className="flex flex-1 items-center pt-4 pb-2 px-4 gap-2 text-[20px]">
+      <div className="flex flex-1 items-center pt-4 pb-2 md:px-4 gap-2 text-[20px]">
         <img
           src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/top.png`}
           className={`w-[24px] h-[24px] object-contain ${baseTheme === "dark" ? "invert" : ""}`}
         />
         <span className="text-[20px] font-bold">{t("TopMatches")}</span>
       </div>
-      <div className="flex w-full px-2">
+      <div className="flex w-full md:px-2">
         <SportsList
           sportsData={sportsData}
           selectedSport={selectedSport || "soccer"}
@@ -135,7 +135,7 @@ export const PopularMatches: FunctionComponent = () => {
         <nav
           role="tablist"
           aria-label="Market types"
-          className="flex gap-2 overflow-x-auto no-scrollbar w-full px-2 border-b border-white/10"
+          className="flex gap-2 overflow-x-auto no-scrollbar w-full md:px-2 border-b border-white/10"
         >
           {marketSelectOptions.map((market) => (
             <button
@@ -179,7 +179,7 @@ export const PopularMatches: FunctionComponent = () => {
             return (
               <div
                 key={sport}
-                className="flex flex-col w-full px-2 rounded-[4px]"
+                className="flex flex-col w-full md:px-2 rounded-[4px]"
               >
                 {/* Sport Content - Market Labels and Matches */}
                 {isExpanded && (
