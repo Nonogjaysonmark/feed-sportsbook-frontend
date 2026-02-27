@@ -30,8 +30,12 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
   const { sportName } = useRouteParams();
   const sport = summarySportsLive.value.data?.[selectedSportName] || {};
   const selectedMarkets = sport?.selectedMarkets || [];
-  const [expandedRegions, setExpandedRegions] = useState<Set<string>>(new Set([]));
-  const [unExpandedLeagues, setUnExpandedLeagues] = useState<Set<string>>(new Set([]));
+  const [expandedRegions, setExpandedRegions] = useState<Set<string>>(
+    new Set([]),
+  );
+  const [unExpandedLeagues, setUnExpandedLeagues] = useState<Set<string>>(
+    new Set([]),
+  );
   const { regionName, leagueName, eventId } = useRouteParams();
   const [loadingMatches, setLoadingMatches] = useState<boolean>(false);
   const pendingDeleteRef = useRef<number[]>([]);
@@ -83,27 +87,27 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
     (async () => {
       setLoadingMatches(true);
       const eventsTemp: Record<number, { region: string; league: string }> = {};
-      const promises = Object.keys(summarySportsLive.value.data?.[selectedSportName] || {}).flatMap(
-        (r) => {
-          const eventIds = Object.keys(
-            summarySportsLive.value.data?.[selectedSportName]?.[r] || {},
-          ).flatMap((l) =>
-            Object.keys(summarySportsLive.value?.data?.[selectedSportName]?.[r]?.[l] || {}).map(
-              (m) => {
-                eventsTemp[parseInt(m)] = { region: r, league: l };
-                return parseInt(m);
-              },
-            ),
-          );
-          pendingDeleteRef.current.push(...eventIds);
-          if (eventIds.length === 0) {
-            setLoadingMatches(false);
-            return [];
-          }
-          const res = apiGetMatches(eventIds);
-          return res;
-        },
-      );
+      const promises = Object.keys(
+        summarySportsLive.value.data?.[selectedSportName] || {},
+      ).flatMap((r) => {
+        const eventIds = Object.keys(
+          summarySportsLive.value.data?.[selectedSportName]?.[r] || {},
+        ).flatMap((l) =>
+          Object.keys(
+            summarySportsLive.value?.data?.[selectedSportName]?.[r]?.[l] || {},
+          ).map((m) => {
+            eventsTemp[parseInt(m)] = { region: r, league: l };
+            return parseInt(m);
+          }),
+        );
+        pendingDeleteRef.current.push(...eventIds);
+        if (eventIds.length === 0) {
+          setLoadingMatches(false);
+          return [];
+        }
+        const res = apiGetMatches(eventIds);
+        return res;
+      });
 
       try {
         const res = await Promise.all(promises);
@@ -200,7 +204,11 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
               />
             </div>
             <span className="flex-1 text-left">{selectedSportName}</span>
-            {<span className="text-white/60  pr-[10px]">{sport?.matchCount}</span>}
+            {
+              <span className="text-white/60  pr-[10px]">
+                {sport?.matchCount}
+              </span>
+            }
           </div>
           <img
             className={`w-[24px] rounded-[4px] h-[24px] transition-all duration-300 ${
@@ -278,21 +286,23 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
 
           <div className="flex flex-col mt-1 rounded-[4px]">
             {Object.keys(sport).length === 0 ? (
-              <div className="px-2 py-2 text-white/40 ">{tCommon("noDataAvailable")}</div>
+              <div className="px-2 py-2 text-white/40 ">
+                {tCommon("noDataAvailable")}
+              </div>
             ) : (
               // Original flat structure (region-competition combined)
               Object.keys(sport)
                 ?.map((region) => {
                   const flagIcon = getFlagIconFromregionName(region || "");
                   if (
-                    summarySportsLive.value.counts[selectedSportName]?.regions?.[region]?.total ===
-                    0
+                    summarySportsLive.value.counts[selectedSportName]
+                      ?.regions?.[region]?.total === 0
                   )
                     return null;
                   return Object.keys(sport[region]).map((league) => {
                     if (
-                      summarySportsLive.value.counts[selectedSportName]?.regions?.[region]
-                        ?.leagues?.[league] === 0
+                      summarySportsLive.value.counts[selectedSportName]
+                        ?.regions?.[region]?.leagues?.[league] === 0
                     )
                       return null;
 
@@ -322,8 +332,9 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                             <span className="flex-1 text-left truncate min-w-0">
                               {region || ""} {league || ""}{" "}
                               {
-                                summarySportsLive.value.counts[selectedSportName]?.regions?.[region]
-                                  ?.leagues?.[league]
+                                summarySportsLive.value.counts[
+                                  selectedSportName
+                                ]?.regions?.[region]?.leagues?.[league]
                               }
                             </span>
                             {/* <span className="text-white/60 pr-[10px] shrink-0">
@@ -332,7 +343,9 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                           </div>
                           <img
                             className={`w-[24px] rounded-[4px] h-[24px] transition-all duration-300 ${
-                              !unExpandedLeagues.has(league || "") ? "-rotate-90" : "rotate-90"
+                              !unExpandedLeagues.has(league || "")
+                                ? "-rotate-90"
+                                : "rotate-90"
                             }`}
                             src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
                             alt="arrow-right"
@@ -342,24 +355,27 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                         {!unExpandedLeagues.has(league || "") && (
                           <div className="overflow-hidden transition-all duration-300 ease-in-out">
                             <div className="flex flex-col w-full h-full gap-2 rounded-[4px]">
-                              {Object.values(sport[region][league]).length > 0 ? (
-                                Object.values(sport[region][league]).map((match) => {
-                                  return (
-                                    <MiniMatch
-                                      key={match.id}
-                                      selectedEventId={match.id}
-                                      marketSlug={"match-result"}
-                                      loading={loadingMatches}
-                                    />
-                                  );
-                                })
+                              {Object.values(sport[region][league]).length >
+                              0 ? (
+                                Object.values(sport[region][league]).map(
+                                  (match) => {
+                                    return (
+                                      <MiniMatch
+                                        key={match.id}
+                                        selectedEventId={match.id}
+                                        marketSlug={"match-result"}
+                                        loading={loadingMatches}
+                                      />
+                                    );
+                                  },
+                                )
                               ) : (
                                 <div className="px-2 py-2 text-white/40 text-[12px]">
                                   No matches available
                                   {
-                                    summarySportsLive.value.counts[selectedSportName]?.regions?.[
-                                      region
-                                    ]?.leagues?.[league]
+                                    summarySportsLive.value.counts[
+                                      selectedSportName
+                                    ]?.regions?.[region]?.leagues?.[league]
                                   }
                                 </div>
                               )}

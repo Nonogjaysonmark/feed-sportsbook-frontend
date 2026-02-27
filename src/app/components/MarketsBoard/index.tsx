@@ -1,5 +1,5 @@
 import { FunctionComponent } from "preact";
-import { useState, useRef, useEffect, useCallback } from "preact/hooks";
+import { useState, useRef, useEffect, useCallback, useMemo } from "preact/hooks";
 import { MarketComponent } from "@/app/components/MarketsBoard/components/MarketComponent";
 import { Live, Market, Market as MarketType } from "@/shared/utils/types";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
@@ -19,6 +19,9 @@ import { storeEvent } from "@/helpers/storeEvent";
 import { storeState } from "@/state/storeState";
 import { tEventModel, tMarketModel } from "@/types/typesForSocket.ts/tEventModel";
 import slugify from "slugify";
+import { formatScore, normalizeScoreboardFast } from "@/helpers/normalizeScoreboard";
+import { useImperativeLiveClock } from "@/hooks/useLiveClock";
+import { format } from "path";
 
 interface markteGroupType {
   id: number;
@@ -48,10 +51,12 @@ export const MarketsBoard: FunctionComponent = () => {
   const [searchResultMarkets, setSearchResultMarkets] = useState<tMarketModel[]>([]);
   const inFlight = useRef(false);
   const theme = pageName === "live" ? "dark" : "light";
-  const [liveSeconds, setLiveSeconds] = useState<number | null>(null);
+  const clockRef = useRef<HTMLSpanElement>(null);
 
   const eventData = eventId ? storeState.value[parseInt(eventId)]?.value : ({} as tEventModel);
-  const live = eventData?.live;
+  const live = useMemo(() => eventData?.live, [eventData]);
+
+  console.log("normalized Scoreboard:", normalizeScoreboardFast((live as any)?.scoreBoard));
   const markets = Object.values(eventData?.markets ?? {}).map((sig) => sig.value) || [];
 
   const parseLiveTime = (t: any): number | null => {
@@ -77,24 +82,26 @@ export const MarketsBoard: FunctionComponent = () => {
     return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
   };
 
-  useEffect(() => {
-    let timer: number | undefined;
-    const raw =
+  const rawTime = useMemo(
+    () =>
       (live as any)?.status?.time ??
       (live as any)?.clock?.clock_seconds ??
-      (live as any)?.scoreBoard?.time;
-    const initial = parseLiveTime(raw);
-    setLiveSeconds(initial);
-    if (initial != null) {
-      timer = window.setInterval(() => {
-        setLiveSeconds((prev) => (prev != null ? prev + 1 : 1));
-      }, 1000) as unknown as number;
-    }
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, [live?.status?.time, (live as any)?.clock, eventData?.id, (live as any)?.scoreBoard?.time]);
+      (live as any)?.scoreBoard?.time ??
+      null,
+    [
+      (live as any)?.status?.time,
+      (live as any)?.clock?.clock_seconds,
+      (live as any)?.scoreBoard?.time,
+    ],
+  );
 
+  const showClock =
+    pageName === "live" &&
+    eventData?.status !== "Finished" &&
+    eventData?.status !== "Coverage lost" &&
+    !!eventData;
+
+  useImperativeLiveClock(clockRef, rawTime, showClock);
   const sortMarketsBySort = (markets: tMarketModel[] | undefined): tMarketModel[] =>
     (markets ?? []).sort((a, b) => a.properties?.sort - b.properties?.sort);
 
@@ -277,11 +284,9 @@ export const MarketsBoard: FunctionComponent = () => {
                 {eventData?.status === "Finished" ? (
                   "Finished"
                 ) : eventData?.status === "Coverage lost" || !eventData ? (
-                  <span className="py-1 px-2">This event is no longer available</span>
-                ) : liveSeconds != null ? (
-                  formatMMSS(liveSeconds as number)
+                  "This event is no longer available"
                 ) : (
-                  "00:00"
+                  <span ref={clockRef}>00:00</span>
                 )}
               </span>
             )}
@@ -295,8 +300,9 @@ export const MarketsBoard: FunctionComponent = () => {
               />
               {pageName === "live" ? (
                 <span className="w-[64px] gap-1 height-8 items-center justify-center text-[20px] flex font-bold">
-                  {(live as any)?.scoreBoard?.goals?.h ?? 0} -{" "}
-                  {(live as any)?.scoreBoard?.goals?.g ?? 0}
+                  {/* {(live as any)?.scoreBoard?.goals?.h ?? 0} -{" "}
+                  {(live as any)?.scoreBoard?.goals?.g ?? 0} */}
+                  {formatScore((live as any)?.scoreBoard).main}
                 </span>
               ) : (
                 <img
@@ -313,7 +319,7 @@ export const MarketsBoard: FunctionComponent = () => {
               </span>
             </div>
           </div>
-          {pageName === "live" && sportName === "Soccer" && (
+          {pageName === "live" && sportName === "Soccer" ? (
             <>
               <div className="flex w-full bg-[var(--sub-element-secondary-dark)] justify-center h-[1px]" />
               <div className="flex w-[448px] gap-8 items-center justify-center">
@@ -331,8 +337,11 @@ export const MarketsBoard: FunctionComponent = () => {
                     {(live?.scoreBoard as any)?.corners?.g ?? 0}
                   </span>
                 </div>
-              </div>{" "}
+              </div>
+              <span className="text-[12px]">{formatScore((live as any)?.scoreBoard).sub}</span>
             </>
+          ) : (
+            <span className="text-[12px]">{formatScore((live as any)?.scoreBoard).sub}</span>
           )}
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { FunctionComponent } from "preact";
 import { Live, Market } from "@/shared/utils/types";
-import { useEffect, useMemo, useState, useCallback } from "preact/hooks";
+import { useEffect, useMemo, useState, useCallback, useRef } from "preact/hooks";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { useLocation } from "wouter-preact";
 import { Market as MarketComponent } from "./Market";
@@ -11,6 +11,7 @@ import { useRouteParams } from "@/hooks/useRotueParams";
 import { favoriteMatches } from "@/state/Favorite";
 import { storeState } from "@/state/storeState";
 import { tEventModel, tMarketModel } from "@/types/typesForSocket.ts/tEventModel";
+import { MiniMatchLoader } from "@/app/components/Loading";
 
 interface MiniMatchProps {
   selectedEventId: number;
@@ -31,6 +32,7 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
   const [, setLocation] = useLocation();
   const { eventId } = useRouteParams();
   const match = storeState.value[selectedEventId]?.value;
+  const clockRef = useRef<HTMLSpanElement>(null);
 
   // ✅ Avoid copying props into state (this is a common cause of growth/loops).
   // Derive live + markets directly from `match`, memoized.
@@ -158,6 +160,7 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
       </div>
     </div>
   );
+  if (loading) return <MiniMatchLoader />;
 
   return (
     <div
@@ -168,14 +171,6 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
       }`}
     >
       <div className="flex flex-col w-full h-full p-1 pb-2 gap-1">
-        {/* (Optional) keep the keyframes once; not a leak, but avoids repeated <style> nodes */}
-        {/* <style>{`
-          @keyframes flow {
-            0% { background-position: -300% 0; }
-            100% { background-position: 300% 0; }
-          }
-        `}</style> */}
-
         <div
           onClick={(e) => {
             e.stopPropagation();
@@ -199,66 +194,21 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
             </span>
           </div>
 
-          <div className="flex flex-col items-end justify-center h-full relative">
-            {loading ? (
-              <>
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 100%)",
-                    backgroundSize: "300% 100%",
-                    animation: "flow 5s linear infinite",
-                  }}
-                />
-                <div className="h-3 bg-white/5 rounded w-4 relative z-0" />
-                <div className="h-3 bg-white/5 rounded w-4 relative z-0" />
-                <div className="flex gap-1 items-center justify-end relative z-0">
-                  <div className="w-[14px] h-[14px] bg-white/5 rounded" />
-                  <div className="h-3 bg-white/5 rounded w-8" />
-                  <div className="w-[14px] h-[14px] bg-white/5 rounded" />
-                </div>
-                <div className="h-3 bg-white/5 rounded w-10 relative z-0" />
-              </>
-            ) : (
-              <>
-                <div className="flex gap-1 items-center pb-3 justify-end">
-                  <img
-                    src={`${BASE_ASSET_PUBLIC_URL}/icons/stream.png`}
-                    alt="Statistics"
-                    className="w-[14px] h-[14px]"
-                  />
-                </div>
-                <span className="text-[12px]">{homeGoals}</span>
-                <span className="text-[12px]">{awayGoals}</span>
-              </>
-            )}
+          <div className="flex flex-col items-end justify-center h-full">
+            <div className="flex gap-1 items-center pb-3 justify-end">
+              <img
+                src={`${BASE_ASSET_PUBLIC_URL}/icons/stream.png`}
+                alt="Statistics"
+                className="w-[14px] h-[14px]"
+              />
+            </div>
+            <span className="text-[12px]">{homeGoals}</span>
+            <span className="text-[12px]">{awayGoals}</span>
           </div>
         </div>
 
         <div className="flex w-full h-full gap-2">
-          {loading ? (
-            <>
-              {[1, 2, 3].map((_, i) => (
-                <div
-                  key={i}
-                  className={`flex w-full bg-white/15 rounded-[4px] px-2 h-[36px] justify-between items-center relative overflow-hidden`}
-                >
-                  <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 100%)",
-                      backgroundSize: "300% 100%",
-                      animation: "flow 5s linear infinite",
-                    }}
-                  />
-                  <div className="h-3 bg-white/5 rounded w-6 relative z-0" />
-                  <div className="h-3 bg-white/5 rounded w-8 relative z-0" />
-                </div>
-              ))}
-            </>
-          ) : selectedMarket ? (
+          {selectedMarket ? (
             <MarketComponent
               key={match?.id}
               marketId={selectedMarket.id}

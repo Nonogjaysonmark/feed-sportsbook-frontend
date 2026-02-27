@@ -15,6 +15,7 @@ import { ComponentLoader } from "../Loading/ComponentLoader";
 import { apiGetMarketsDetails } from "@/api/apiGetMarketsDetails";
 import { tMarket } from "@/types/tMarket";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
+import { MiniMatchLoader } from "../Loading";
 
 export const Sidebar: FunctionComponent = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -60,7 +61,10 @@ export const Sidebar: FunctionComponent = () => {
         return;
       try {
         setLoading(true);
-        const [res1, res2] = await Promise.all([apiGetPrematchSidebar(), apiGetLiveSidebar()]);
+        const [res1, res2] = await Promise.all([
+          apiGetPrematchSidebar(),
+          apiGetLiveSidebar(),
+        ]);
         summarySports.value = res1;
         summarySportsLive.value = res2;
 
@@ -106,15 +110,13 @@ export const Sidebar: FunctionComponent = () => {
         apiGetMarketsDetails("inPlay", uniqueLive),
       ]);
 
-      prematchMarkets.value = Object.fromEntries(res1.map((m) => [m.marketSlug, m])) as Record<
-        string,
-        tMarket
-      >;
+      prematchMarkets.value = Object.fromEntries(
+        res1.map((m) => [m.marketSlug, m]),
+      ) as Record<string, tMarket>;
 
-      liveMarkets.value = Object.fromEntries(res2.map((m) => [m.marketSlug, m])) as Record<
-        string,
-        tMarket
-      >;
+      liveMarkets.value = Object.fromEntries(
+        res2.map((m) => [m.marketSlug, m]),
+      ) as Record<string, tMarket>;
     })();
   }, [
     Object.keys(summarySports.value.config).length,
@@ -131,7 +133,11 @@ export const Sidebar: FunctionComponent = () => {
     >
       {pageName === "live" ? (
         loading ? (
-          <ComponentLoader sectionsCount={10} />
+          <div className="flex flex-col w-full gap-2">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <MiniMatchLoader key={index} />
+            ))}
+          </div>
         ) : (
           <LiveSidebar />
         )
@@ -143,7 +149,11 @@ export const Sidebar: FunctionComponent = () => {
 
             <SpecialNavigation />
             {loading ? (
-              <PrematchLoader sportsCount={3} regionsPerSport={5} competitionsPerRegion={2} />
+              <PrematchLoader
+                sportsCount={3}
+                regionsPerSport={5}
+                competitionsPerRegion={2}
+              />
             ) : (
               <>
                 <PrematchSportsNavigation />

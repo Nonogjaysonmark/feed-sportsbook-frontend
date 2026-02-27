@@ -94,7 +94,7 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({ children }) => 
     const evSig = storeState.value[data.i];
     if (!evSig) return;
     const prev = evSig.value;
-
+    console.log("received 'f' event for eventId:", data.i, "with status:", data.s);
     if (data.s === "Finished" || data.s === "Coverage lost" || data.s === "PreFinished") {
       if (summarySports.value.data[prev.sport]?.[prev.region]?.[prev.league]?.[data.i]) {
         delete summarySports.value.data[prev.sport][prev.region][prev.league][data.i];
@@ -146,10 +146,9 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({ children }) => 
   });
 
   useSocketEvent("m", ({ e, i, s }) => {
-    const evSig = storeState.value[e];
-    if (!evSig) return;
+    if (!storeState.value[e]) return;
 
-    const marketSig = evSig.value.markets?.[i];
+    const marketSig = storeState.value[e].value.markets?.[i];
     if (!marketSig) return;
 
     marketSig.value = { ...marketSig.value, status: s };
