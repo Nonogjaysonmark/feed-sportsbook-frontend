@@ -70,10 +70,6 @@ export const MarketsBoard: FunctionComponent = () => {
     : ({} as tEventModel);
   const live = useMemo(() => eventData?.live, [eventData]);
 
-  console.log(
-    "normalized Scoreboard:",
-    normalizeScoreboardFast((live as any)?.scoreBoard),
-  );
   const markets =
     Object.values(eventData?.markets ?? {}).map((sig) => sig.value) || [];
 
@@ -96,7 +92,6 @@ export const MarketsBoard: FunctionComponent = () => {
     eventData?.status !== "Coverage lost" &&
     !!eventData &&
     rawTime !== null;
-  console.log("showClock", showClock, rawTime);
 
   useImperativeLiveClock(clockRef, rawTime, showClock);
   const sortMarketsBySort = (

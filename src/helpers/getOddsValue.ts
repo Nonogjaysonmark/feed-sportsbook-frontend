@@ -10,6 +10,12 @@ export const getOddsValue = (
   const odds = marketSig?.value?.odds;
   const oddSig = odds?.[oddId];
   if (oddSig && typeof oddSig === "object" && "value" in oddSig) {
+    if (oddSig.value.status === "suspended") {
+      return 0;
+    }
+    if (oddSig.value.status === "deleted") {
+      return -1;
+    }
     return (oddSig as Signal<{ value: number }>).value?.value ?? 1;
   }
   return 1;

@@ -1,13 +1,14 @@
-import { Market as MarketType, Odd } from "@/shared/utils/types";
 import { FunctionComponent } from "preact";
 import {
   handleClickOdd,
   isSelected,
 } from "@/app/components/MatchesBoard/components/Match/Market";
 import { isMobile } from "@/state/isMobile";
-import { tEvent, tOdd } from "@/types/tEvent";
+import { tOdd } from "@/types/tEvent";
 import { storeState } from "@/state/storeState";
 import { Signal } from "@preact/signals";
+import { getOddsValue } from "@/helpers/getOddsValue";
+import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 
 interface LiveCalendarMarketProps {
   market: string;
@@ -18,30 +19,44 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
   market,
   eventId,
 }) => {
-  console.log("eventId", eventId, market);
   const event = storeState.value[eventId]?.value;
   const isWinner = market === "winner";
   const MarketData = Object.values(event?.markets || {}).find((m) => {
     const name = (m?.value?.name || "").toLowerCase();
-    // console.log("name", name, market);
     if (market === "handicap")
       return name.includes("handicap") && !name.includes("3-");
     if (!isWinner) return name.includes(market.toLowerCase());
     return ["winner", "match result"].some((s) => name.includes(s));
   });
-  console.log("MarketData", MarketData?.value?.name);
   const column = MarketData?.value?.properties?.column || 3;
   const isTwoColumn = column === 2;
   const oddsIdList = MarketData?.value?.odds.oddIdList || [];
   const odd1 = (MarketData?.value?.odds[oddsIdList[0]] as Signal<tOdd>)?.value;
   const odd2 = (MarketData?.value?.odds[oddsIdList[1]] as Signal<tOdd>)?.value;
   const odd3 = (MarketData?.value?.odds[oddsIdList[2]] as Signal<tOdd>)?.value;
+  const value1 = getOddsValue(
+    event.id,
+    MarketData?.value?.id || "",
+    oddsIdList[0],
+  );
+  const value2 = getOddsValue(
+    event.id,
+    MarketData?.value?.id || "",
+    oddsIdList[1],
+  );
+  const value3 = getOddsValue(
+    event.id,
+    MarketData?.value?.id || "",
+    oddsIdList[2],
+  );
 
   return (
     <div className="flex gap-2 h-[36px] w-full items-center cursor-pointer">
       <div
         className={`flex w-full min-h-full rounded-[8px] border-[1px] border-[var(--border-color-dark)] items-center justify-center group ${!isMobile.value && "hover:bg-black/10 transition-colors"} ${isSelected(odd1?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
         onClick={() =>
+          value1 !== -1 &&
+          value1 !== 0 &&
           odd1 &&
           handleClickOdd({
             eventId: event.id,
@@ -58,19 +73,31 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
         <span
           className={`text-[12px] ${isSelected(odd1?.properties?.uuid || "") ? "text-white" : "text-[var(--primary-color)]"}`}
         >
-          {odd1?.value || "-"}
+          {value1 === -1 ? (
+            "-"
+          ) : value1 === 0 ? (
+            <img
+              src={`${BASE_ASSET_PUBLIC_URL}/icons/lock.png`}
+              className="w-[16px] h-[16px] brightness-0 invert"
+              alt="lock"
+            />
+          ) : (
+            odd1?.value || "-"
+          )}
         </span>
       </div>
 
       {isWinner &&
         (isTwoColumn ? (
-          <div className="flex w-full min-h-full items-center justify-center bg-[var(--sub-element-secondary-dark)]">
+          <div className="flex w-full min-h-full border-[1px] border-[var(--border-color-dark)] rounded-[8px] items-center justify-center bg-[var(--sub-element-secondary-dark)]">
             <span className={`text-[12px] text-[var(--primary-color)]`}>-</span>
           </div>
         ) : (
           <div
             className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color-dark)] justify-center group ${!isMobile.value && "hover:bg-black/10 transition-colors"} ${isSelected(odd2?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
             onClick={() =>
+              value2 !== -1 &&
+              value2 !== 0 &&
               odd2 &&
               handleClickOdd({
                 eventId: event.id,
@@ -87,7 +114,17 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
             <span
               className={`text-[12px] ${isSelected(odd2?.properties?.uuid || "") ? "text-white" : "text-[var(--primary-color)]"}`}
             >
-              {odd2?.value || "-"}
+              {value2 === -1 ? (
+                "-"
+              ) : value2 === 0 ? (
+                <img
+                  src={`${BASE_ASSET_PUBLIC_URL}/icons/lock.png`}
+                  className="w-[16px] h-[16px] brightness-0 invert"
+                  alt="lock"
+                />
+              ) : (
+                odd2?.value || "-"
+              )}
             </span>
           </div>
         ))}
@@ -95,6 +132,8 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
       <div
         className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color-dark)] justify-center group ${!isMobile.value && "hover:bg-black/10 transition-colors"} ${isSelected((isTwoColumn ? odd2 : odd3)?.properties.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
         onClick={() =>
+          value3 !== -1 &&
+          value3 !== 0 &&
           (isTwoColumn ? odd2 : odd3) &&
           handleClickOdd({
             eventId: event.id,
@@ -111,7 +150,17 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
         <span
           className={`text-[12px] ${isSelected((isTwoColumn ? odd2 : odd3)?.properties?.uuid || "") ? "text-white" : "text-[var(--primary-color)]"}`}
         >
-          {(isTwoColumn ? odd2 : odd3)?.value || "-"}
+          {value3 === -1 ? (
+            "-"
+          ) : value3 === 0 ? (
+            <img
+              src={`${BASE_ASSET_PUBLIC_URL}/icons/lock.png`}
+              className="w-[16px] h-[16px] brightness-0 invert"
+              alt="lock"
+            />
+          ) : (
+            (isTwoColumn ? odd2 : odd3)?.value || "-"
+          )}
         </span>
       </div>
     </div>

@@ -7,6 +7,7 @@ import {
   selectedBetType,
   isBonusInfoOpen,
   buildingBetAmount,
+  systemBetSpecifier,
 } from "@/state/betState";
 import "@shoelace-style/shoelace/dist/components/select/select.js";
 import "@shoelace-style/shoelace/dist/components/option/option.js";
@@ -34,6 +35,7 @@ import { Odd } from "@/shared/utils/types";
 import { getOddsValue } from "@/helpers/getOddsValue";
 import { tOdd } from "@/types/tEvent";
 import { computed } from "@preact/signals";
+import SystemBetLineComponent from "./SystembetSection";
 
 export const BetSlip: FunctionComponent = () => {
   const { t } = useTranslate("betslip");
@@ -457,6 +459,103 @@ export const BetSlip: FunctionComponent = () => {
           }
           failedBets.push(...selectedOdds.value);
         }
+      } else if (selectedBetType.value === "system") {
+        const results = await Promise.all(
+          [...Array(Math.min(nonBuildingOdds.length, 5))].map((_, index) => {
+            const placebet = async () => {
+              if (systemBetSpecifier.value[index + 1] !== 0) {
+                const placeBetRequest: betRequestType = {
+                  selections: nonBuildingOdds.map((odd) => ({
+                    oddsId: odd.oddsId,
+                    oddsValue: getOddsValue(
+                      odd.eventId,
+                      odd.marketId,
+                      odd.oddsId,
+                    ),
+                    marketId: odd.marketId,
+                    eventId: odd.eventId,
+                    sport: storeState.value[odd.eventId].value?.sport,
+                    region: storeState.value[odd.eventId].value?.region,
+                    league: storeState.value[odd.eventId].value?.league,
+                  })),
+                  currency: userCurrency || "USD",
+                  stakeAmount: systemBetSpecifier.value[index + 1] || 0,
+                  betKind: "system",
+                  acceptChangedOdds: selectedValue === "accept-any-odds",
+                  systemSpecifier: `${index + 1}`, // System 2, System 3, ..., System 6
+                };
+                try {
+                  const response = await sendBetRequestCybet(placeBetRequest);
+
+                  // Check if response has error property
+                  if (response && (response as any).error) {
+                    notify(
+                      "Error sending bet request: " + (response as any).error,
+                      "error",
+                      "x-circle",
+                      2500,
+                    );
+                    // failedBets.push(...selectedOdds.value);
+                  } else if (response && (response as BetItemType).betId) {
+                    // Add successful multi bet to myBetsState
+                    const betItem = response as BetItemType;
+                    selectedOdds.value = [];
+                    window.localStorage.removeItem("selectedOdds");
+                    notify(
+                      `Bet placed successfully! ${betItem.status}`,
+                      "success",
+                      "check2-circle",
+                      2500,
+                    );
+                  } else {
+                    console.error("Unexpected response structure:", response);
+                    notify(
+                      "Unexpected response from server",
+                      "error",
+                      "x-circle",
+                      2500,
+                    );
+
+                    // failedBets.push(...selectedOdds.value);
+                  }
+                } catch (error) {
+                  console.error("Error sending bet request: ", error);
+                  const Error = error as any;
+                  if (Error.response.data.code === 1) {
+                    const misMatchingOddsIds =
+                      Error.response.data.data.mismatchingOdds?.map(
+                        (row: any) => row.oddsId,
+                      );
+                    const misMatchingOddsNames = Error.response.data.data.rows
+                      ?.flatMap((row: any) =>
+                        row.odds.map((odd: any) => {
+                          if (misMatchingOddsIds.includes(odd.id)) {
+                            return odd.name;
+                          }
+                        }),
+                      )
+                      .join(", ");
+                    notify(
+                      Error.response.data.message + " " + misMatchingOddsNames,
+                      "error",
+                      "x-circle",
+                      2500,
+                    );
+                  } else {
+                    notify(
+                      "Error sending bet request: " + (error as Error).message,
+                      "error",
+                      "x-circle",
+                      2500,
+                    );
+                  }
+                  // failedBets.push(...nonBuildingOdds);
+                }
+              }
+            };
+            return placebet();
+          }),
+        );
       }
       // Only clear successful bets from selectedOdds
       // selectedOdds.value = failedBets;
@@ -857,6 +956,24 @@ export const BetSlip: FunctionComponent = () => {
                               </div>
                             </>
                           )}
+                        {selectedBetType.value === "system" && (
+                          <>
+                            <div className="flex flex-col gap-1 mt-5 p-2 bg-white/5 rounded-[4px] border border-white/10">
+                              <div className="text-white font-bold">
+                                System Bet lines
+                              </div>
+                              {[
+                                ...Array(Math.min(nonBuildingOdds.length, 5)),
+                              ].map((_, i) => (
+                                <SystemBetLineComponent
+                                  key={i} // Always add a key for list items in React
+                                  selections={nonBuildingOdds}
+                                  systemSpecifier={i + 1} // Starts at 2, based on your original loop logic
+                                />
+                              ))}
+                            </div>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>

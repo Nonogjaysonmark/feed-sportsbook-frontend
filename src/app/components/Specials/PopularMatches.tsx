@@ -11,13 +11,14 @@ import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { storeState } from "@/state/storeState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
+import { popularMatchesState } from "@/state/eventState";
 const marketSelectOptions = ["winner", "total", "handicap"];
 
 export const PopularMatches: FunctionComponent = () => {
   const { t } = useTranslate("liveCalendar");
   const [selectedMarket, setSelectedMarket] = useState<string>("winner");
   const [loading, setLoading] = useState<boolean>(true);
-  const [data, setData] = useState<Record<string, number[]>>({});
+  // const [data, setData] = useState<Record<string, number[]>>({});
   const [marketIds, setMarketIds] = useState<number[]>([]);
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
   const [sportsData, setSportsData] = useState<
@@ -93,7 +94,7 @@ export const PopularMatches: FunctionComponent = () => {
           slug: sport,
         })),
       );
-      setData(featuredMatches);
+      popularMatchesState.value = featuredMatches;
       setSelectedSport(Object.keys(featuredMatches)[0]);
     } catch (error) {
       console.error("Error fetching upcoming matches:", error);
@@ -157,7 +158,7 @@ export const PopularMatches: FunctionComponent = () => {
         </div>
       ) : (
         <div className="flex flex-col w-full h-full rounded-lg overflow-hidden">
-          {data[selectedSport]?.map((eventId) => {
+          {popularMatchesState.value[selectedSport]?.map((eventId) => {
             // if (storeState.value[eventId]?.value?.outright) return null;
             return (
               <div key={eventId} className="flex flex-col w-full rounded-[4px]">

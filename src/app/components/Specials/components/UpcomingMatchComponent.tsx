@@ -48,10 +48,6 @@ export const UpcomingMatchComponent: FunctionComponent<
     const homeIndex = event?.participants[0]?.home ? 0 : 1;
     const awayIndex = 1 - homeIndex;
     if (!event?.participants || event.participants.length < 2) {
-      console.log(
-        `Event ${eventId} has insufficient participant data:`,
-        event?.participants,
-      );
     }
     return {
       homeTeam: event?.participants[homeIndex]?.name || "Team 1",

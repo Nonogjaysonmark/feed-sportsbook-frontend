@@ -48,6 +48,7 @@ export const TabList: FunctionComponent = () => {
           src={`${BASE_ASSET_PUBLIC_URL}/logo/stoiximan-logo.png`}
           alt="Logo"
         />
+        {/* <span className="px-[54px]"/> */}
         {tabs.map((tab) => {
           const active = isActive(tab.key);
           return (
