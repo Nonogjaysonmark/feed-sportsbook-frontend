@@ -104,6 +104,45 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
     console.log("Socket instance:", socket);
   }, [socketConnected, socket]);
 
+  // console.log(
+  //   "stylevalue",
+  //   JSON.stringify({
+  //     "--background-header": "#010502",
+  //     "--background-color": "#010502",
+  //     "--background-color-dark": "#010502",
+  //     "--background-element": "#121713",
+  //     "--background-element-dark": "#010502",
+  //     "--highlight-background": "#b8c5e066",
+  //     "--highlight-background-dark": "#b8c5e045",
+
+  //     "--sub-element-color": "#ffffff",
+  //     "--sub-element-color-dark": "#121713",
+
+  //     "--sub-element-secondary": "#f7f9fc",
+  //     "--sub-element-secondary-dark": "#1d251f",
+
+  //     "--border-color": "#cdd1dd",
+  //     "--border-color-dark": "#2d374d",
+  //     "--primary-border-color": "#d1d9eb",
+  //     "--focused-primary-border-color": "#a9b9d1",
+
+  //     "--primary-color": "#00a727",
+
+  //     "--text-primary-color": "#01a825",
+  //     "--text-primary-color-dark": "#7aa7ff",
+  //     "--text-basic-color": "#212536",
+  //     "--text-basic-color-dark": "#c9c9c9",
+  //     "--text-sub-color": "#526789",
+  //     "--text-sub-color-dark": "#c0cce7",
+  //     "--text-green": "#79d297",
+  //     "--text-blue": "#154fc1",
+  //     "--text-red": "#ff3449",
+  //     "--text-yellow": "#ffd700",
+  //     "--green-color": "#109121",
+  //     "--greenblue-color": "#1a7051",
+  //   }),
+  // );
+
   useSocketEvent(
     "f",
     (data: { i: number; s: string; sd: number; t: 1 | 2 }) => {
@@ -221,6 +260,7 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
 
   return (
     <div
+      id="sportsbook-main-layout"
       className={`${pageName === "live" ? "bg-[var(--background-color-dark)]" : "bg-[var(--background-color)]"}  flex w-full h-full max-w-full body-content flex-col relative`}
       style={{
         paddingBottom: bottomLayoutHeight.value + 50 + "px",

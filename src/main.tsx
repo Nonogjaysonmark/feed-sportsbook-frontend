@@ -30,9 +30,9 @@ if (import.meta.env.DEV && typeof document !== "undefined") {
       xUserBalance: 15293700,
       currency: "TRY",
       bottomLayoutHeight: 64,
-      baseTheme: import.meta.env.VITE_BASE_THEME,
+      baseTheme: import.meta.env.VITE_BASE_THEME || "dark",
     });
-    initThemeColors(container.shadowRoot || document);
+    // initThemeColors(container.shadowRoot || document);
   }
 }
 

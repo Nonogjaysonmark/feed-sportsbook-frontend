@@ -65,10 +65,10 @@ export function initThemeColors(
   // colors: ThemeColors,
 ) {
   const themeColorsEnv = import.meta.env.VITE_THEME_COLORS as string;
-  const baseTheme = (import.meta.env.VITE_BASE_THEME as string) || "light";
-  console.log("Initializing theme colors with base theme:", baseTheme);
-  window.localStorage.setItem("stoiximan-theme", baseTheme); // Set initial theme in localStorage for ThemeProvider to pick up
-  document.documentElement.setAttribute("data-theme", baseTheme);
+  // const baseTheme = (import.meta.env.VITE_BASE_THEME as string) || "light";
+  // console.log("Initializing theme colors with base theme:", baseTheme);
+  // window.localStorage.setItem("stoiximan-theme", baseTheme); // Set initial theme in localStorage for ThemeProvider to pick up
+  // document.documentElement.setAttribute("data-theme", baseTheme);
   if (!themeColorsEnv) return;
 
   let colors: ThemeColors | null = null;

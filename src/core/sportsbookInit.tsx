@@ -6,6 +6,7 @@ import { applyThemeEditorData, injectCustomStyles } from "./theme";
 import { createShadowRootIfNeeded, getContainerElement } from "./host";
 import { registerIconLibrary } from "@shoelace-style/shoelace";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { initThemeColors } from "./theme";
 
 export interface BannerBetslipConfig {
   name: string;
@@ -139,6 +140,7 @@ export function initSportsbookApp(
 
   applyThemeEditorData(rootNode, themeEditorData);
   injectCustomStyles(rootNode, customStyles);
+  initThemeColors(rootNode as ShadowRoot | Document);
 
   const i18n = createI18nStore(lang);
 

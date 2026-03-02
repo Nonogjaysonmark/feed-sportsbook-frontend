@@ -6,6 +6,8 @@ import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { createPortal } from "preact/compat";
 
+import styles from "./Select.module.scss";
+
 interface SelectProps {
   children: ComponentChildren;
   value?: string | number | null | (string | number)[];
@@ -171,6 +173,7 @@ export const Select: FunctionComponent<SelectProps> = ({
   >(() => getInitialValue());
 
   const currentValue = isControlled ? value : internalValue;
+
   const updatePanelPosition = () => {
     const btn = triggerRef.current;
     if (!btn) return;
@@ -296,22 +299,81 @@ export const Select: FunctionComponent<SelectProps> = ({
     }
   };
 
+  const portalNodeRef = useRef<HTMLElement | null>(null);
+
+  const getPortalTarget = (): HTMLElement | null => {
+    const wrapper = selectRef.current;
+    if (!wrapper) return null;
+
+    const root = wrapper.getRootNode() as ShadowRoot | Document;
+
+    // 1) Try to portal into your main layout INSIDE the same root:
+    const mainLayout =
+      root instanceof ShadowRoot
+        ? (root.querySelector("#sportsbook-main-layout") as HTMLElement | null)
+        : (document.getElementById(
+            "sportsbook-main-layout",
+          ) as HTMLElement | null);
+
+    if (mainLayout) {
+      // Create/reuse a dedicated portal container inside main layout
+      if (portalNodeRef.current && portalNodeRef.current.isConnected) {
+        // Ensure it's still under main layout (in case of rerenders)
+        if (portalNodeRef.current.parentElement !== mainLayout) {
+          mainLayout.appendChild(portalNodeRef.current);
+        }
+        return portalNodeRef.current;
+      }
+
+      const node = document.createElement("div");
+      node.setAttribute("data-select-portal", "true");
+      // keep it neutral; panel itself is position:fixed
+      node.style.position = "relative";
+      mainLayout.appendChild(node);
+
+      portalNodeRef.current = node;
+      return node;
+    }
+
+    // 2) Fallback: avoid crash if main layout isn't found (shadow id not present yet)
+    // Create a host in the same root so portal still works
+    const hostParent = root instanceof ShadowRoot ? root : document.body;
+
+    if (portalNodeRef.current && portalNodeRef.current.isConnected) {
+      return portalNodeRef.current;
+    }
+
+    const fallback = document.createElement("div");
+    fallback.setAttribute("data-select-portal-fallback", "true");
+    fallback.style.position = "relative";
+    hostParent.appendChild(fallback);
+
+    portalNodeRef.current = fallback;
+    return fallback;
+  };
+
+  useEffect(() => {
+    return () => {
+      if (portalNodeRef.current?.isConnected) portalNodeRef.current.remove();
+      portalNodeRef.current = null;
+    };
+  }, []);
+
+  const portalTarget = isOpen ? getPortalTarget() : null;
+
   const panel =
-    isOpen && panelPos
+    isOpen && panelPos && portalTarget
       ? createPortal(
           <div
-            className={`rounded-[4px] overflow-hidden flex flex-col overflow-y-auto ${
-              classNames.panel || ""
-            }`}
+            className={[styles.panel, classNames.panel || ""].join(" ")}
             style={{
               position: "fixed",
               top: `${panelPos.top}px`,
               left: `${panelPos.left}px`,
               width: `${panelPos.width}px`,
-              zIndex: 999999, // ✅ higher than your app
+              zIndex: 999999,
             }}
           >
-            {/* your existing panel contents */}
             {items.length > 0 ? (
               items.map((item, index) => {
                 const isSelected = isMultiSelect
@@ -336,18 +398,18 @@ export const Select: FunctionComponent<SelectProps> = ({
                 );
               })
             ) : (
-              <div className="px-3 py-2 text-[12px]">
-                {t("noOptionsAvailable")}
-              </div>
+              <div className={styles.noOptions}>{t("noOptionsAvailable")}</div>
             )}
           </div>,
-          document.body,
+          portalTarget,
         )
       : null;
 
   return (
     <div
-      className={`relative ${className} ${classNames.wrapper || ""}`}
+      className={[styles.wrapper, className, classNames.wrapper || ""].join(
+        " ",
+      )}
       ref={selectRef}
     >
       <button
@@ -360,84 +422,48 @@ export const Select: FunctionComponent<SelectProps> = ({
           setOpen(next);
           if (next) updatePanelPosition();
         }}
-        className={`w-full flex items-center px-3 py-2 rounded-[4px] ${
-          classNames.trigger || ""
-        }`}
+        className={[styles.trigger, classNames.trigger || ""].join(" ")}
       >
         {label ? (
-          <div className="flex items-start flex-1">
-            <span className="text-[10px] mb-1">{label}</span>
-            <div className="flex items-center gap-2">
+          <div className={styles.labelBlock}>
+            <span className={styles.labelText}>{label}</span>
+
+            <div className={styles.valueRow}>
               {getDisplayIcon() && (
                 <img
                   src={getDisplayIcon()!}
                   alt=""
-                  className="w-[13px] h-[13px]"
+                  className={styles.valueIconSmall}
                 />
               )}
-              <span className="font-medium text-inherit">
-                {getDisplayText()}
-              </span>
+              <span className={styles.valueText}>{getDisplayText()}</span>
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-1 flex-1 text-left">
+          <div className={styles.valueRowSingle}>
             {getDisplayIcon() && (
               <img
                 src={getDisplayIcon()!}
                 alt=""
-                className="w-[14px] h-[14px] shrink-0"
+                className={styles.valueIcon}
               />
             )}
-            <span className="font-medium text-inherit">{getDisplayText()}</span>
+            <span className={styles.valueText}>{getDisplayText()}</span>
           </div>
         )}
 
         <img
           src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-          className={`flex w-6 h-6 transition-transform ${notInvert ? "" : "invert"} duration-200 ${
-            isOpen ? "-rotate-90" : "rotate-90"
-          }`}
+          className={[
+            styles.chevron,
+            notInvert ? "" : styles.chevronInvert,
+            isOpen ? styles.chevronOpen : styles.chevronClosed,
+          ].join(" ")}
           alt="Toggle"
         />
       </button>
+
       {panel}
-      {/* {isOpen && (
-        <div
-          className={`absolute top-full left-0 mt-1 rounded-[4px] overflow-hidden flex flex-col z-[100] w-full overflow-y-auto ${
-            classNames.panel || ""
-          }`}
-        >
-          {items.length > 0 ? (
-            items.map((item, index) => {
-              const isSelected = isMultiSelect
-                ? selectedValues.some((v) => String(v) === String(item.value))
-                : String(item.value) === String(currentValue);
-
-              const uniqueKey =
-                item.value !== null && item.value !== undefined
-                  ? `item-${index}-${String(item.value)}`
-                  : `item-${index}`;
-
-              return (
-                <SelectItemRenderer
-                  key={uniqueKey}
-                  item={item}
-                  isSelected={isSelected}
-                  showCheckbox={showCheckbox}
-                  classNames={classNames}
-                  onSelect={handleSelect}
-                  disabled={item.disabled}
-                />
-              );
-            })
-          ) : (
-            <div className="px-3 py-2 text-[12px]">
-              {t("noOptionsAvailable")}
-            </div>
-          )}
-        </div>
-      )} */}
     </div>
   );
 };
@@ -458,9 +484,20 @@ const SelectItemRenderer = ({
   };
 
   const handlePointerDown = (e: PointerEvent) => {
+    // keep original behavior
     e.preventDefault();
     e.stopPropagation();
   };
+
+  const itemClass = [
+    styles.item,
+    disabled ? styles.itemDisabled : "",
+    !disabled && !isMobile.value ? styles.itemHover : "",
+    classNames.item || "",
+    item.className || "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <button
@@ -469,31 +506,24 @@ const SelectItemRenderer = ({
       aria-disabled={disabled}
       onClick={handleClick}
       onPointerDown={handlePointerDown}
-      className={`flex items-center gap-3 w-full px-3 py-2 bg-white/10 transition-colors ${
-        disabled
-          ? "opacity-50 cursor-not-allowed"
-          : !isMobile.value
-            ? "hover:bg-white/20"
-            : ""
-      } ${classNames.item || ""} ${item.className || ""}`}
+      className={itemClass}
     >
-      {item.icon && (
-        <img src={item.icon} alt="" className="w-[13px] h-[13px] shrink-0" />
-      )}
-      <div className="flex-1 text-left">
+      {item.icon && <img src={item.icon} alt="" className={styles.itemIcon} />}
+
+      <div className={styles.itemContent}>
         {typeof item.children === "string" ||
         typeof item.children === "number" ? (
-          <span className="whitespace-nowrap">{item.children}</span>
+          <span className={styles.itemText}>{item.children}</span>
         ) : (
-          <div className="flex items-center gap-2">{item.children}</div>
+          <div className={styles.itemCustom}>{item.children}</div>
         )}
       </div>
 
       {showCheckbox &&
         (isSelected ? (
-          <div className="w-4 h-4 rounded border-2 border-[var(--primary-color)] bg-[var(--primary-color)] flex items-center justify-center shrink-0">
+          <div className={styles.checkboxChecked}>
             <svg
-              className="w-2.5 h-2.5"
+              className={styles.checkboxIcon}
               fill="currentColor"
               viewBox="0 0 20 20"
             >
@@ -505,7 +535,7 @@ const SelectItemRenderer = ({
             </svg>
           </div>
         ) : (
-          <div className="w-4 h-4 rounded border-2 border-white/30 shrink-0" />
+          <div className={styles.checkboxEmpty} />
         ))}
     </button>
   );
