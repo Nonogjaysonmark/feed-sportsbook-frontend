@@ -17,6 +17,7 @@ import { tMarket } from "@/types/tMarket";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { MiniMatchLoader } from "../Loading";
 import { isOpenedSidebar } from "@/state/isOpenedSidebar";
+import { loadedAllMatches } from "@/state/loadedAllMatches";
 
 export const Sidebar: FunctionComponent = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -93,7 +94,8 @@ export const Sidebar: FunctionComponent = () => {
     const hasPrematchMarkets = Object.keys(prematchMarkets.value).length > 0;
     const hasLiveMarkets = Object.keys(liveMarkets.value).length > 0;
 
-    if (!hasSummaries || hasPrematchMarkets || hasLiveMarkets) return;
+    if (!hasSummaries || hasPrematchMarkets || hasLiveMarkets || loading)
+      return;
 
     (async () => {
       const prematchMarketSlugs = summarySports.value.config.flatMap((sport) =>
@@ -118,11 +120,9 @@ export const Sidebar: FunctionComponent = () => {
       liveMarkets.value = Object.fromEntries(
         res2.map((m) => [m.marketSlug, m]),
       ) as Record<string, tMarket>;
+      loadedAllMatches.value = true;
     })();
-  }, [
-    Object.keys(summarySports.value.config).length,
-    Object.keys(summarySportsLive.value.config).length,
-  ]);
+  }, [loading]);
 
   if (isMobile.value && !isOpenedSidebar.value) return null;
 

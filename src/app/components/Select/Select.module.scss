@@ -103,17 +103,44 @@
 
 /* Panel (was: rounded-[4px] overflow-hidden flex flex-col overflow-y-auto) */
 .panel {
-  border-radius: 20px;
+  border-radius: 8px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.panelInner {
+  display: flex;
+  flex-direction: column;
+
   overflow-y: auto;
+  overflow-x: hidden;
+  gap: 2px;
 
-  /* Important for long lists */
   max-height: min(320px, calc(100vh - 120px));
+  width: 100%;
 
-  /* Optional: you can theme panel background via classNames.panel or CSS vars */
-  /* background: var(--background-color); */
+  /* ✅ Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+}
+
+/* ✅ Chrome / Edge / Safari */
+.panelInner::-webkit-scrollbar {
+  width: 4px;
+}
+
+.panelInner::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.panelInner::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 10px;
+}
+
+.panelInner::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.6);
 }
 
 /* Fallback message (was: px-3 py-2 text-[12px]) */

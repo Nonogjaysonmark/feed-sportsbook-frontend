@@ -374,32 +374,38 @@ export const Select: FunctionComponent<SelectProps> = ({
               zIndex: 999999,
             }}
           >
-            {items.length > 0 ? (
-              items.map((item, index) => {
-                const isSelected = isMultiSelect
-                  ? selectedValues.some((v) => String(v) === String(item.value))
-                  : String(item.value) === String(currentValue);
+            <div className={styles.panelInner}>
+              {items.length > 0 ? (
+                items.map((item, index) => {
+                  const isSelected = isMultiSelect
+                    ? selectedValues.some(
+                        (v) => String(v) === String(item.value),
+                      )
+                    : String(item.value) === String(currentValue);
 
-                const uniqueKey =
-                  item.value !== null && item.value !== undefined
-                    ? `item-${index}-${String(item.value)}`
-                    : `item-${index}`;
+                  const uniqueKey =
+                    item.value !== null && item.value !== undefined
+                      ? `item-${index}-${String(item.value)}`
+                      : `item-${index}`;
 
-                return (
-                  <SelectItemRenderer
-                    key={uniqueKey}
-                    item={item}
-                    isSelected={isSelected}
-                    showCheckbox={showCheckbox}
-                    classNames={classNames}
-                    onSelect={handleSelect}
-                    disabled={item.disabled}
-                  />
-                );
-              })
-            ) : (
-              <div className={styles.noOptions}>{t("noOptionsAvailable")}</div>
-            )}
+                  return (
+                    <SelectItemRenderer
+                      key={uniqueKey}
+                      item={item}
+                      isSelected={isSelected}
+                      showCheckbox={showCheckbox}
+                      classNames={classNames}
+                      onSelect={handleSelect}
+                      disabled={item.disabled}
+                    />
+                  );
+                })
+              ) : (
+                <div className={styles.noOptions}>
+                  {t("noOptionsAvailable")}
+                </div>
+              )}
+            </div>
           </div>,
           portalTarget,
         )
@@ -484,9 +490,14 @@ const SelectItemRenderer = ({
   };
 
   const handlePointerDown = (e: PointerEvent) => {
-    // keep original behavior
-    e.preventDefault();
+    // DO NOT preventDefault on touch/pen; it blocks scrolling.
+    // Keep stopPropagation so outside-click logic is unchanged.
     e.stopPropagation();
+
+    // Optional: if you still need the old behavior for mouse (avoid focus, etc.)
+    if (e.pointerType === "mouse") {
+      e.preventDefault();
+    }
   };
 
   const itemClass = [

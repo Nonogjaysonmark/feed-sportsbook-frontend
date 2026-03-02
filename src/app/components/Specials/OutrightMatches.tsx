@@ -196,7 +196,7 @@ export const OutrightMatches: FunctionComponent = () => {
                               <details
                                 key={match}
                                 open={true}
-                                className="flex flex-col w-full gap-1 bg-[var(--sub-element-color)] text-[var(--text-basic-color)] rounded-lg border border-[var(--border-color)] group p-2 group/e"
+                                className="flex flex-col w-full gap-1 bg-[var(--sub-element-color-dark)] text-[var(--text-basic-color-dark)] rounded-lg border border-[var(--border-color-dark)] group p-2 group/e"
                               >
                                 <summary className="flex w-full items-center gap-2 cursor-pointer justify-between">
                                   <span className="text-[14px]">
@@ -214,7 +214,7 @@ export const OutrightMatches: FunctionComponent = () => {
                                         key={marketSig.value.id}
                                         marketId={marketSig.value.id}
                                         eventId={match.id}
-                                        theme="light"
+                                        theme="dark"
                                       />
                                     ),
                                   )}

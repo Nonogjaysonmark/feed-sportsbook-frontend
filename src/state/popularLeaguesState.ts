@@ -1,4 +1,4 @@
-import {tPopularLeague} from "@/types/tPopularLeagues";
+import { FeaturedLeague } from "@/api/special-matches/apiGetFeaturedLeagues";
 import { signal } from "@preact/signals";
 
-export const popularLeaguesState = signal<tPopularLeague[]>([]);
+export const popularLeaguesState = signal<FeaturedLeague>({});

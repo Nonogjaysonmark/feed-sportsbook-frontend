@@ -18,13 +18,18 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
   market,
   eventId,
 }) => {
+  console.log("eventId", eventId, market);
   const event = storeState.value[eventId]?.value;
   const isWinner = market === "winner";
   const MarketData = Object.values(event?.markets || {}).find((m) => {
-    const name = (m.name || "").toLowerCase();
+    const name = (m?.value?.name || "").toLowerCase();
+    // console.log("name", name, market);
+    if (market === "handicap")
+      return name.includes("handicap") && !name.includes("3-");
     if (!isWinner) return name.includes(market.toLowerCase());
     return ["winner", "match result"].some((s) => name.includes(s));
   });
+  console.log("MarketData", MarketData?.value?.name);
   const column = MarketData?.value?.properties?.column || 3;
   const isTwoColumn = column === 2;
   const oddsIdList = MarketData?.value?.odds.oddIdList || [];

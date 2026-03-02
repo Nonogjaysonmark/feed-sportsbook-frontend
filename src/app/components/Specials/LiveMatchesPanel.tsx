@@ -17,6 +17,7 @@ import slugify from "slugify";
 import { storeState } from "@/state/storeState";
 import { set } from "date-fns";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
+import { loadedAllMatches } from "@/state/loadedAllMatches";
 
 export const LiveMatchesPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -64,22 +65,6 @@ export const LiveMatchesPanel: FunctionComponent = () => {
     (async () => {
       setLoading(true);
       try {
-        // summarySportsLive.value.config
-        //     .find((confS) => confS.sportSlug === s)
-        //     ?.regions.slice(0, 2)
-        //     .flatMap(
-        //       (confR) =>
-        //         confR.leagues
-        //           .slice(0, 2)
-        //           .flatMap((confL) =>
-        //             Object.keys(
-        //               Object.values(
-        //                 summarySportsLive.value.data[s][confR.regionSlug][
-        //                   confL.leagueSlug
-        //                 ] || {},
-        //               ),
-        //             ) || [],
-        //     ) || [];
         const eventsTemp: Record<number, { region: string; league: string }> =
           {};
         if (pageName === "live") {
@@ -153,12 +138,6 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                 ...eventsTemp[event.id],
                 sport: selectedSport,
               });
-              console.log(
-                "stored event",
-                event.id,
-                "for sport",
-                eventsTemp[event.id],
-              );
             });
           });
         }

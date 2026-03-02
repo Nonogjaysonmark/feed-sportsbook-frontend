@@ -8,10 +8,7 @@ import {
   SpecialNavigationItem,
   useSpecialNavigationItems,
 } from "@/hooks/useSpecialNavigationItems";
-import {
-  apiGetPopularLeagues,
-  transformPopularLeagues,
-} from "@/api/special-matches/apiGetPopularLeagues";
+import { apiGetFeaturedLeagues } from "@/api/special-matches/apiGetFeaturedLeagues";
 import { tPopularLeague } from "@/types/tPopularLeagues";
 import { popularLeaguesState } from "@/state/popularLeaguesState";
 import { useRouteParams } from "@/hooks/useRotueParams";
@@ -43,25 +40,25 @@ export const SpecialNavigation: FunctionComponent<
   };
 
   // const { getRegionNameById } = useRegionCompetition();
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
   const [itemExpanded, setItemExpanded] = useState<Record<string, boolean>>({});
   const navigationItems = useSpecialNavigationItems();
 
   useEffect(() => {
     const fetchPopularCompetitions = async () => {
       if (
-        popularLeaguesState.value.length !== 0 ||
+        Object.keys(popularLeaguesState.value).length !== 0 ||
         Object.keys(summarySports.value).length === 0 ||
         !itemExpanded["competitions"]
       )
         return;
       try {
         setLoading(true);
-        const response = await apiGetPopularLeagues();
-        popularLeaguesState.value = transformPopularLeagues(response);
+        const response = await apiGetFeaturedLeagues();
+        popularLeaguesState.value = response;
       } catch (error) {
         console.error("Error fetching popular competitions:", error);
-        popularLeaguesState.value = [];
+        popularLeaguesState.value = {};
       } finally {
         setLoading(false);
       }
@@ -86,7 +83,7 @@ export const SpecialNavigation: FunctionComponent<
     >
       {navigationItems.map((item) => (
         <div
-          className={`flex flex-col w-full rounded-[4px] px-1 md:hover:bg-white/10 overflow-hidden ${
+          className={`flex flex-col w-full rounded-[4px] overflow-hidden ${
             item.id === sportName ? "font-bold" : ""
           }`}
           style={
@@ -99,7 +96,7 @@ export const SpecialNavigation: FunctionComponent<
             onClick={() => {
               onNavigationItemClick(item);
             }}
-            className={`flex w-full items-center justify-between py-2 rounded-[4px] text-[14px] transition-colors group ${
+            className={`flex w-full items-center justify-between py-2 rounded-[4px] text-[14px] md:hover:bg-white/10  transition-colors group px-1 ${
               !isMobile.value ? "" : ""
             } ${item.isExpandable ? "font-bold uppercase justify-start" : ""}`}
           >
@@ -147,34 +144,81 @@ export const SpecialNavigation: FunctionComponent<
                     {tCommon("loading")}
                   </div>
                 ) : (
-                  popularLeaguesState.value.map((league: tPopularLeague) => (
-                    <div
-                      onClick={(e) => {
-                        LinkButtonOnClick(
-                          e,
-                          `/event-view/pre-match/${league.sportName}/${league.regionSlug}/${league.leagueSlug}`,
-                        );
-                      }}
-                      className={`flex items-center text-[12px] cursor-pointer justify-between pl-1 py-1 gap-[8px] rounded-[4px] bg-white/5 transition-colors w-full ${
-                        !isMobile.value ? "hover:bg-black/5" : ""
-                      }`}
-                    >
-                      <img
-                        src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${league.sportName}.png`}
-                        className={`w-[16px] h-full grayscale-100 ${baseTheme === "light" ? "" : "invert"}`}
-                      />
-                      <div className="flex flex-1 flex-col">
-                        <span className="flex-1 text-left text-[var(--text-blue)]">
-                          {league.leagueName}
-                        </span>
-                        <span>{league.regionName}</span>
-                      </div>
-                      {/* <input
+                  // popularLeaguesState.value.map((league: tPopularLeague) => (
+                  //   <div
+                  //     onClick={(e) => {
+                  //       LinkButtonOnClick(
+                  //         e,
+                  //         `/event-view/pre-match/${league.sportName}/${league.regionSlug}/${league.leagueSlug}`,
+                  //       );
+                  //     }}
+                  //     className={`flex items-center text-[12px] cursor-pointer justify-between pl-1 py-1 gap-[8px] rounded-[4px] bg-white/5 transition-colors w-full ${
+                  //       !isMobile.value ? "hover:bg-black/5" : ""
+                  //     }`}
+                  //   >
+                  //     <img
+                  //       src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${league.sportName}.png`}
+                  //       className={`w-[16px] h-full grayscale-100 ${baseTheme === "light" ? "" : "invert"}`}
+                  //     />
+                  //     <div className="flex flex-1 flex-col">
+                  //       <span className="flex-1 text-left text-[var(--text-blue)]">
+                  //         {league.leagueName}
+                  //       </span>
+                  //       <span>{league.regionName}</span>
+                  //     </div>
+                  //     {/* <input
+                  //       type="checkbox"
+                  //       className="w-[16px] h-[16px] accent-[var(--primary-color)]"
+                  //     /> */}
+                  //   </div>
+                  // ))
+                  <>
+                    {Object.keys(popularLeaguesState.value).flatMap(
+                      (sport: string) =>
+                        Object.keys(popularLeaguesState.value[sport]).flatMap(
+                          (region: string) =>
+                            Object.values(
+                              popularLeaguesState.value[sport][region],
+                            ).map((league: string) => {
+                              if (
+                                !summarySports.value.counts[sport]?.regions?.[
+                                  region
+                                ]?.leagues?.[league]
+                              )
+                                return null;
+                              return (
+                                <div
+                                  key={league}
+                                  onClick={(e) => {
+                                    LinkButtonOnClick(
+                                      e,
+                                      `/event-view/pre-match/${sport}/${region}/${league}`,
+                                    );
+                                  }}
+                                  className={`flex items-center text-[12px] cursor-pointer justify-between pl-1 py-1 gap-[8px] rounded-[4px] bg-white/5 transition-colors w-full ${
+                                    !isMobile.value ? "hover:bg-white/10" : ""
+                                  }`}
+                                >
+                                  <img
+                                    src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${sport}.png`}
+                                    className={`w-[24px] grayscale-100 ${baseTheme === "light" ? "" : "invert"}`}
+                                  />
+                                  <div className="flex flex-1 flex-col">
+                                    <span className="flex-1 text-left text-[var(--text-primary-color)]">
+                                      {league}
+                                    </span>
+                                    <span>{region}</span>
+                                  </div>
+                                  {/* <input
                         type="checkbox"
                         className="w-[16px] h-[16px] accent-[var(--primary-color)]"
                       /> */}
-                    </div>
-                  ))
+                                </div>
+                              );
+                            }),
+                        ),
+                    )}
+                  </>
                 )}
               </div>
             </div>

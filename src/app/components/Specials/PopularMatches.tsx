@@ -3,25 +3,23 @@ import { useEffect, useState } from "preact/hooks";
 import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { MarketInfoType, MarketTypes } from "@/shared/utils/Market";
 import { UpcomingMatchComponent } from "@/app/components/Specials/components/UpcomingMatchComponent";
-import { UpcomingMatchesLoader } from "@/app/components/Loading";
+import { UpcomingMatchSkeleton } from "@/app/components/Loading";
 import { useTranslate } from "@/shared/i18n/i18n";
-import {
-  apiGetPopularMatches,
-  tGetPopularMatchesResponse,
-} from "@/api/special-matches/apiGetPopularMatches";
+import { apiGetFeaturedMatches } from "@/api/special-matches/apiGetFeaturedMatches";
 import { SportsList } from "../SportsList";
-import { popularMatchesState } from "@/state/eventState";
 import { storeEvent } from "@/helpers/storeEvent";
-import { tEvent } from "@/types/tEvent";
+import { apiGetMatches } from "@/api/apiGetMatches";
+import { storeState } from "@/state/storeState";
+import { loadedAllMatches } from "@/state/loadedAllMatches";
 const marketSelectOptions = ["winner", "total", "handicap"];
 
 export const PopularMatches: FunctionComponent = () => {
   const { t } = useTranslate("liveCalendar");
   const [selectedMarket, setSelectedMarket] = useState<string>("winner");
   const [loading, setLoading] = useState<boolean>(true);
-  const [data, setData] = useState<tGetPopularMatchesResponse>([]);
+  const [data, setData] = useState<Record<string, number[]>>({});
   const [marketIds, setMarketIds] = useState<number[]>([]);
-  const [selectedSport, setSelectedSport] = useState<string>();
+  const [selectedSport, setSelectedSport] = useState<string>("Soccer");
   const [sportsData, setSportsData] = useState<
     { count: number; name: string; slug: string }[]
   >([]);
@@ -38,63 +36,65 @@ export const PopularMatches: FunctionComponent = () => {
   }, []);
 
   const getPopularMatches = async () => {
+    setLoading(true);
+
     try {
-      setLoading(true);
-      const res = await apiGetPopularMatches();
-      setData(res);
+      const res = await apiGetFeaturedMatches();
+
+      // Collect async jobs first
+      const jobs: Promise<{ sport: string; ids: number[] }>[] = [];
+
+      for (const sport of Object.keys(res)) {
+        for (const region of Object.keys(res[sport] ?? {})) {
+          for (const league of Object.keys(res[sport][region] ?? {})) {
+            const eventIds = res[sport][region][league] as number[];
+            if (!eventIds?.length) continue;
+
+            jobs.push(
+              (async () => {
+                const matches = await apiGetMatches(eventIds);
+                if (!matches?.length) return { sport, ids: [] as number[] };
+
+                const ids: number[] = [];
+
+                for (const match of matches) {
+                  if (match.outright) continue;
+
+                  storeEvent({
+                    ...match,
+                    sport,
+                    region,
+                    league,
+                  });
+
+                  ids.push(match.id);
+                }
+
+                return { sport, ids };
+              })(),
+            );
+          }
+        }
+      }
+
+      const results = await Promise.all(jobs);
+
+      // Reduce into featuredMatches safely (single sync pass)
+      const featuredMatches: Record<string, number[]> = {};
+      for (const { sport, ids } of results) {
+        if (!ids.length) continue;
+        featuredMatches[sport] = (featuredMatches[sport] ?? []).concat(ids);
+      }
 
       setSportsData(
-        res.map((item) => ({
-          count: item.regions.reduce(
-            (acc, region) =>
-              acc +
-              region.leagues.reduce(
-                (acc, league) => acc + league.matches.length,
-                0,
-              ),
-            0,
-          ),
-          name: item.translations?.["en"],
-          slug: item.sport,
+        Object.keys(featuredMatches).map((sport) => ({
+          count: featuredMatches[sport].length,
+          name: sport,
+          slug: sport,
         })),
       );
-      res.forEach((sport) => {
-        sport.regions.forEach((region) => {
-          region.leagues.forEach((league) => {
-            league.matches.forEach((match) => {
-              // Process each match here
-              storeEvent({
-                id: match.matchInfo.eventId,
-                ...match.matchInfo,
-                markets: match.markets,
-                live: match.backup?.[0]?.live || {},
-              } as unknown as tEvent);
-            });
-          });
-        });
-      });
-      const newEvents = res.flatMap((sport) =>
-        sport.regions.flatMap((region) =>
-          region.leagues.flatMap((league) =>
-            league.matches.map((match) => ({
-              ...match.matchInfo,
-              markets: match.markets,
-              liveScores: match.backup ? [match.backup[0]] : [],
-              // sanitize participants so required numeric fields are not null
-              participants:
-                match.matchInfo.participants?.map((p) => ({
-                  ...p,
-                  providerId: (p as any).providerId ?? 0,
-                  providerName: (p as any).providerName ?? "",
-                  // ensure a boolean 'home' exists (default to true for home participant)
-                  home: (p as any).home ?? true,
-                })) ?? [],
-            })),
-          ),
-        ),
-      );
-      // cast to match the expected popularMatchesState type after sanitization
-      popularMatchesState.value = newEvents as any;
+      setData(featuredMatches);
+      setSelectedSport(Object.keys(featuredMatches)[0]);
     } catch (error) {
       console.error("Error fetching upcoming matches:", error);
     } finally {
@@ -106,15 +106,9 @@ export const PopularMatches: FunctionComponent = () => {
     if (marketIds.length > 0) getPopularMatches();
   }, [marketIds]);
 
-  useEffect(() => {
-    if (data?.length > 0) {
-      setSelectedSport(data[0].sport);
-    }
-  }, [data]);
-
   return (
     <div
-      className={`flex flex-col rounded-[16px] ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"} w-full min-h-0 overflow-y-auto`}
+      className={`flex flex-col md:px-2 rounded-[16px] ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"} w-full min-h-0 overflow-y-auto`}
     >
       <div className="flex flex-1 items-center pt-4 pb-2 md:px-4 gap-2 text-[20px]">
         <img
@@ -156,53 +150,27 @@ export const PopularMatches: FunctionComponent = () => {
       </div>
 
       {loading ? (
-        <UpcomingMatchesLoader matchesCount={4} />
+        <div className="flex flex-col w-full gap-[2px] mt-1">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <UpcomingMatchSkeleton key={`skeleton-${index}`} />
+          ))}
+        </div>
       ) : (
-        <div className="flex flex-col w-full h-full">
-          {data.map(({ sport, regions }) => {
-            const isExpanded = selectedSport === sport;
-            const events = regions
-              .flatMap((region) =>
-                region.leagues.map((league) => ({
-                  ...league,
-                  region: region.region,
-                })),
-              )
-              .flatMap((league) =>
-                league.matches.map((match) => ({
-                  ...match,
-                  league: league.league,
-                  region: league.region,
-                })),
-              );
-
+        <div className="flex flex-col w-full h-full rounded-lg overflow-hidden">
+          {data[selectedSport]?.map((eventId) => {
+            // if (storeState.value[eventId]?.value?.outright) return null;
             return (
-              <div
-                key={sport}
-                className="flex flex-col w-full md:px-2 rounded-[4px]"
-              >
-                {/* Sport Content - Market Labels and Matches */}
-                {isExpanded && (
-                  <div className="w-full h-full transition-all duration-300 ease-in-out">
-                    <div className="flex flex-col w-full h-full">
-                      {/* Match Components */}
-                      <div className="flex w-full h-full flex-col rounded-[16px] overflow-hidden bg-[var(--background-element)]">
-                        {events.map((event) => {
-                          return (
-                            <div className="flex w-full h-full flex-col">
-                              <div className="flex w-full h-full">
-                                <UpcomingMatchComponent
-                                  eventId={event.matchInfo.eventId}
-                                  selectedMarket={selectedMarket}
-                                />
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
+              <div key={eventId} className="flex flex-col w-full rounded-[4px]">
+                {/* {/* Sport Content - Market Labels and Matches */}
+                <div className="w-full h-full transition-all duration-300 ease-in-out">
+                  <div className="flex flex-col w-full h-full">
+                    {/* Match Components */}
+                    <UpcomingMatchComponent
+                      eventId={eventId}
+                      selectedMarket={selectedMarket}
+                    />
                   </div>
-                )}
+                </div>
               </div>
             );
           })}

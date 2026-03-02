@@ -44,7 +44,7 @@ export const formatStartDate = (timestamp: number): string => {
 export const Match: FunctionComponent<MatchProps> = ({
   eventId,
   marketSlug,
-  theme,
+  theme = "dark",
   isLive = false,
   allowAutoSelect = false,
 }) => {
@@ -82,7 +82,9 @@ export const Match: FunctionComponent<MatchProps> = ({
               .includes(
                 marketSlug === "winner" ? "match result" : marketSlug || "",
               ) ||
-            m.name?.toLocaleLowerCase().includes(marketSlug || ""),
+            (marketSlug === "handicap" &&
+              m.name?.toLocaleLowerCase().includes("handicap") &&
+              !m.name?.toLocaleLowerCase().includes("3-")),
         )?.id ||
         markets?.[0]?.id ||
         // (allowAutoSelect ? markets?.[0]?.id : "") ||
@@ -98,7 +100,9 @@ export const Match: FunctionComponent<MatchProps> = ({
               .includes(
                 marketSlug === "winner" ? "match result" : marketSlug || "",
               ) ||
-            m.name?.toLocaleLowerCase().includes(marketSlug || ""),
+            (marketSlug === "handicap" &&
+              m.name?.toLocaleLowerCase().includes("handicap") &&
+              !m.name?.toLocaleLowerCase().includes("3-")),
         )?.id ||
         markets?.[0]?.id ||
         // (allowAutoSelect ? markets?.[0]?.id : undefined) ||
@@ -111,7 +115,11 @@ export const Match: FunctionComponent<MatchProps> = ({
   const winnerMarket = getSelectedMarket(
     marketSlug || "match-result" || "winner",
   );
-
+  // console.log(
+  //   "selected market",
+  //   marketSlug,
+  //   event?.markets?.[winnerMarket]?.value?.name,
+  // );
   // Get totals market (usually the second market or find by name)
   // const totalsMarket = markets.find(
   //   (m) =>
@@ -259,10 +267,12 @@ export const Match: FunctionComponent<MatchProps> = ({
               </span>
             </div>
           )}
-          <div className="flex flex-col justify-between px-2 items-center py-1 h-full">
-            <span>{homeGoals}</span>
-            <span>{awayGoals}</span>
-          </div>
+          {isLive && (
+            <div className="flex flex-col justify-between px-2 items-center py-1 h-full">
+              <span>{homeGoals}</span>
+              <span>{awayGoals}</span>
+            </div>
+          )}
         </div>
 
         <div className="flex gap-2 flex-1 w-full md:min-w-[calc(50%)] md:max-w-[calc(50%)] items-center justify-center">

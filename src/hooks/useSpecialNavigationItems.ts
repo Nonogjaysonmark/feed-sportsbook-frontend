@@ -35,13 +35,13 @@ export const useSpecialNavigationItems = () => {
         color: "purple",
         isExpandable: false,
       },
-      {
-        id: "boosted",
-        name: t("Odds-on_coupon"),
-        icon: "odds",
-        color: "green",
-        isExpandable: false,
-      },
+      // {
+      //   id: "boosted",
+      //   name: t("Odds-on_coupon"),
+      //   icon: "odds",
+      //   color: "green",
+      //   isExpandable: false,
+      // },
       {
         id: "competitions",
         name: t("FAVOURITE_COMPETITIONS"),

@@ -20,6 +20,7 @@ import { getCashoutOffer, CashoutOfferResponse } from "@/api/bet/cashout";
 import Loader from "../Loading/Loader";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { cashOutOfferState } from "@/state/betHistoryState";
+import { loadedAllMatches } from "@/state/loadedAllMatches";
 
 interface BetComponentProps {
   bet: BetItemType;
@@ -67,8 +68,9 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
   };
 
   useEffect(() => {
+    if (!loadedAllMatches.value) return;
     fetchCashoutOffer();
-  }, [bet.betId]);
+  }, [bet.betId, loadedAllMatches.value]);
 
   const handleCashoutClick = () => {
     if (bet.status === "pending" || bet.status === "partially_cashed_out") {
