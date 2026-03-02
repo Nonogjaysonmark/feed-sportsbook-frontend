@@ -19,6 +19,9 @@ export type SelectedOddType = {
 export type betType = "single" | "multi" | "system" | "betbuilder";
 
 export type betSelectionType = {
+  sport: string;
+  region: string;
+  league: string;
   eventId: number;
   marketId: string;
   oddsId: string;
