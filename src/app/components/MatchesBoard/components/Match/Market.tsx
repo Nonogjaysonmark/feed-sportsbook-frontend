@@ -160,7 +160,7 @@ export const Market: FunctionComponent<MarketProps> = ({
   const odds = market?.odds ?? {};
 
   const labels = {
-    winner: ["W1", "X", "W2"],
+    winner: ["1", "X", "2"],
     total: ["OVER", "UNDER"],
     handicap: ["HOME", "AWAY"],
   };
@@ -191,7 +191,7 @@ export const Market: FunctionComponent<MarketProps> = ({
     return (
       <>
         <div
-          className={`flex w-full gap-2 overflow-hidden ${isHightFull ? "h-full" : "h-[36px]"}`}
+          className={`flex w-full text-[14px] gap-2 overflow-hidden ${isHightFull ? "h-full" : "h-[36px]"}`}
         >
           {Array.from({
             length: column === 3 ? 3 : 2,
