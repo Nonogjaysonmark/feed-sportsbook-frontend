@@ -225,7 +225,7 @@ export const Market: FunctionComponent<MarketProps> = ({
               return (
                 <div
                   key={index}
-                  className={`flex items-center justify-center px-3 flex-1 rounded-[8px] h-[34px] ${theme === "dark" ? "text-[var(--text-basic-color-dark)] bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)]" : "text-[var(--text-basic-color-light)] bg-[var(--sub-element-secondary)] border border-[var(--primary-border-color)]"}`}
+                  className={`flex w-full items-center justify-center px-3 flex-1 rounded-[8px] h-[34px] ${theme === "dark" ? "text-[var(--text-basic-color-dark)] bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)]" : "text-[var(--text-basic-color-light)] bg-[var(--sub-element-secondary)] border border-[var(--primary-border-color)]"}`}
                 >
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/icons/lock.png`}

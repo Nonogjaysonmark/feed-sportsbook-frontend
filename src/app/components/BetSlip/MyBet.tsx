@@ -53,16 +53,16 @@ export const MyBet: FunctionComponent = () => {
         page: pageNum,
         limit: limit,
       };
-      const response = await apiGetBetHistory(params);
-      if (response && response.bets) {
-        setAllBets(response.bets);
-        setFilteredBets(response.bets); // Show all initially
-        setTotalPages(response.totalPages || 1);
-        setPage(response.page || 1);
-      } else {
-        setAllBets([]);
-        setFilteredBets([]);
-      }
+      // const response = await apiGetBetHistory(params);
+      // if (response && response.bets) {
+      //   setAllBets(response.bets);
+      //   setFilteredBets(response.bets); // Show all initially
+      //   setTotalPages(response.totalPages || 1);
+      //   setPage(response.page || 1);
+      // } else {
+      //   setAllBets([]);
+      //   setFilteredBets([]);
+      // }
     } catch (err) {
       console.error("Error fetching bet history:", err);
       notify("Failed to fetch bet history", "error", "x-circle", 2000);

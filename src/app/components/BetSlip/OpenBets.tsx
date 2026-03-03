@@ -1,7 +1,7 @@
 import { FunctionComponent } from "preact";
 import { BetComponent } from "./BetComponent";
 import { apiGetBetHistory } from "@/api/bet/betHistory";
-import { useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { getAppConfig } from "@/shared/config/appConfig";
@@ -20,24 +20,35 @@ export const OpenBets: FunctionComponent = () => {
   const { xUserId } = getAppConfig();
   const [selectedTab, setSelectedTab] = useState<"open" | "settled">("open");
 
-  const fetchPendingBets = async (pageNum: number = 1) => {
+  const lastRequestKeyRef = useRef<string>("");
+
+  const fetchPendingBets = useCallback(async () => {
+    if (!xUserId || !page || !selectedTab) return;
+
+    const status =
+      selectedTab === "open"
+        ? ["pending", "partially_cashed_out"].join(",")
+        : ["cashed_out"].join(",");
+
+    const requestKey = `${xUserId}|${page}|${status}`;
+
+    // prevents duplicate fetches (including StrictMode double-invoke)
+    if (lastRequestKeyRef.current === requestKey) return;
+    lastRequestKeyRef.current = requestKey;
+
     try {
       setLoading(true);
       setError(null);
+
       const response = await apiGetBetHistory({
-        page: pageNum,
+        page,
         limit: 10,
-        status: "pending",
-        userId: xUserId || "",
+        status,
+        userId: xUserId,
       });
 
-      if (response) {
-        betHistoryState.value = response.bets || [];
-        totalPagesState.value = response.totalPages || 1;
-      } else {
-        setError("Failed to fetch pending bets");
-        betHistoryState.value = [];
-      }
+      betHistoryState.value = response?.bets || [];
+      totalPagesState.value = response?.totalPages || 1;
     } catch (err) {
       console.error("Error fetching pending bets:", err);
       setError("An error occurred while fetching pending bets");
@@ -45,59 +56,18 @@ export const OpenBets: FunctionComponent = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [xUserId, selectedTab, page]);
 
   useEffect(() => {
-    if (
-      !xUserId ||
-      (betHistoryState.value.length > 0 && currentPageState.value === page)
-    ) {
-      return; // Don't fetch if we already have data for the current page
-    }
-    let alive = true;
-    const controller = new AbortController();
-
-    (async () => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const response = await apiGetBetHistory({
-          page,
-          limit: 10,
-          status:
-            selectedTab === "open"
-              ? ["pending", "partially_cashed_out"].join(",")
-              : ["cashed_out"].join(","),
-          userId: xUserId,
-        });
-
-        if (!alive) return;
-
-        betHistoryState.value = response?.bets || [];
-        totalPagesState.value = response?.totalPages || 1;
-      } catch (e: any) {
-        if (e?.name !== "AbortError") {
-          console.error("Error fetching pending bets:", e);
-          alive && setError("An error occurred while fetching pending bets");
-        }
-      } finally {
-        alive && setLoading(false);
-      }
-    })();
-
-    return () => {
-      alive = false;
-      controller.abort();
-    };
-  }, [page, xUserId, selectedTab]);
+    fetchPendingBets();
+  }, [fetchPendingBets]);
 
   if (error) {
     return (
       <div className="w-full min-h-[400px] flex flex-col items-center justify-center gap-2">
         <span className="text-red-400 text-[14px]">{error}</span>
         <button
-          onClick={() => fetchPendingBets(page)}
+          onClick={() => fetchPendingBets()}
           className={`px-4 py-2 bg-white/10 rounded-[4px]  text-[12px] transition-colors ${!isMobile.value ? "hover:bg-white/20" : ""}`}
         >
           Retry
@@ -116,7 +86,7 @@ export const OpenBets: FunctionComponent = () => {
 
   const handleCashoutSuccess = () => {
     // Refresh the list after successful cashout
-    fetchPendingBets(page);
+    fetchPendingBets();
   };
 
   return (
