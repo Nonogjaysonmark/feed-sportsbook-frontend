@@ -35,7 +35,14 @@
     "noOptionsAvailable": "Aucune option disponible",
     "loading": "Loading...",
     "noDataAvailable": "Aucune donnée disponible",
-    "sports": "Sports"
+    "sports": "Sports",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page",
+    "retry": "Réessayer",
+    "today": "aujourd'hui",
+    "liveMatches": "Matchs en direct",
+    "top_matches": "Matchs phares"
   },
   "navigation": {
     "eventView": "Événements",
@@ -46,7 +53,9 @@
     "liveBetting": "Paris en direct",
     "betting": "Paris",
     "special": "Spécial",
-    "specials": "Paris spéciaux"
+    "specials": "Paris spéciaux",
+    "sport": "Sport",
+    "live-betting": "Paris en direct"
   },
   "sidebar": {
     "searchPlaceholder": "Rechercher une compétition ou une équipe",
@@ -70,7 +79,8 @@
     "Outright_Winners": "Vainqueurs",
     "Special_Bets": "Paris spéciaux",
     "Odds-on_coupon": "Cote sur coupon",
-    "FAVOURITE_COMPETITIONS": "Compétitions favorites"
+    "FAVOURITE_COMPETITIONS": "Compétitions favorites",
+    "top_matches": "Matchs phares"
   },
   "results": {
     "filter": "Filtre",
@@ -102,7 +112,9 @@
     "draw": "N",
     "loss": "D",
     "position": "Position",
-    "points": "Points"
+    "points": "Points",
+    "outRight": "Vainqueur final",
+    "betBuilderShortLabel": "BB"
   },
   "betslip": {
     "removeAll": "Tout supprimer",
@@ -169,7 +181,20 @@
     "pending": "En attente",
     "copyBetId": "Copier ID du pari",
     "copyUserId": "Copier ID utilisateur",
-    "loadingBetHistory": "Chargement de l'historique des paris..."
+    "loadingBetHistory": "Chargement de l'historique des paris...",
+    "multi": "combiné",
+    "betbuilder": "constructeur de paris",
+    "startOdds": "Cotes initiales",
+    "currentOdds": "Cotes actuelles",
+    "mybets": "Mes paris",
+    "Open": "Ouvert",
+    "Settled": "Réglé",
+    "open": "Ouvert",
+    "settled": "Réglé",
+    "accept-of-odds-changes": "Accepter les changements de cotes",
+    "any-odds-change": "Tout changement de cotes",
+    "higher-odds": "Cotes plus élevées",
+    "higherOdds": "Cotes plus élevées"
   },
   "bonus": {
     "accumulatorBonus": "BONUS ACCUMULATEUR",
@@ -196,7 +221,8 @@
     "winnerLabel": "Match result",
     "totalLabel": "Over/Under",
     "handicapLabel": "Handicap",
-    "Matches": "Matchs"
+    "Matches": "Matchs",
+    "total": "Total des buts"
   },
   "alt": {
     "close": "Fermer",
@@ -217,5 +243,43 @@
     "closeSidebar": "Fermer la barre latérale",
     "scrollLeft": "Défiler à gauche",
     "scrollRight": "Défiler à droite"
+  },
+  "banner": {
+    "welcomeBonus": "Bonus de bienvenue 100%",
+    "learnMore": "En savoir plus"
+  },
+  "starPlayers": {
+    "matchResult": "Résultat du match",
+    "overUnder": "Plus/Moins total des buts",
+    "shotsOnTarget": "Tirs cadrés"
+  },
+  "matches": {
+    "noMatches": "Aucun match disponible",
+    "startTimeDefault": "22:00"
+  },
+  "components": {
+    "settings": "Paramètres",
+    "share": "Partager",
+    "remove": "Supprimer",
+    "delete": "Effacer",
+    "copy": "Copier",
+    "login": "Connexion",
+    "register": "Inscription",
+    "signIn": "Se connecter",
+    "registerNow": "S'inscrire maintenant",
+    "viewAll": "Tout voir",
+    "empty": "Aucun élément",
+    "noOptions": "Aucune option disponible",
+    "loadingMore": "Chargement...",
+    "loadMore": "Charger plus"
+  },
+  "pages": {
+    "home": "Accueil",
+    "account": "Compte",
+    "profile": "Profil",
+    "settings": "Paramètres",
+    "help": "Aide",
+    "terms": "Conditions générales",
+    "privacy": "Politique de confidentialité"
   }
 }

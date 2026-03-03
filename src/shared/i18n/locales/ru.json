@@ -35,7 +35,14 @@
     "noOptionsAvailable": "Нет доступных вариантов",
     "loading": "Loading...",
     "noDataAvailable": "Нет данных",
-    "sports": "Спорт"
+    "sports": "Спорт",
+    "previous": "Назад",
+    "next": "Далее",
+    "page": "Страница",
+    "retry": "Повторить",
+    "today": "сегодня",
+    "liveMatches": "Матчи в прямом эфире",
+    "top_matches": "Топ матчи"
   },
   "navigation": {
     "eventView": "События",
@@ -46,7 +53,9 @@
     "liveBetting": "Live ставки",
     "betting": "Ставки",
     "special": "Специальные",
-    "specials": "Специальные ставки"
+    "specials": "Специальные ставки",
+    "sport": "Вид спорта",
+    "live-betting": "Ставки в прямом эфире"
   },
   "sidebar": {
     "searchPlaceholder": "Поиск соревнования или команды",
@@ -70,7 +79,8 @@
     "Outright_Winners": "Победители",
     "Special_Bets": "Специальные ставки",
     "Odds-on_coupon": "Коэффициенты на купон",
-    "FAVOURITE_COMPETITIONS": "Любимые соревнования"
+    "FAVOURITE_COMPETITIONS": "Любимые соревнования",
+    "top_matches": "Топ матчи"
   },
   "results": {
     "filter": "Фильтр",
@@ -102,7 +112,9 @@
     "draw": "Н",
     "loss": "ПР",
     "position": "Позиция",
-    "points": "Очки"
+    "points": "Очки",
+    "outRight": "Победитель",
+    "betBuilderShortLabel": "BB"
   },
   "betslip": {
     "removeAll": "Удалить все",
@@ -168,7 +180,20 @@
     "pending": "В ожидании",
     "copyBetId": "Копировать ID ставки",
     "copyUserId": "Копировать ID пользователя",
-    "loadingBetHistory": "Загрузка истории ставок..."
+    "loadingBetHistory": "Загрузка истории ставок...",
+    "multi": "экспресс",
+    "betbuilder": "конструктор ставок",
+    "startOdds": "Начальные коэффициенты",
+    "currentOdds": "Текущие коэффициенты",
+    "mybets": "Мои ставки",
+    "Open": "Открытые",
+    "Settled": "Рассчитанные",
+    "open": "Открытые",
+    "settled": "Рассчитанные",
+    "accept-of-odds-changes": "Принимать изменение коэффициентов",
+    "any-odds-change": "Любое изменение коэффициентов",
+    "higher-odds": "Более высокие коэффициенты",
+    "higherOdds": "Более высокие коэффициенты"
   },
   "bonus": {
     "accumulatorBonus": "БОНУС АККУМУЛЯТОРА",
@@ -195,7 +220,8 @@
     "winnerLabel": "Исход матча",
     "totalLabel": "Тотал",
     "handicapLabel": "Гандикап",
-    "Matches": "Матчи"
+    "Matches": "Матчи",
+    "total": "Тотал голов"
   },
   "alt": {
     "close": "Закрыть",
@@ -216,5 +242,43 @@
     "closeSidebar": "Закрыть панель",
     "scrollLeft": "Прокрутить влево",
     "scrollRight": "Прокрутить вправо"
+  },
+  "banner": {
+    "welcomeBonus": "100% Приветственный бонус",
+    "learnMore": "Подробнее"
+  },
+  "starPlayers": {
+    "matchResult": "Исход матча",
+    "overUnder": "Тотал голов больше/меньше",
+    "shotsOnTarget": "Удары в створ"
+  },
+  "matches": {
+    "noMatches": "Нет доступных матчей",
+    "startTimeDefault": "22:00"
+  },
+  "components": {
+    "settings": "Настройки",
+    "share": "Поделиться",
+    "remove": "Удалить",
+    "delete": "Удалить",
+    "copy": "Копировать",
+    "login": "Вход",
+    "register": "Регистрация",
+    "signIn": "Войти",
+    "registerNow": "Зарегистрироваться",
+    "viewAll": "Смотреть все",
+    "empty": "Нет элементов",
+    "noOptions": "Нет доступных вариантов",
+    "loadingMore": "Загрузка...",
+    "loadMore": "Загрузить ещё"
+  },
+  "pages": {
+    "home": "Главная",
+    "account": "Аккаунт",
+    "profile": "Профиль",
+    "settings": "Настройки",
+    "help": "Помощь",
+    "terms": "Условия и положения",
+    "privacy": "Политика конфиденциальности"
   }
 }

@@ -34,7 +34,15 @@
     "fieldRequired": "Dieses Feld ist erforderlich",
     "noOptionsAvailable": "Keine Optionen verfügbar",
     "loading": "Laden...",
-    "noDataAvailable": "Keine Daten verfügbar"
+    "noDataAvailable": "Keine Daten verfügbar",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "page": "Seite",
+    "retry": "Erneut versuchen",
+    "today": "heute",
+    "liveMatches": "Live-Spiele",
+    "sports": "Sport",
+    "top_matches": "Top-Spiele"
   },
   "navigation": {
     "eventView": "Ereignis-Ansicht",
@@ -45,7 +53,9 @@
     "liveBetting": "Live-Wetten",
     "betting": "Wetten",
     "special": "Spezial",
-    "specials": "Spezialwetten"
+    "specials": "Spezialwetten",
+    "sport": "Sport",
+    "live-betting": "Live-Wetten"
   },
   "sidebar": {
     "searchPlaceholder": "Nach Wettbewerb oder Team suchen",
@@ -64,7 +74,13 @@
     "time24hours": "24 Stunden",
     "time48hours": "48 Stunden",
     "time72hours": "72 Stunden",
-    "searchResults": "Suchergebnisse"
+    "searchResults": "Suchergebnisse",
+    "Complete_Coupon": "Complete Coupon",
+    "Outright_Winners": "Outright Winners",
+    "Special_Bets": "Special Bets",
+    "Odds-on_coupon": "Odds-on Coupon",
+    "FAVOURITE_COMPETITIONS": "Favoriten Wettbewerbe",
+    "top_matches": "Top-Spiele"
   },
   "results": {
     "filter": "Filter",
@@ -95,9 +111,10 @@
     "win": "S",
     "draw": "U",
     "loss": "N",
-    "outRight": "Outright",
+    "outRight": "Gesamtsieger",
     "position": "Position",
-    "points": "Punkte"
+    "points": "Punkte",
+    "betBuilderShortLabel": "BB"
   },
   "betslip": {
     "removeAll": "Alle entfernen",
@@ -163,7 +180,20 @@
     "loadingBetHistory": "Wettverlauf wird geladen...",
     "manual": "Manuell",
     "auto": "Auto",
-    "processing": "Wird verarbeitet..."
+    "processing": "Wird verarbeitet...",
+    "multi": "Kombi",
+    "betbuilder": "Wettenbuilder",
+    "startOdds": "Startquoten",
+    "currentOdds": "Aktuelle Quoten",
+    "mybets": "Meine Wetten",
+    "Open": "Offen",
+    "Settled": "Abgeschlossen",
+    "open": "Offen",
+    "settled": "Abgeschlossen",
+    "accept-of-odds-changes": "Quotenänderungen akzeptieren",
+    "any-odds-change": "Beliebige Quotenänderung",
+    "higher-odds": "Höhere Quoten",
+    "higherOdds": "Höhere Quoten"
   },
   "bonus": {
     "accumulatorBonus": "AKKUMULATOR-BONUS",
@@ -211,5 +241,43 @@
     "closeSidebar": "Seitenleiste schließen",
     "scrollLeft": "Nach links scrollen",
     "scrollRight": "Nach rechts scrollen"
+  },
+  "banner": {
+    "welcomeBonus": "100% Willkommensbonus",
+    "learnMore": "Mehr erfahren"
+  },
+  "starPlayers": {
+    "matchResult": "Spielausgang",
+    "overUnder": "Über/Unter Tore",
+    "shotsOnTarget": "Torschüsse"
+  },
+  "matches": {
+    "noMatches": "Keine Spiele verfügbar",
+    "startTimeDefault": "22:00"
+  },
+  "components": {
+    "settings": "Einstellungen",
+    "share": "Teilen",
+    "remove": "Entfernen",
+    "delete": "Löschen",
+    "copy": "Kopieren",
+    "login": "Anmelden",
+    "register": "Registrieren",
+    "signIn": "Anmelden",
+    "registerNow": "Jetzt registrieren",
+    "viewAll": "Alle anzeigen",
+    "empty": "Keine Einträge",
+    "noOptions": "Keine Optionen verfügbar",
+    "loadingMore": "Weitere werden geladen...",
+    "loadMore": "Mehr laden"
+  },
+  "pages": {
+    "home": "Startseite",
+    "account": "Konto",
+    "profile": "Profil",
+    "settings": "Einstellungen",
+    "help": "Hilfe",
+    "terms": "Allgemeine Geschäftsbedingungen",
+    "privacy": "Datenschutzrichtlinie"
   }
 }

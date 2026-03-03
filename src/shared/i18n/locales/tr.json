@@ -35,7 +35,14 @@
     "noOptionsAvailable": "Seçenek yok",
     "loading": "Yükleniyor...",
     "noDataAvailable": "Veri yok",
-    "sports": "Sporlar"
+    "sports": "Sporlar",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "page": "Sayfa",
+    "retry": "Tekrar dene",
+    "today": "bugün",
+    "liveMatches": "Canlı Maçlar",
+    "top_matches": "Öne Çıkan Maçlar"
   },
   "navigation": {
     "eventView": "Etkinlik Görünümü",
@@ -46,7 +53,9 @@
     "liveBetting": "Canlı Bahis",
     "betting": "Bahis",
     "special": "Özel",
-    "specials": "Özel Bahisler"
+    "specials": "Özel Bahisler",
+    "sport": "Spor",
+    "live-betting": "Canlı Bahis"
   },
   "sidebar": {
     "searchPlaceholder": "Yarışma veya takım ara",
@@ -70,7 +79,8 @@
     "Outright_Winners": "Nihai Kazananlar",
     "Special_Bets": "Özel Bahisler",
     "Odds-on_coupon": "Kupondaki oranlar",
-    "FAVOURITE_COMPETITIONS": "Favori Yarışmalar"
+    "FAVOURITE_COMPETITIONS": "Favori Yarışmalar",
+    "top_matches": "Öne Çıkan Maçlar"
   },
   "results": {
     "filter": "Filtre",
@@ -103,7 +113,8 @@
     "loss": "M",
     "position": "Sıra",
     "points": "Puan",
-    "outRight": "Outright"
+    "outRight": "Genel",
+    "betBuilderShortLabel": "BB"
   },
   "betslip": {
     "removeAll": "Tümünü Kaldır",
@@ -170,7 +181,20 @@
     "manual": "Manuel",
     "auto": "Otomatik",
     "processing": "İşleniyor...",
-    "bet slip": "Bilet"
+    "bet slip": "Bilet",
+    "multi": "kombine",
+    "betbuilder": "bahis oluşturucu",
+    "startOdds": "Başlangıç oranları",
+    "currentOdds": "Güncel oranlar",
+    "mybets": "Bahislerim",
+    "Open": "Açık",
+    "Settled": "Sonuçlanan",
+    "open": "Açık",
+    "settled": "Sonuçlanan",
+    "accept-of-odds-changes": "Oran değişikliklerini kabul et",
+    "any-odds-change": "Herhangi bir oran değişikliği",
+    "higher-odds": "Daha yüksek oranlar",
+    "higherOdds": "Daha yüksek oranlar"
   },
   "bonus": {
     "accumulatorBonus": "AKÜMÜLATÖR BONUSU",
@@ -197,7 +221,8 @@
     "winnerLabel": "Maç sonucu",
     "totalLabel": "Üst/Alt",
     "handicapLabel": "Handikap",
-    "Matches": "Maçlar"
+    "Matches": "Maçlar",
+    "total": "Toplam Gol"
   },
   "alt": {
     "close": "Kapat",
@@ -218,5 +243,43 @@
     "closeSidebar": "Kenar çubuğunu kapat",
     "scrollLeft": "Sola kaydır",
     "scrollRight": "Sağa kaydır"
+  },
+  "banner": {
+    "welcomeBonus": "%100 Hoş Geldin Bonusu",
+    "learnMore": "Daha fazla bilgi"
+  },
+  "starPlayers": {
+    "matchResult": "Maç Sonucu",
+    "overUnder": "Toplam Gol Üst/Alt",
+    "shotsOnTarget": "İsabetli Şutlar"
+  },
+  "matches": {
+    "noMatches": "Müsabaka bulunamadı",
+    "startTimeDefault": "22:00"
+  },
+  "components": {
+    "settings": "Ayarlar",
+    "share": "Paylaş",
+    "remove": "Kaldır",
+    "delete": "Sil",
+    "copy": "Kopyala",
+    "login": "Giriş",
+    "register": "Kayıt",
+    "signIn": "Giriş yap",
+    "registerNow": "Şimdi kayıt ol",
+    "viewAll": "Tümünü gör",
+    "empty": "Öğe yok",
+    "noOptions": "Seçenek yok",
+    "loadingMore": "Daha fazla yükleniyor...",
+    "loadMore": "Daha fazla yükle"
+  },
+  "pages": {
+    "home": "Ana Sayfa",
+    "account": "Hesap",
+    "profile": "Profil",
+    "settings": "Ayarlar",
+    "help": "Yardım",
+    "terms": "Şartlar ve Koşullar",
+    "privacy": "Gizlilik Politikası"
   }
 }

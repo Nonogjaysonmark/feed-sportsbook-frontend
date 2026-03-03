@@ -35,7 +35,14 @@
     "noOptionsAvailable": "Seçim yoxdur",
     "loading": "Loading...",
     "noDataAvailable": "Məlumat yoxdur",
-    "sports": "İdman"
+    "sports": "İdman",
+    "previous": "Əvvəlki",
+    "next": "Növbəti",
+    "page": "Səhifə",
+    "retry": "Yenidən cəhd et",
+    "today": "bu gün",
+    "liveMatches": "Canlı matçlar",
+    "top_matches": "Seçilmiş matçlar"
   },
   "navigation": {
     "eventView": "Tədbir",
@@ -46,7 +53,9 @@
     "liveBetting": "Canlı mərc",
     "betting": "Mərc",
     "special": "Xüsusi",
-    "specials": "Xüsusi mərclər"
+    "specials": "Xüsusi mərclər",
+    "sport": "İdman",
+    "live-betting": "Canlı mərc"
   },
   "sidebar": {
     "searchPlaceholder": "Yarış və ya komanda axtar",
@@ -70,7 +79,8 @@
     "Outright_Winners": "Ümumi qaliblər",
     "Special_Bets": "Xüsusi mərclər",
     "Odds-on_coupon": "Kupondakı şanslar",
-    "FAVOURITE_COMPETITIONS": "Sevimli yarışlar"
+    "FAVOURITE_COMPETITIONS": "Sevimli yarışlar",
+    "top_matches": "Seçilmiş matçlar"
   },
   "results": {
     "filter": "Filtr",
@@ -102,7 +112,9 @@
     "draw": "H",
     "loss": "M",
     "position": "Yer",
-    "points": "Xal"
+    "points": "Xal",
+    "outRight": "Ümumi",
+    "betBuilderShortLabel": "BB"
   },
   "betslip": {
     "removeAll": "Hamısını sil",
@@ -168,7 +180,20 @@
     "pending": "Gözləmədə",
     "copyBetId": "Mərc ID kopyala",
     "copyUserId": "İstifadəçi ID kopyala",
-    "loadingBetHistory": "Mərc tarixçəsi yüklənir..."
+    "loadingBetHistory": "Mərc tarixçəsi yüklənir...",
+    "multi": "kombine",
+    "betbuilder": "mərc qurucusu",
+    "startOdds": "Başlanğıc əmsalları",
+    "currentOdds": "Cari əmsallar",
+    "mybets": "Mənim mərclərim",
+    "Open": "Açıq",
+    "Settled": "Hesablanmış",
+    "open": "Açıq",
+    "settled": "Hesablanmış",
+    "accept-of-odds-changes": "Əmsal dəyişikliklərini qəbul et",
+    "any-odds-change": "Hər hansı əmsal dəyişikliyi",
+    "higher-odds": "Daha yüksək əmsallar",
+    "higherOdds": "Daha yüksək əmsallar"
   },
   "bonus": {
     "accumulatorBonus": "AKKUMULYATOR BONUSU",
@@ -195,7 +220,8 @@
     "winnerLabel": "Matç qalibi",
     "totalLabel": "Cəmi üstə/göndər",
     "handicapLabel": "Handikap",
-    "Matches": "Matçlar"
+    "Matches": "Matçlar",
+    "total": "Ümumi Qollar"
   },
   "alt": {
     "close": "Bağla",
@@ -216,5 +242,43 @@
     "closeSidebar": "Yan paneli bağla",
     "scrollLeft": "Sola sürüşdür",
     "scrollRight": "Sağa sürüşdür"
+  },
+  "banner": {
+    "welcomeBonus": "100% Xoş Gəlmisiniz Bonusu",
+    "learnMore": "Daha çox öyrənin"
+  },
+  "starPlayers": {
+    "matchResult": "Matç nəticəsi",
+    "overUnder": "Ümumi qol üst/alt",
+    "shotsOnTarget": "Qapıya doğru zərbələr"
+  },
+  "matches": {
+    "noMatches": "Matç mövcud deyil",
+    "startTimeDefault": "22:00"
+  },
+  "components": {
+    "settings": "Parametrlər",
+    "share": "Paylaş",
+    "remove": "Sil",
+    "delete": "Silmək",
+    "copy": "Kopyala",
+    "login": "Daxil ol",
+    "register": "Qeydiyyat",
+    "signIn": "Daxil ol",
+    "registerNow": "İndi qeydiyyatdan keç",
+    "viewAll": "Hamısına bax",
+    "empty": "Element yoxdur",
+    "noOptions": "Seçim mövcud deyil",
+    "loadingMore": "Daha çox yüklənir...",
+    "loadMore": "Daha çox yüklə"
+  },
+  "pages": {
+    "home": "Ana səhifə",
+    "account": "Hesab",
+    "profile": "Profil",
+    "settings": "Parametrlər",
+    "help": "Yardım",
+    "terms": "Şərtlər və qaydalar",
+    "privacy": "Məxfilik siyasəti"
   }
 }

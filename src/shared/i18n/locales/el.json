@@ -35,7 +35,14 @@
     "noOptionsAvailable": "Δεν υπάρχουν διαθέσιμες επιλογές",
     "loading": "Loading...",
     "noDataAvailable": "Δεν υπάρχουν διαθέσιμα δεδομένα",
-    "sports": "Αθλήματα"
+    "sports": "Αθλήματα",
+    "previous": "Προηγούμενο",
+    "next": "Επόμενο",
+    "page": "Σελίδα",
+    "retry": "Δοκίμασε ξανά",
+    "today": "σήμερα",
+    "liveMatches": "Ζωντανά ματς",
+    "top_matches": "Κορυφαία ματς"
   },
   "navigation": {
     "eventView": "Εκδηλώσεις",
@@ -46,7 +53,9 @@
     "liveBetting": "Ζωντανά στοιχήματα",
     "betting": "Στοιχήματα",
     "special": "Ειδικά",
-    "specials": "Ειδικά στοιχήματα"
+    "specials": "Ειδικά στοιχήματα",
+    "sport": "Άθλημα",
+    "live-betting": "Ζωντανά στοιχήματα"
   },
   "sidebar": {
     "searchPlaceholder": "Αναζήτηση διοργάνωσης ή ομάδας",
@@ -70,7 +79,8 @@
     "Outright_Winners": "Νικητές",
     "Special_Bets": "Ειδικά στοιχήματα",
     "Odds-on_coupon": "Αποδόσεις στο κουπόνι",
-    "FAVOURITE_COMPETITIONS": "Αγαπημένες διοργανώσεις"
+    "FAVOURITE_COMPETITIONS": "Αγαπημένες διοργανώσεις",
+    "top_matches": "Κορυφαία ματς"
   },
   "results": {
     "filter": "Φίλτρο",
@@ -102,7 +112,9 @@
     "draw": "Ι",
     "loss": "Η",
     "position": "Θέση",
-    "points": "Πόντοι"
+    "points": "Πόντοι",
+    "outRight": "Νικητής διοργάνωσης",
+    "betBuilderShortLabel": "BB"
   },
   "betslip": {
     "removeAll": "Αφαίρεση όλων",
@@ -169,7 +181,20 @@
     "pending": "Εκκρεμεί",
     "copyBetId": "Αντιγραφή ID στοιχήματος",
     "copyUserId": "Αντιγραφή ID χρήστη",
-    "loadingBetHistory": "Φόρτωση ιστορικού στοιχημάτων..."
+    "loadingBetHistory": "Φόρτωση ιστορικού στοιχημάτων...",
+    "multi": "συνδυασμός",
+    "betbuilder": "κατασκευαστής στοιχημάτων",
+    "startOdds": "Αρχικές αποδόσεις",
+    "currentOdds": "Τρέχουσες αποδόσεις",
+    "mybets": "Τα στοιχήματά μου",
+    "Open": "Ανοιχτά",
+    "Settled": "Ολοκληρωμένα",
+    "open": "Ανοιχτά",
+    "settled": "Ολοκληρωμένα",
+    "accept-of-odds-changes": "Αποδοχή αλλαγών αποδόσεων",
+    "any-odds-change": "Οποιαδήποτε αλλαγή αποδόσεων",
+    "higher-odds": "Υψηλότερες αποδόσεις",
+    "higherOdds": "Υψηλότερες αποδόσεις"
   },
   "bonus": {
     "accumulatorBonus": "ΜΠΟΝΟΥΣ ΑΚΟΥΜΟΥΛΑΤΟΡΑ",
@@ -196,7 +221,8 @@
     "winnerLabel": "Match result",
     "totalLabel": "Over/Under",
     "handicapLabel": "Handicap",
-    "Matches": "Αγώνες"
+    "Matches": "Αγώνες",
+    "total": "Σύνολο γκολ"
   },
   "alt": {
     "close": "Κλείσιμο",
@@ -217,5 +243,43 @@
     "closeSidebar": "Κλείσιμο πλευρικής μπάρας",
     "scrollLeft": "Κύλιση αριστερά",
     "scrollRight": "Κύλιση δεξιά"
+  },
+  "banner": {
+    "welcomeBonus": "100% Μπόνους καλωσορίσματος",
+    "learnMore": "Μάθετε περισσότερα"
+  },
+  "starPlayers": {
+    "matchResult": "Αποτέλεσμα αγώνα",
+    "overUnder": "Πάνω/Κάτω συνολικά γκολ",
+    "shotsOnTarget": "Σουτ στο τέρμα"
+  },
+  "matches": {
+    "noMatches": "Δεν υπάρχουν διαθέσιμα ματς",
+    "startTimeDefault": "22:00"
+  },
+  "components": {
+    "settings": "Ρυθμίσεις",
+    "share": "Κοινή χρήση",
+    "remove": "Αφαίρεση",
+    "delete": "Διαγραφή",
+    "copy": "Αντιγραφή",
+    "login": "Σύνδεση",
+    "register": "Εγγραφή",
+    "signIn": "Σύνδεση",
+    "registerNow": "Εγγραφή τώρα",
+    "viewAll": "Προβολή όλων",
+    "empty": "Χωρίς στοιχεία",
+    "noOptions": "Δεν υπάρχουν διαθέσιμες επιλογές",
+    "loadingMore": "Φόρτωση περισσότερων...",
+    "loadMore": "Φόρτωση περισσότερων"
+  },
+  "pages": {
+    "home": "Αρχική",
+    "account": "Λογαριασμός",
+    "profile": "Προφίλ",
+    "settings": "Ρυθμίσεις",
+    "help": "Βοήθεια",
+    "terms": "Όροι και προϋποθέσεις",
+    "privacy": "Πολιτική απορρήτου"
   }
 }

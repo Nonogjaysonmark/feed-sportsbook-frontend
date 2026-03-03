@@ -35,7 +35,14 @@
     "noOptionsAvailable": "گزینه‌ای موجود نیست",
     "loading": "Loading...",
     "noDataAvailable": "داده‌ای موجود نیست",
-    "sports": "ورزش‌ها"
+    "sports": "ورزش‌ها",
+    "previous": "قبلی",
+    "next": "بعدی",
+    "page": "صفحه",
+    "retry": "تلاش مجدد",
+    "today": "امروز",
+    "liveMatches": "مسابقات زنده",
+    "top_matches": "مسابقات برتر"
   },
   "navigation": {
     "eventView": "نمایش رویداد",
@@ -46,7 +53,9 @@
     "liveBetting": "شرط زنده",
     "betting": "شرط‌بندی",
     "special": "ویژه",
-    "specials": "شرط‌های ویژه"
+    "specials": "شرط‌های ویژه",
+    "sport": "ورزش",
+    "live-betting": "شرط زنده"
   },
   "sidebar": {
     "searchPlaceholder": "جستجوی مسابقه یا تیم",
@@ -70,7 +79,8 @@
     "Outright_Winners": "برندگان نهایی",
     "Special_Bets": "شرط‌های ویژه",
     "Odds-on_coupon": "آُرد در کوپن",
-    "FAVOURITE_COMPETITIONS": "رقابت‌های مورد علاقه"
+    "FAVOURITE_COMPETITIONS": "رقابت‌های مورد علاقه",
+    "top_matches": "مسابقات برتر"
   },
   "results": {
     "filter": "فیلتر",
@@ -102,7 +112,9 @@
     "draw": "ت",
     "loss": "ش",
     "position": "موقعیت",
-    "points": "امتیاز"
+    "points": "امتیاز",
+    "outRight": "برنده نهایی",
+    "betBuilderShortLabel": "BB"
   },
   "betslip": {
     "removeAll": "حذف همه",
@@ -169,7 +181,20 @@
     "copyBetId": "کپی شناسه شرط",
     "copyUserId": "کپی شناسه کاربر",
     "loadingBetHistory": "در حال بارگذاری تاریخچه شرط...",
-    "bet slip": "کوپن شرط‌بندی"
+    "bet slip": "کوپن شرط‌بندی",
+    "multi": "چندگانه",
+    "betbuilder": "سازنده شرط",
+    "startOdds": "ضریب اولیه",
+    "currentOdds": "ضریب فعلی",
+    "mybets": "شرط‌های من",
+    "Open": "باز",
+    "Settled": "تسویه شده",
+    "open": "باز",
+    "settled": "تسویه شده",
+    "accept-of-odds-changes": "پذیرش تغییر ضریب",
+    "any-odds-change": "هر تغییر ضریب",
+    "higher-odds": "ضریب بالاتر",
+    "higherOdds": "ضریب بالاتر"
   },
   "bonus": {
     "accumulatorBonus": "بونوس چندگانه",
@@ -189,9 +214,9 @@
     "selectSports": "Select Sports",
     "sports": "Sports",
     "winner": "Match Result",
-    "total": "Total Goals",
+    "total": "مجموع گل‌ها",
     "handicap": "Handicap",
-    "removeAll": "Remove All",
+    "removeAll": "حذف همه",
     "TopMatches": "Top Matches",
     "winnerLabel": "Match result",
     "totalLabel": "Over/Under",
@@ -217,5 +242,43 @@
     "closeSidebar": "بستن نوار کناری",
     "scrollLeft": "اسکرول چپ",
     "scrollRight": "اسکرول راست"
+  },
+  "banner": {
+    "welcomeBonus": "بونوس خوش‌آمدگویی ۱۰۰٪",
+    "learnMore": "بیشتر بدانید"
+  },
+  "starPlayers": {
+    "matchResult": "نتیجه مسابقه",
+    "overUnder": "بیشتر/کمتر از مجموع گل‌ها",
+    "shotsOnTarget": "شوت‌های روی دروازه"
+  },
+  "matches": {
+    "noMatches": "مسابقه‌ای موجود نیست",
+    "startTimeDefault": "22:00"
+  },
+  "components": {
+    "settings": "تنظیمات",
+    "share": "اشتراک‌گذاری",
+    "remove": "حذف",
+    "delete": "پاک کردن",
+    "copy": "کپی",
+    "login": "ورود",
+    "register": "ثبت‌نام",
+    "signIn": "ورود",
+    "registerNow": "همین حالا ثبت‌نام کنید",
+    "viewAll": "مشاهده همه",
+    "empty": "موردی وجود ندارد",
+    "noOptions": "گزینه‌ای موجود نیست",
+    "loadingMore": "در حال بارگذاری بیشتر...",
+    "loadMore": "بارگذاری بیشتر"
+  },
+  "pages": {
+    "home": "خانه",
+    "account": "حساب",
+    "profile": "پروفایل",
+    "settings": "تنظیمات",
+    "help": "راهنما",
+    "terms": "شرایط و قوانین",
+    "privacy": "سیاست حفظ حریم خصوصی"
   }
 }

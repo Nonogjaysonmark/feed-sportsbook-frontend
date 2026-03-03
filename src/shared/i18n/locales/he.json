@@ -35,7 +35,14 @@
     "noOptionsAvailable": "אין אפשרויות זמינות",
     "loading": "Loading...",
     "noDataAvailable": "אין נתונים זמינים",
-    "sports": "ספורט"
+    "sports": "ספורט",
+    "previous": "הקודם",
+    "next": "הבא",
+    "page": "עמוד",
+    "retry": "נסה שוב",
+    "today": "היום",
+    "liveMatches": "משחקים בשידור חי",
+    "top_matches": "משחקים מובילים"
   },
   "navigation": {
     "eventView": "צפייה באירוע",
@@ -46,7 +53,9 @@
     "liveBetting": "הימורים בשידור חי",
     "betting": "הימורים",
     "special": "מיוחד",
-    "specials": "הימורים מיוחדים"
+    "specials": "הימורים מיוחדים",
+    "sport": "ספורט",
+    "live-betting": "הימורים בשידור חי"
   },
   "sidebar": {
     "searchPlaceholder": "חפש תחרות או קבוצה",
@@ -70,7 +79,8 @@
     "Outright_Winners": "מנצחים מוחלטים",
     "Special_Bets": "הימורים מיוחדים",
     "Odds-on_coupon": "סיכויים על קופון",
-    "FAVOURITE_COMPETITIONS": "תחרויות מועדפות"
+    "FAVOURITE_COMPETITIONS": "תחרויות מועדפות",
+    "top_matches": "משחקים מובילים"
   },
   "results": {
     "filter": "סינון",
@@ -102,7 +112,9 @@
     "draw": "ת",
     "loss": "ה",
     "position": "מיקום",
-    "points": "נקודות"
+    "points": "נקודות",
+    "outRight": "זוכה סופי",
+    "betBuilderShortLabel": "BB"
   },
   "betslip": {
     "removeAll": "הסר הכל",
@@ -169,7 +181,20 @@
     "copyBetId": "העתק מזהה הימור",
     "copyUserId": "העתק מזהה משתמש",
     "loadingBetHistory": "טוען היסטוריית הימורים...",
-    "bet slip": "גליון הימורים"
+    "bet slip": "גליון הימורים",
+    "multi": "מצבר",
+    "betbuilder": "בנאי הימורים",
+    "startOdds": "מקדמים התחלתיים",
+    "currentOdds": "מקדמים נוכחיים",
+    "mybets": "ההימורים שלי",
+    "Open": "פתוח",
+    "Settled": "הושלם",
+    "open": "פתוח",
+    "settled": "הושלם",
+    "accept-of-odds-changes": "קבל שינויי מקדמים",
+    "any-odds-change": "כל שינוי מקדם",
+    "higher-odds": "מקדמים גבוהים יותר",
+    "higherOdds": "מקדמים גבוהים יותר"
   },
   "bonus": {
     "accumulatorBonus": "בונוס מצבר",
@@ -196,7 +221,8 @@
     "winnerLabel": "Match result",
     "totalLabel": "Over/Under",
     "handicapLabel": "Handicap",
-    "Matches": "משחקים"
+    "Matches": "משחקים",
+    "total": "סה\"כ שערים"
   },
   "alt": {
     "close": "סגור",
@@ -217,5 +243,43 @@
     "closeSidebar": "סגור סרגל צד",
     "scrollLeft": "גלול שמאלה",
     "scrollRight": "גלול ימינה"
+  },
+  "banner": {
+    "welcomeBonus": "בונוס 100% למשתמש חדש",
+    "learnMore": "למידע נוסף"
+  },
+  "starPlayers": {
+    "matchResult": "תוצאה",
+    "overUnder": "סה\"כ שערים מעל/מתחת",
+    "shotsOnTarget": "בעיטות למסגרת"
+  },
+  "matches": {
+    "noMatches": "אין משחקים זמינים",
+    "startTimeDefault": "22:00"
+  },
+  "components": {
+    "settings": "הגדרות",
+    "share": "שתף",
+    "remove": "הסר",
+    "delete": "מחק",
+    "copy": "העתק",
+    "login": "התחבר",
+    "register": "הירשם",
+    "signIn": "התחבר",
+    "registerNow": "הירשם כעת",
+    "viewAll": "הצג הכל",
+    "empty": "אין פריטים",
+    "noOptions": "אין אפשרויות",
+    "loadingMore": "טוען עוד...",
+    "loadMore": "טען עוד"
+  },
+  "pages": {
+    "home": "בית",
+    "account": "חשבון",
+    "profile": "פרופיל",
+    "settings": "הגדרות",
+    "help": "עזרה",
+    "terms": "תנאים והגבלות",
+    "privacy": "מדיניות פרטיות"
   }
 }

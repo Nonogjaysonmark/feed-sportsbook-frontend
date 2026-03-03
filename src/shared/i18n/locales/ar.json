@@ -35,7 +35,14 @@
     "noOptionsAvailable": "لا توجد خيارات متاحة",
     "loading": "Loading...",
     "noDataAvailable": "لا توجد بيانات متاحة",
-    "sports": "الرياضات"
+    "sports": "الرياضات",
+    "previous": "السابق",
+    "next": "التالي",
+    "page": "الصفحة",
+    "retry": "إعادة المحاولة",
+    "today": "اليوم",
+    "liveMatches": "مباريات مباشرة",
+    "top_matches": "أهم المباريات"
   },
   "navigation": {
     "eventView": "عرض الحدث",
@@ -46,7 +53,9 @@
     "liveBetting": "الرهان المباشر",
     "betting": "الرهان",
     "special": "خاص",
-    "specials": "رهانات خاصة"
+    "specials": "رهانات خاصة",
+    "sport": "الرياضة",
+    "live-betting": "الرهان المباشر"
   },
   "sidebar": {
     "searchPlaceholder": "ابحث عن مسابقة أو فريق",
@@ -70,7 +79,8 @@
     "Outright_Winners": "الفائزون النهائيون",
     "Special_Bets": "رهانات خاصة",
     "Odds-on_coupon": "احتمالات على القسيمة",
-    "FAVOURITE_COMPETITIONS": "المسابقات المفضلة"
+    "FAVOURITE_COMPETITIONS": "المسابقات المفضلة",
+    "top_matches": "أهم المباريات"
   },
   "results": {
     "filter": "تصفية",
@@ -102,7 +112,9 @@
     "draw": "ت",
     "loss": "خ",
     "position": "المركز",
-    "points": "النقاط"
+    "points": "النقاط",
+    "outRight": "النهائي",
+    "betBuilderShortLabel": "BB"
   },
   "betslip": {
     "removeAll": "إزالة الكل",
@@ -169,7 +181,20 @@
     "copyBetId": "نسخ رقم الرهان",
     "copyUserId": "نسخ رقم المستخدم",
     "loadingBetHistory": "جاري تحميل سجل الرهانات...",
-    "bet slip": "قسيمة الرهان"
+    "bet slip": "قسيمة الرهان",
+    "multi": "متعدد",
+    "betbuilder": "منشئ الرهان",
+    "startOdds": "احتمالات البداية",
+    "currentOdds": "الاحتمالات الحالية",
+    "mybets": "رهاناتي",
+    "Open": "مفتوح",
+    "Settled": "منتهي",
+    "open": "مفتوح",
+    "settled": "منتهي",
+    "accept-of-odds-changes": "قبول تغييرات الاحتمالات",
+    "any-odds-change": "أي تغيير في الاحتمالات",
+    "higher-odds": "احتمالات أعلى",
+    "higherOdds": "احتمالات أعلى"
   },
   "bonus": {
     "accumulatorBonus": "مكافأة التراكمي",
@@ -196,7 +221,8 @@
     "winnerLabel": "نتيجة المباراة",
     "totalLabel": "أكثر/أقل",
     "handicapLabel": "الهانديكاب",
-    "Matches": "مباريات"
+    "Matches": "مباريات",
+    "total": "إجمالي الأهداف"
   },
   "alt": {
     "close": "إغلاق",
@@ -217,5 +243,43 @@
     "closeSidebar": "إغلاق الشريط الجانبي",
     "scrollLeft": "تمرير لليسار",
     "scrollRight": "تمرير لليمين"
+  },
+  "banner": {
+    "welcomeBonus": "مكافأة ترحيب 100٪",
+    "learnMore": "اعرف المزيد"
+  },
+  "starPlayers": {
+    "matchResult": "نتيجة المباراة",
+    "overUnder": "أكثر/أقل من إجمالي الأهداف",
+    "shotsOnTarget": "التسديدات على المرمى"
+  },
+  "matches": {
+    "noMatches": "لا توجد مباريات متاحة",
+    "startTimeDefault": "22:00"
+  },
+  "components": {
+    "settings": "الإعدادات",
+    "share": "مشاركة",
+    "remove": "إزالة",
+    "delete": "حذف",
+    "copy": "نسخ",
+    "login": "تسجيل الدخول",
+    "register": "التسجيل",
+    "signIn": "تسجيل الدخول",
+    "registerNow": "سجّل الآن",
+    "viewAll": "عرض الكل",
+    "empty": "لا توجد عناصر",
+    "noOptions": "لا توجد خيارات متاحة",
+    "loadingMore": "جاري تحميل المزيد...",
+    "loadMore": "تحميل المزيد"
+  },
+  "pages": {
+    "home": "الرئيسية",
+    "account": "الحساب",
+    "profile": "الملف الشخصي",
+    "settings": "الإعدادات",
+    "help": "المساعدة",
+    "terms": "الشروط والأحكام",
+    "privacy": "سياسة الخصوصية"
   }
 }

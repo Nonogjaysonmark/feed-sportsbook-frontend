@@ -6,7 +6,7 @@ import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { useRouteParams } from "@/hooks/useRotueParams";
-import { config, summarySports } from "@/state/summarySports";
+import { summarySports } from "@/state/summarySports";
 import { Match } from "./components/Match";
 import { prematchMarkets } from "@/state/prematchMarkets";
 import { UpcomingMatchSkeleton } from "../Loading";

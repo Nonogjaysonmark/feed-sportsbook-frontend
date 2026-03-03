@@ -35,7 +35,14 @@
     "noOptionsAvailable": "Nessuna opzione disponibile",
     "loading": "Loading...",
     "noDataAvailable": "Nessun dato disponibile",
-    "sports": "Sport"
+    "sports": "Sport",
+    "previous": "Precedente",
+    "next": "Successivo",
+    "page": "Pagina",
+    "retry": "Riprova",
+    "today": "oggi",
+    "liveMatches": "Partite in diretta",
+    "top_matches": "Partite in evidenza"
   },
   "navigation": {
     "eventView": "Eventi",
@@ -46,7 +53,9 @@
     "liveBetting": "Scommesse live",
     "betting": "Scommesse",
     "special": "Speciale",
-    "specials": "Scommesse speciali"
+    "specials": "Scommesse speciali",
+    "sport": "Sport",
+    "live-betting": "Scommesse live"
   },
   "sidebar": {
     "searchPlaceholder": "Cerca competizione o squadra",
@@ -70,7 +79,8 @@
     "Outright_Winners": "Vincitori assoluti",
     "Special_Bets": "Scommesse speciali",
     "Odds-on_coupon": "Quote sul coupon",
-    "FAVOURITE_COMPETITIONS": "Competizioni preferite"
+    "FAVOURITE_COMPETITIONS": "Competizioni preferite",
+    "top_matches": "Partite in evidenza"
   },
   "results": {
     "filter": "Filtro",
@@ -102,7 +112,9 @@
     "draw": "N",
     "loss": "P",
     "position": "Posizione",
-    "points": "Punti"
+    "points": "Punti",
+    "outRight": "Vincitore assoluto",
+    "betBuilderShortLabel": "BB"
   },
   "betslip": {
     "removeAll": "Rimuovi tutto",
@@ -168,7 +180,20 @@
     "pending": "In attesa",
     "copyBetId": "Copia ID scommessa",
     "copyUserId": "Copia ID utente",
-    "loadingBetHistory": "Caricamento storico scommesse..."
+    "loadingBetHistory": "Caricamento storico scommesse...",
+    "multi": "multipla",
+    "betbuilder": "costruttore scommesse",
+    "startOdds": "Quote iniziali",
+    "currentOdds": "Quote attuali",
+    "mybets": "Le mie scommesse",
+    "Open": "Aperto",
+    "Settled": "Regolato",
+    "open": "Aperto",
+    "settled": "Regolato",
+    "accept-of-odds-changes": "Accetta variazioni quote",
+    "any-odds-change": "Qualsiasi variazione quote",
+    "higher-odds": "Quote più alte",
+    "higherOdds": "Quote più alte"
   },
   "bonus": {
     "accumulatorBonus": "BONUS ACCUMULATORE",
@@ -216,5 +241,43 @@
     "closeSidebar": "Chiudi barra laterale",
     "scrollLeft": "Scorri a sinistra",
     "scrollRight": "Scorri a destra"
+  },
+  "banner": {
+    "welcomeBonus": "Bonus benvenuto 100%",
+    "learnMore": "Scopri di più"
+  },
+  "starPlayers": {
+    "matchResult": "Risultato partita",
+    "overUnder": "Over/Under totale gol",
+    "shotsOnTarget": "Tiri in porta"
+  },
+  "matches": {
+    "noMatches": "Nessuna partita disponibile",
+    "startTimeDefault": "22:00"
+  },
+  "components": {
+    "settings": "Impostazioni",
+    "share": "Condividi",
+    "remove": "Rimuovi",
+    "delete": "Elimina",
+    "copy": "Copia",
+    "login": "Accedi",
+    "register": "Registrati",
+    "signIn": "Accedi",
+    "registerNow": "Registrati ora",
+    "viewAll": "Vedi tutto",
+    "empty": "Nessun elemento",
+    "noOptions": "Nessuna opzione disponibile",
+    "loadingMore": "Caricamento...",
+    "loadMore": "Carica altro"
+  },
+  "pages": {
+    "home": "Home",
+    "account": "Account",
+    "profile": "Profilo",
+    "settings": "Impostazioni",
+    "help": "Aiuto",
+    "terms": "Termini e condizioni",
+    "privacy": "Informativa sulla privacy"
   }
 }
