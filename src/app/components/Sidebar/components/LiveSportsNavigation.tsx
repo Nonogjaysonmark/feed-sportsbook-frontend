@@ -59,7 +59,7 @@ export const LiveSportsNavigation: FunctionComponent<
             style={{
               order: configState.value[sport]?.order || 999,
               display:
-                !configState.value[sport]?.enabled && false ? "none" : "flex",
+                configState.value[sport]?.enabled === false ? "none" : "flex",
               // summarySportsLive.value.config.find(
               //   (item) =>
               //     item.sportSlug === slugify(sport, { lower: true, trim: true, strict: true }),

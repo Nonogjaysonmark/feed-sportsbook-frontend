@@ -186,8 +186,11 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
                   : ""
               } rounded-full px-2 py-1 gap-1 items-center justify-center cursor-pointer`}
               style={{
-                order: configState.value[sport.name]?.order ?? 999,
-                // (summarySportsLive.value.config.find(
+                order: configState.value[sport.name]?.order || 999,
+                display:
+                  configState.value[sport.name]?.enabled === false
+                    ? "none"
+                    : "flex", // (summarySportsLive.value.config.find(
                 //     (s) =>
                 //       s.sportSlug ===
                 //       slugify(sport.name, {

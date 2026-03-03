@@ -201,15 +201,17 @@ export const LiveMatchesPanel: FunctionComponent = () => {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[12px] text-[var(--text-secondary-color-dark)] rounded-full bg-[var(--sub-element-secondary-dark)] px-2 py-1">
+            <span className="text-[12px] text-[var(--text-secondary-color-dark)] rounded-full cursor-default bg-[var(--sub-element-secondary-dark)] px-2 py-1">
               {summarySportsLive.value.liveTotalCount} {tCommon("liveMatches")}
             </span>
             <img
               src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/arrow.png`}
-              className="w-[12px] h-[12px] object-contain cursor-pointer"
+              className={`w-[12px] h-[12px] object-contain cursor-pointer ${pageName === "live" && "hidden"}`}
               alt="arrow"
               onClick={() => {
-                setLocation("/event-view/live");
+                if (pageName === "live") {
+                  setLocation("/event-view/live");
+                }
               }}
             />
           </div>

@@ -90,7 +90,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
               style={{
                 order: configState.value[sport]?.order || 999,
                 display:
-                  !configState.value[sport]?.enabled && false ? "none" : "flex",
+                  configState.value[sport]?.enabled === false ? "none" : "flex",
                 // summarySports.value.config.find(
                 //   (item) =>
                 //     item.sport ===
@@ -107,8 +107,11 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                   <div className="w-[24px] h-full">
                     <img
                       src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${sport}.png`}
+                      onError={(e) => {
+                        e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
+                      }}
                       // alt={sport.sport?.name}
-                      className={`w-[24px] h-[24px] ${baseTheme === "light" ? "" : "invert"}`}
+                      className={`w-[24px] h-[24px] ${baseTheme === "light" ? "" : "brightness-0 invert"}`}
                     />
                   </div>
                   <span className="flex-1 text-[14px] text-left">{sport}</span>
@@ -155,7 +158,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                                   ?.order || 999,
                               display:
                                 !configState.value[sport]?.regions?.[region]
-                                  ?.enabled && false
+                                  ?.enabled === false
                                   ? "none"
                                   : "flex",
                               // summarySports.value.config
@@ -243,7 +246,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                                       display:
                                         !configState.value[sport]?.regions?.[
                                           region
-                                        ]?.leagues?.[league]?.enabled && false
+                                        ]?.leagues?.[league]?.enabled === false
                                           ? "none"
                                           : "flex",
                                       // summarySports.value.config

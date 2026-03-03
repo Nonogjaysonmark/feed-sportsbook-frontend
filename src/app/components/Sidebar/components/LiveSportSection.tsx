@@ -296,9 +296,8 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                   if (
                     summarySportsLive.value.counts[selectedSportName]
                       ?.regions?.[region]?.total === 0 ||
-                    (!configState.value[selectedSportName]?.regions?.[region]
-                      ?.enabled &&
-                      false)
+                    !configState.value[selectedSportName]?.regions?.[region]
+                      ?.enabled === false
                   )
                     return null;
                   return (
@@ -315,10 +314,9 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                         if (
                           summarySportsLive.value.counts[selectedSportName]
                             ?.regions?.[region]?.leagues?.[league] === 0 ||
-                          (!configState.value[selectedSportName]?.regions?.[
+                          !configState.value[selectedSportName]?.regions?.[
                             region
-                          ]?.leagues?.[league]?.enabled &&
-                            false)
+                          ]?.leagues?.[league]?.enabled === false
                         )
                           return null;
 
