@@ -47,7 +47,6 @@ export const OutrightMatches: FunctionComponent = () => {
 
   useEffect(() => {
     (async () => {
-      setLoading(true);
       const eventsTemp: Record<number, { region: string; league: string }> = {};
       try {
         const promises = Object.keys(

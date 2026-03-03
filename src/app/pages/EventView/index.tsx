@@ -11,6 +11,7 @@ import { EmblaBanner } from "@/app/components/Banner";
 import { BetSlip } from "@/app/components/BetSlip";
 import { LiveMatchesPanel } from "@/app/components/Specials/LiveMatchesPanel";
 import { LiveEventView } from "./LiveEventView";
+import { isOpenedMyBet } from "@/state/betState";
 
 export const EventView: FunctionComponent = () => {
   const { pageName } = useRouteParams();
@@ -20,7 +21,7 @@ export const EventView: FunctionComponent = () => {
   // }
 
   return (
-    <div className="flex flex-col md:flex-row w-full h-full bg-[var(--background-color)]">
+    <div className="relative flex flex-col md:flex-row w-full h-full bg-[var(--background-color)]">
       {pageName === "live" ? null : <Sidebar />}
       <div className="flex w-full min-w-0 h-full">
         {pageName === "live" ? (
@@ -35,7 +36,12 @@ export const EventView: FunctionComponent = () => {
                 <div className="flex w-full md:max-w-[calc(100%-320px)] h-full shrink-0">
                   <SwitchMachesBoard />
                 </div>
-                <div className="hidden md:flex flex-col h-screen shrink-0 w-[320px] mt-2 mx-2 sticky top-0">
+                <div
+                  className="absolute h-full z-[25] bottom-[70px] top-0 left-1 right-1 flex flex-col md:h-screen md:shrink-0 md:w-[320px] md:mt-2 md:mx-2 md:sticky md:top-0"
+                  style={{
+                    display: isOpenedMyBet.value ? "flex" : "none",
+                  }}
+                >
                   <RightSidebar />
                 </div>
               </div>

@@ -229,7 +229,7 @@ export const BetSlip: FunctionComponent = () => {
           currency: userCurrency || "USD",
           stakeAmount: buildingBetAmount.value,
           betKind: "betbuilder",
-          acceptChangedOdds: selectedValue === "accept-any-odds",
+          acceptChangedOdds: false,
         };
         try {
           const response = await sendBetRequestCybet(placeBetRequest);
@@ -301,7 +301,7 @@ export const BetSlip: FunctionComponent = () => {
             currency: userCurrency || "USD",
             stakeAmount: odd.amount,
             betKind: "single",
-            acceptChangedOdds: selectedValue === "accept-any-odds",
+            acceptChangedOdds: anyOddsChange,
           };
 
           try {
@@ -369,7 +369,7 @@ export const BetSlip: FunctionComponent = () => {
           currency: userCurrency || "USD",
           stakeAmount: multipleBetAmount.value,
           betKind: "multi",
-          acceptChangedOdds: selectedValue === "accept-any-odds",
+          acceptChangedOdds: anyOddsChange,
         };
 
         try {
@@ -453,7 +453,7 @@ export const BetSlip: FunctionComponent = () => {
                   currency: userCurrency || "USD",
                   stakeAmount: systemBetSpecifier.value[index + 1] || 0,
                   betKind: "system",
-                  acceptChangedOdds: selectedValue === "accept-any-odds",
+                  acceptChangedOdds: anyOddsChange,
                   systemSpecifier: `${index + 1}`, // System 2, System 3, ..., System 6
                 };
                 try {

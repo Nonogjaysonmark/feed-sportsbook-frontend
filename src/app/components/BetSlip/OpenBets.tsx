@@ -2,12 +2,14 @@ import { FunctionComponent } from "preact";
 import { BetComponent } from "./BetComponent";
 import { apiGetBetHistory } from "@/api/bet/betHistory";
 import { useEffect, useState } from "preact/hooks";
-import { BetItemType } from "@/shared/utils/bet";
-import { isOpenedMyBet } from "@/state/betState";
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { getAppConfig } from "@/shared/config/appConfig";
-import { betHistoryState, currentPageState, totalPagesState } from "@/state/betHistoryState";
+import {
+  betHistoryState,
+  currentPageState,
+  totalPagesState,
+} from "@/state/betHistoryState";
 
 export const OpenBets: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -16,6 +18,7 @@ export const OpenBets: FunctionComponent = () => {
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState<number>(1);
   const { xUserId } = getAppConfig();
+  const [selectedTab, setSelectedTab] = useState<"open" | "settled">("open");
 
   const fetchPendingBets = async (pageNum: number = 1) => {
     try {
@@ -23,8 +26,8 @@ export const OpenBets: FunctionComponent = () => {
       setError(null);
       const response = await apiGetBetHistory({
         page: pageNum,
-        limit: 20,
-        // status: "pending",
+        limit: 10,
+        status: "pending",
         userId: xUserId || "",
       });
 
@@ -45,7 +48,10 @@ export const OpenBets: FunctionComponent = () => {
   };
 
   useEffect(() => {
-    if (!xUserId || (betHistoryState.value.length > 0 && currentPageState.value === page)) {
+    if (
+      !xUserId ||
+      (betHistoryState.value.length > 0 && currentPageState.value === page)
+    ) {
       return; // Don't fetch if we already have data for the current page
     }
     let alive = true;
@@ -58,8 +64,11 @@ export const OpenBets: FunctionComponent = () => {
 
         const response = await apiGetBetHistory({
           page,
-          limit: 20,
-          status: "pending",
+          limit: 10,
+          status:
+            selectedTab === "open"
+              ? ["pending", "partially_cashed_out"].join(",")
+              : ["cashed_out"].join(","),
           userId: xUserId,
         });
 
@@ -81,7 +90,7 @@ export const OpenBets: FunctionComponent = () => {
       alive = false;
       controller.abort();
     };
-  }, [page, xUserId]);
+  }, [page, xUserId, selectedTab]);
 
   if (error) {
     return (
@@ -111,34 +120,34 @@ export const OpenBets: FunctionComponent = () => {
   };
 
   return (
-    <div className="w-full min-h-[400px] rounded-t-[16px] overflow-y-auto rounded-[4px] flex text-[12px] bg-[var(--background-element)] text-[var(--text-basic-color-dark)] flex-col gap-2 py-2">
+    <div className="w-full min-h-[400px] pb-10 md:pb-0 rounded-t-[16px] overflow-y-auto rounded-[4px] flex text-[12px] bg-[var(--background-element)] text-[var(--text-basic-color-dark)] flex-col gap-2 py-2">
       <div className="flex items-center justify-center w-full border-b-[1px] border-[var(--border-color-dark)]  py-4 uppercase">
         {tBetslip("mybets")}
       </div>
       {/* tablist */}
-      {/* <div className="w-full flex items-center gap-1 p-2">
+      <div className="w-full flex items-center gap-1">
         <div
-          className={`flex w-full items-center justify-center  cursor-pointer transition-colors ${!isMobile.value ? "hover:bg-white/20" : ""}`}
+          className={`flex w-full items-center justify-center rounded-lg cursor-pointer transition-colors ${!isMobile.value ? "hover:bg-white/20" : ""}`}
           onClick={() => setSelectedTab("open")}
         >
           <span
-            className={`text-[12px] px-2 ${selectedTab === "open" ? "border-b-[2px] border-[var(--background-element-dark)]" : "bg-transparent"}`}
+            className={`text-[12px] p-2 ${selectedTab === "open" ? "border-b-[2px] border-[var(--primary-color)]" : "bg-transparent"}`}
           >
             {tBetslip("Open")}
           </span>
         </div>
 
         <div
-          className={`flex w-full items-center justify-center  cursor-pointer transition-colors ${!isMobile.value ? "hover:bg-white/20" : ""}`}
+          className={`flex w-full items-center justify-center rounded-lg cursor-pointer transition-colors ${!isMobile.value ? "hover:bg-white/20" : ""}`}
           onClick={() => setSelectedTab("settled")}
         >
           <span
-            className={`text-[12px] px-2 ${selectedTab === "settled" ? "border-b-[2px] border-[var(--background-element-dark)]" : "bg-transparent"}`}
+            className={`text-[12px] py-2 px-2 ${selectedTab === "settled" ? "border-b-[2px] border-[var(--primary-color)]" : "bg-transparent"}`}
           >
             {tBetslip("Settled")}
           </span>
         </div>
-      </div> */}
+      </div>
       {loading && (
         <div className="w-full min-h-[400px] flex items-center justify-center">
           <span className="text-[14px]">{tCommon("loadingBets")}</span>
@@ -151,7 +160,10 @@ export const OpenBets: FunctionComponent = () => {
         </div>
       ) : (
         betHistoryState.value.map((bet) => (
-          <div key={bet.betId} className="w-full flex items-center justify-center px-2">
+          <div
+            key={bet.betId}
+            className="w-full flex items-center justify-center px-2"
+          >
             <BetComponent bet={bet} onCashoutSuccess={handleCashoutSuccess} />
           </div>
         ))
@@ -190,7 +202,9 @@ export const OpenBets: FunctionComponent = () => {
             of {totalPagesState.value}
           </span>
           <button
-            onClick={() => setPage((prev) => Math.min(totalPagesState.value, prev + 1))}
+            onClick={() =>
+              setPage((prev) => Math.min(totalPagesState.value, prev + 1))
+            }
             disabled={page === totalPagesState.value}
             className={`px-4 py-2 rounded-[4px] text-[12px] transition-colors ${
               page === totalPagesState.value

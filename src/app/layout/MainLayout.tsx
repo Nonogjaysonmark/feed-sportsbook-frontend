@@ -292,11 +292,13 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
         paddingBottom: bottomLayoutHeight.value + 50 + "px",
       }}
     >
-      <TabList />
-      {children}
-      <BonusInfoDialog />
-      <MyBet />
-      {/* <RepeatConfirmDialog /> */}
+      <div className="flex flex-col relative w-full h-full max-w-[1920px] mx-auto">
+        <TabList />
+        {children}
+        <BonusInfoDialog />
+        <MyBet />
+        {/* <RepeatConfirmDialog /> */}
+      </div>
     </div>
   );
 };

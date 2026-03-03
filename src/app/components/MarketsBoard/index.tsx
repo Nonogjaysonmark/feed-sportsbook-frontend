@@ -75,9 +75,9 @@ export const MarketsBoard: FunctionComponent = () => {
 
   const rawTime = useMemo(
     () =>
-      (live as any)?.status?.time ||
-      (live as any)?.clock?.clock_seconds ||
-      (live as any)?.scoreBoard?.time ||
+      (live as any)?.status?.time ??
+      (live as any)?.clock?.clock_seconds ??
+      (live as any)?.scoreBoard?.time ??
       null,
     [
       (live as any)?.status?.time,
@@ -91,7 +91,8 @@ export const MarketsBoard: FunctionComponent = () => {
     eventData?.status !== "Finished" &&
     eventData?.status !== "Coverage lost" &&
     !!eventData &&
-    rawTime !== null;
+    rawTime !== null &&
+    live?.clock?.clock_status !== "running";
 
   useImperativeLiveClock(clockRef, rawTime, showClock);
   const sortMarketsBySort = (

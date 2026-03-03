@@ -6,6 +6,7 @@ import { useTranslate } from "@/shared/i18n/i18n";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { isOpenedSidebar } from "@/state/isOpenedSidebar";
+import { isOpenedMyBet } from "@/state/betState";
 
 export const TabList: FunctionComponent = () => {
   const [location, setLocation] = useLocation();
@@ -68,22 +69,38 @@ export const TabList: FunctionComponent = () => {
             </div>
           );
         })}
-        <button
-          className="flex md:hidden flex-1 items-center justify-end h-full py-1"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (isMobile.value) {
-              console.log("clicked", isMobile.value, isOpenedSidebar.value);
-              isOpenedSidebar.value = !isOpenedSidebar.value;
-            }
-          }}
-        >
-          <img
-            src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/menu.png`}
-            alt="menu"
-            className="w-5 min-w-5  object-contain invert cursor-pointer"
-          />
-        </button>
+        <div className="flex flex-1 items-center gap-4 justify-end">
+          <button
+            className="flex md:hidden items-center justify-end h-full py-1"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isMobile.value) {
+                isOpenedMyBet.value = !isOpenedMyBet.value;
+              }
+            }}
+          >
+            <img
+              src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/column.png`}
+              alt="menu"
+              className="w-5 min-w-5 object-contain brightness-0 invert cursor-pointer"
+            />
+          </button>
+          <button
+            className="flex md:hidden items-center justify-end h-full py-1"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isMobile.value) {
+                isOpenedSidebar.value = !isOpenedSidebar.value;
+              }
+            }}
+          >
+            <img
+              src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/menu.png`}
+              alt="menu"
+              className="w-5 min-w-5  object-contain invert cursor-pointer"
+            />
+          </button>
+        </div>
       </nav>
       {/* <div className="h-px bg-[#808080]" /> */}
     </div>

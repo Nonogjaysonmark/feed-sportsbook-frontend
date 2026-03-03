@@ -6,6 +6,7 @@ import { selectedCashoutBetId, selectedCashoutOffer } from "@/state/betState";
 import { FunctionComponent } from "preact";
 import { useRoute } from "wouter-preact";
 import { OpenBets } from "../components/BetSlip/OpenBets";
+import { isMobile } from "@/state/isMobile";
 
 export const RightSidebar: FunctionComponent = () => {
   const [, params] = useRoute(
@@ -16,7 +17,7 @@ export const RightSidebar: FunctionComponent = () => {
   return (
     <div className="relative flex flex-col w-full h-full overflow-y-auto ">
       <div className="flex flex-col w-full h-full">
-        {pageName === "live" && (
+        {pageName === "live" && !isMobile.value && (
           <div
             className="relative flex flex-col w-full h-[480px]"
             style={{ scrollbarWidth: "none" }}

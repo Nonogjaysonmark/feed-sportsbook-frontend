@@ -60,7 +60,8 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
     match?.status !== "Finished" &&
     match?.status !== "Coverage lost" &&
     !!match &&
-    rawTime !== null;
+    rawTime !== null &&
+    match?.live?.clock?.clock_status !== "running";
 
   useImperativeLiveClock(clockRef, rawTime, showClock);
 

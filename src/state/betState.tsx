@@ -23,7 +23,7 @@ export const selectedBetslipTab = signal<"bet-slip" | "my-bet">("bet-slip");
 
 export const isBonusInfoOpen = signal<boolean>(false);
 
-export const isOpenedMyBet = signal<boolean>(false);
+export const isOpenedMyBet = signal<boolean>(true);
 
 export const isBuilding = signal<boolean>(false);
 

@@ -58,6 +58,7 @@ export const storeEvent = (event: tEvent) => {
     },
     live: (event.live ?? ({} as Live)) as Live,
   } as tEventModel;
+  console.log("sotered event", event.id, storeState.value[event.id]);
 };
 
 export const storeOdd = (eventId: number, marketId: string, oddId: string) => {

@@ -163,11 +163,16 @@ export const Market: FunctionComponent<MarketProps> = ({
     winner: ["1", "X", "2"],
     total: ["OVER", "UNDER"],
     handicap: ["HOME", "AWAY"],
+    winnerTwo: ["1", "2"],
   };
 
   const marketLabel =
     lowerName.includes("match result") || lowerName.includes("winner")
-      ? "winner"
+      ? column === 3
+        ? "winner"
+        : column === 2
+          ? "winnerTwo"
+          : undefined
       : lowerName.includes("total goals") && lowerName.includes("over/under")
         ? "total"
         : lowerName.includes("handicap") && !lowerName.includes("3")
@@ -263,7 +268,7 @@ export const Market: FunctionComponent<MarketProps> = ({
                   }`}
                 >
                   {marketLabel
-                    ? marketLabel === "winner"
+                    ? marketLabel === "winner" || marketLabel === "winnerTwo"
                       ? labels[marketLabel][index]
                       : odd?.properties?.h
                         ? `${labels[marketLabel][index]} ${odd?.properties?.h}`
@@ -278,15 +283,7 @@ export const Market: FunctionComponent<MarketProps> = ({
                       : `group-hover:text-white ${theme === "dark" ? "text-[var(--text-primary-color-dark)] " : ""}`
                   }`}
                 >
-                  {status !== "suspended" ? (
-                    odd?.value || "-"
-                  ) : (
-                    <img
-                      src={`${BASE_ASSET_PUBLIC_URL}/icons/lock.png`}
-                      className="w-[16px] h-[16px] brightness-0 invert"
-                      alt="lock"
-                    />
-                  )}
+                  {odd?.value || "-"}
                 </span>
                 {odd?.mv === 1 && (
                   <span className="absolute odd-move-mark top-1 right-[2px] w-0 h-0 market-indicator-up border-solid border-t-0 border-r-[8px] border-b-[8px] border-l-0 border-t-transparent border-r-[#16C72E] border-b-[#000000] border-l-transparent bg-[linear-gradient(to_top_right,_#000000_0%,_#16C72E_100%)] [clip-path:polygon(0_0,_100%_0,_100%_100%)]" />

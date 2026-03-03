@@ -152,7 +152,7 @@ export const MyBet: FunctionComponent = () => {
 
     // Update dialog open state when signal changes
     if (isOpenedMyBet.value) {
-      dialog.show();
+      // dialog.show();
     } else {
       dialog.hide();
     }
@@ -177,7 +177,7 @@ export const MyBet: FunctionComponent = () => {
   return (
     <sl-dialog
       ref={myBetDialogRef}
-      open={isOpenedMyBet.value}
+      open={false}
       onSlRequestClose={() => (isOpenedMyBet.value = false)}
       onSlAfterHide={() => (isOpenedMyBet.value = false)}
       onSlClose={() => (isOpenedMyBet.value = false)}
