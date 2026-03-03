@@ -10,8 +10,8 @@ export const LiveEventView: FunctionComponent = () => {
   return (
     <div className="flex w-full relative px-2 md:px-0 bg-[var(--background-color-dark)]">
       <div
-        className={`none md:flex md:flex-col`}
-        style={{ display: eventId ? "flex" : "none" }}
+        className={`flex flex-col`}
+        style={{ display: eventId ? "flex" : "flex md:none" }}
       >
         <Sidebar />
       </div>

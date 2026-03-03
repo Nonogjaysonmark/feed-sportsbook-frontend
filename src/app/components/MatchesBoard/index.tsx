@@ -6,7 +6,7 @@ import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { useRouteParams } from "@/hooks/useRotueParams";
-import { summarySports } from "@/state/summarySports";
+import { config, summarySports } from "@/state/summarySports";
 import { Match } from "./components/Match";
 import { prematchMarkets } from "@/state/prematchMarkets";
 import { UpcomingMatchSkeleton } from "../Loading";
@@ -23,10 +23,11 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
   const { t } = useTranslate("markets");
   const { sportName, regionName, leagueName } = useRouteParams();
   const [, setLocation] = useLocation();
-  const [selectedMarketSlug, setSelectedMarketSlug] = useState<string>(
-    summarySports.value.config.find((s) => s.sport === sportName)?.markets?.[0]
-      ?.market || "",
-  );
+  const [selectedMarketSlug, setSelectedMarketSlug] =
+    useState<string>("winner");
+  // config.value[sportName]?.markets?.[0]?.market || "",
+  //   ?.market || "",
+  // );
   const [loading, setLoading] = useState(true);
   const [compact, setCompact] = useState<number>();
   const [rootWidthPx, setRootWidthPx] = useState<number>(0);
@@ -39,16 +40,21 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
       ] || {},
     )?.map((m) => m?.id) || ([] as number[]);
 
-  useEffect(() => {
-    setSelectedMarketSlug(
-      summarySports.value.config.find((s) => s.sport === sportName)
-        ?.markets?.[0]?.market || "",
-    );
-  }, [sportName, summarySports.value.config.length]);
+  // useEffect(() => {
+  //   setSelectedMarketSlug(
+  //     summarySports.value.config.find((s) => s.sport === sportName)
+  //       ?.markets?.[0]?.market || "",
+  //   );
+  // }, [sportName, summarySports.value.config.length]);
 
-  const selectedMarkets =
-    summarySports.value.config.find((s) => s.sport === sportName)?.markets ||
-    [];
+  const selectedMarekts = ["winner", "total", "handicap"];
+  const marketLabels = {
+    winner: ["W1", "X", "W2"],
+    total: ["OVER", "UNDER"],
+    handicap: ["HOME", "AWAY"],
+  };
+  // summarySports.value.config.find((s) => s.sport === sportName)?.markets ||
+  // [];
 
   // All regions (with leagues) for the selected sport
   // const sportRegions = useMemo(() => {
@@ -255,33 +261,25 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
             aria-label="Market types"
             className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
           >
-            {selectedMarkets.map((m) => {
-              const isSelected = selectedMarketSlug === m.market;
-              const label =
-                prematchMarkets.value[m.market || ""]?.marketInfo
-                  ?.name_template || m.market;
+            {selectedMarekts.map((m) => {
+              const isSelected = selectedMarketSlug === m;
               return (
                 <button
                   role="tab"
                   aria-selected={isSelected}
                   tabIndex={isSelected ? 0 : -1}
-                  title={label}
-                  key={m.market}
+                  title={m}
+                  key={m}
                   className={`snap-start flex items-center ${!isMobile && "overflow-x-auto"} justify-center whitespace-nowrap transition-colors text-sm ${
                     isSelected
                       ? "border-b-[2px] border-[var(--primary-border-color)] font-bold"
                       : "hover:font-bold"
                   } focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
                   onClick={() => {
-                    const selectedMarket = selectedMarkets.find(
-                      (market) => market.market === m.market,
-                    );
-                    if (selectedMarket) {
-                      setSelectedMarketSlug(selectedMarket.market || "");
-                    }
+                    setSelectedMarketSlug(m);
                   }}
                 >
-                  <span className="truncate">{label}</span>
+                  <span className="truncate">{m}</span>
                 </button>
               );
             })}

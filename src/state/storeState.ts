@@ -9,8 +9,7 @@ export const willBeDeletedEventIds = signal<number>();
 export const oddsStoreState = signal<
   Record<
     string,
-    // Signal<
-    {
+    Signal<{
       id: string;
       eId: number;
       mId: string;
@@ -19,7 +18,6 @@ export const oddsStoreState = signal<
       status: string;
       mv: number;
       value: number;
-    }
-    // >
+    }>
   >
 >({});

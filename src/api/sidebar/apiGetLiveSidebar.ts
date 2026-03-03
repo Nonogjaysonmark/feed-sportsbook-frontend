@@ -1,5 +1,5 @@
 import { isEmpty } from "@/helpers/isEmpty";
-import { instance } from "./instance";
+import { instance } from "../instance";
 
 export type tSummaryEventResponse = {
   id: number;
@@ -45,19 +45,19 @@ type tLiveSidebarResponse = {
 };
 
 export type tLiveSidebarData = {
-  config: {
-    sportSlug: string;
-    order: number;
-    regions: {
-      regionSlug: string;
-      order: number;
-      leagues: {
-        leagueSlug: string;
-        order: number;
-      }[];
-    }[];
-    selectedMarkets: string[]; // market slugs
-  }[];
+  // config: {
+  //   sportSlug: string;
+  //   order: number;
+  //   regions: {
+  //     regionSlug: string;
+  //     order: number;
+  //     leagues: {
+  //       leagueSlug: string;
+  //       order: number;
+  //     }[];
+  //   }[];
+  //   selectedMarkets: string[]; // market slugs
+  // }[];
 
   data: {
     [sportName: string]: {
@@ -95,15 +95,17 @@ export type tCounts = {
 };
 
 export const apiGetLiveSidebar = async () => {
-  const response = await instance.get<tLiveSidebarResponse>(`/cybet/matches/InPlay`);
+  const response = await instance.get<tLiveSidebarResponse>(
+    `/cybet/matches/InPlay`,
+  );
 
-  const config = [...response.data.config].sort((a, b) => a.order - b.order);
-  for (const s of config) {
-    s.regions = [...s.regions].sort((a, b) => a.order - b.order);
-    for (const r of s.regions) {
-      r.leagues = [...r.leagues].sort((a, b) => a.order - b.order);
-    }
-  }
+  // const config = [...response.data.config].sort((a, b) => a.order - b.order);
+  // for (const s of config) {
+  //   s.regions = [...s.regions].sort((a, b) => a.order - b.order);
+  //   for (const r of s.regions) {
+  //     r.leagues = [...r.leagues].sort((a, b) => a.order - b.order);
+  //   }
+  // }
 
   const resData = response.data.data[0];
   const counts = {} as tCounts;
@@ -159,9 +161,12 @@ export const apiGetLiveSidebar = async () => {
   }
 
   return {
-    config: config,
+    // config: config,
     data: resData,
     counts: counts,
-    liveTotalCount: Object.values(counts).reduce((acc, curr) => acc + curr.total, 0),
+    liveTotalCount: Object.values(counts).reduce(
+      (acc, curr) => acc + curr.total,
+      0,
+    ),
   };
 };

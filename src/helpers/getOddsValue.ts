@@ -1,4 +1,4 @@
-import { storeState } from "@/state/storeState";
+import { oddsStoreState, storeState } from "@/state/storeState";
 import { Signal } from "@preact/signals";
 
 export const getOddsValue = (
@@ -8,7 +8,7 @@ export const getOddsValue = (
 ): number => {
   const marketSig = storeState.value[eventId]?.value?.markets?.[marketId];
   const odds = marketSig?.value?.odds;
-  const oddSig = odds?.[oddId];
+  const oddSig = odds?.[oddId] || oddsStoreState.value[oddId];
   if (oddSig && typeof oddSig === "object" && "value" in oddSig) {
     if (oddSig.value.status === "suspended") {
       return 0;

@@ -1,20 +1,15 @@
 import { FunctionComponent } from "preact";
-import { useTranslate } from "@/shared/i18n/i18n";
-import { outRightSummarySports, summarySports } from "@/state/summarySports";
+import { configState, outRightSummarySports } from "@/state/summarySports";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
-import { Select } from "../Select";
 import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { SportsList } from "../SportsList";
-import slugify from "slugify";
 import { storeState } from "@/state/storeState";
 import { MarketComponent } from "../MarketsBoard/components/MarketComponent";
 import { UpcomingMatchesLoader } from "../Loading";
 
 export const OutrightMatches: FunctionComponent = () => {
-  const { t } = useTranslate("specials");
-
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
   const [loading, setLoading] = useState<boolean>(true);
   const { baseTheme } = getAppConfig();
@@ -130,44 +125,52 @@ export const OutrightMatches: FunctionComponent = () => {
         <div className="flex flex-col w-full">
           {Object.keys(outRightSummarySports.value[selectedSport] || {}).map(
             (region) => {
-              const r = summarySports.value.config
-                .find(
-                  (s) =>
-                    s.sport ===
-                    slugify(selectedSport, {
-                      lower: true,
-                      strict: true,
-                      trim: true,
-                    }),
-                )
-                ?.regions.find(
-                  (r) =>
-                    r.region ===
-                    slugify(region, { lower: true, strict: true, trim: true }),
-                );
+              // const r = summarySports.value.config
+              //   .find(
+              //     (s) =>
+              //       s.sport ===
+              //       slugify(selectedSport, {
+              //         lower: true,
+              //         strict: true,
+              //         trim: true,
+              //       }),
+              //   )
+              //   ?.regions.find(
+              //     (r) =>
+              //       r.region ===
+              //       slugify(region, { lower: true, strict: true, trim: true }),
+              //   );
               return (
                 <div
                   key={region}
                   className="flex flex-col w-full"
-                  style={{ order: r?.order ?? 999 }}
+                  style={{
+                    order:
+                      configState.value[selectedSport]?.regions?.[region]
+                        ?.order ?? 999,
+                  }}
                 >
                   {Object.keys(
                     outRightSummarySports.value[selectedSport][region] || {},
                   ).map((league) => {
-                    const l = r?.leagues.find(
-                      (l) =>
-                        l.league ===
-                        slugify(league, {
-                          lower: true,
-                          strict: true,
-                          trim: true,
-                        }),
-                    );
+                    // const l = r?.leagues.find(
+                    //   (l) =>
+                    //     l.league ===
+                    //     slugify(league, {
+                    //       lower: true,
+                    //       strict: true,
+                    //       trim: true,
+                    //     }),
+                    // );
                     return (
                       <details
                         key={league}
                         className="flex flex-col w-full gap-2 group/l"
-                        style={{ order: l?.order ?? 999 }}
+                        style={{
+                          order:
+                            configState.value[selectedSport]?.regions?.[region]
+                              ?.leagues?.[league]?.order ?? 999,
+                        }}
                       >
                         <summary className="flex w-full justify-between items-center gap-2 py-2 px-3 rounded-lg bg-[var(--background-element)] cursor-pointer">
                           <span className="text-[16px] font-bold">

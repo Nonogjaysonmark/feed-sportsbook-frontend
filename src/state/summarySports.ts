@@ -1,7 +1,11 @@
 import { signal } from "@preact/signals";
 import { BoostedOddsEvent } from "@/shared/utils/summary";
-import { tPrematchSidebarData, tSportResponse } from "@/api/apiGetPrematchSidebar";
-import { tLiveSidebarData } from "@/api/apiGetLiveSidebar";
+import {
+  tPrematchSidebarData,
+  tSportResponse,
+} from "@/api/sidebar/apiGetPrematchSidebar";
+import { tLiveSidebarData } from "@/api/sidebar/apiGetLiveSidebar";
+import { tOrderConfigration } from "@/api/sidebar/apiGetOrderConfigration";
 
 interface GroupedData {
   [sportId: number]: {
@@ -10,7 +14,6 @@ interface GroupedData {
 }
 
 export const summarySports = signal<tPrematchSidebarData>({
-  config: [],
   data: {},
   counts: {},
   permatchTotalCount: 0,
@@ -18,11 +21,12 @@ export const summarySports = signal<tPrematchSidebarData>({
 export const outRightSummarySports = signal<tSportResponse>({});
 
 export const summarySportsLive = signal<tLiveSidebarData>({
-  config: [],
   data: {},
   counts: {},
   liveTotalCount: 0,
 });
+
+export const configState = signal<tOrderConfigration>({});
 export const liveCount = signal<number>(0);
 export const prematchCount = signal<number>(0);
 export const testData = signal<GroupedData>({});

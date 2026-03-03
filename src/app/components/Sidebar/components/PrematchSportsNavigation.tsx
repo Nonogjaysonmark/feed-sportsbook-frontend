@@ -1,4 +1,4 @@
-import { summarySports } from "@/state/summarySports";
+import { configState, summarySports } from "@/state/summarySports";
 import { FunctionComponent } from "preact";
 import { useState, useEffect } from "preact/hooks";
 import { useLocation } from "wouter-preact";
@@ -88,12 +88,12 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
               key={sport}
               className={`flex flex-col overflow-hidden rounded-[4px]`}
               style={{
-                order:
-                  summarySports.value.config.find(
-                    (item) =>
-                      item.sport ===
-                      slugify(sport, { lower: true, strict: true, trim: true }),
-                  )?.order ?? 999,
+                order: configState.value[sport]?.order ?? 999,
+                // summarySports.value.config.find(
+                //   (item) =>
+                //     item.sport ===
+                //     slugify(sport, { lower: true, strict: true, trim: true }),
+                // )?.order ?? 999,
               }}
             >
               {/* Sport Item */}
@@ -149,25 +149,27 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                             className={`flex flex-col ${isRegionExpanded ? "pb-[5px]" : ""}`}
                             style={{
                               order:
-                                summarySports.value.config
-                                  .find(
-                                    (item) =>
-                                      item.sport ===
-                                      slugify(sport, {
-                                        lower: true,
-                                        strict: true,
-                                        trim: true,
-                                      }),
-                                  )
-                                  ?.regions.find(
-                                    (r) =>
-                                      r.region ===
-                                      slugify(region, {
-                                        lower: true,
-                                        strict: true,
-                                        trim: true,
-                                      }),
-                                  )?.order ?? 999,
+                                configState.value[sport]?.regions?.[region]
+                                  ?.order ?? 999,
+                              // summarySports.value.config
+                              //   .find(
+                              //     (item) =>
+                              //       item.sport ===
+                              //       slugify(sport, {
+                              //         lower: true,
+                              //         strict: true,
+                              //         trim: true,
+                              //       }),
+                              //   )
+                              //   ?.regions.find(
+                              //     (r) =>
+                              //       r.region ===
+                              //       slugify(region, {
+                              //         lower: true,
+                              //         strict: true,
+                              //         trim: true,
+                              //       }),
+                              //   )?.order ?? 999,
                             }}
                           >
                             <button
@@ -228,34 +230,37 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                                     // }}
                                     style={{
                                       order:
-                                        summarySports.value.config
-                                          .find(
-                                            (item) =>
-                                              item.sport ===
-                                              slugify(sport, {
-                                                lower: true,
-                                                strict: true,
-                                                trim: true,
-                                              }),
-                                          )
-                                          ?.regions.find(
-                                            (r) =>
-                                              r.region ===
-                                              slugify(region, {
-                                                lower: true,
-                                                strict: true,
-                                                trim: true,
-                                              }),
-                                          )
-                                          ?.leagues.find(
-                                            (l) =>
-                                              l.league ===
-                                              slugify(league, {
-                                                lower: true,
-                                                strict: true,
-                                                trim: true,
-                                              }),
-                                          )?.order ?? 9999,
+                                        configState.value[sport]?.regions?.[
+                                          region
+                                        ]?.leagues?.[league]?.order ?? 999,
+                                      // summarySports.value.config
+                                      //   .find(
+                                      //     (item) =>
+                                      //       item.sport ===
+                                      //       slugify(sport, {
+                                      //         lower: true,
+                                      //         strict: true,
+                                      //         trim: true,
+                                      //       }),
+                                      //   )
+                                      //   ?.regions.find(
+                                      //     (r) =>
+                                      //       r.region ===
+                                      //       slugify(region, {
+                                      //         lower: true,
+                                      //         strict: true,
+                                      //         trim: true,
+                                      //       }),
+                                      //   )
+                                      //   ?.leagues.find(
+                                      //     (l) =>
+                                      //       l.league ===
+                                      //       slugify(league, {
+                                      //         lower: true,
+                                      //         strict: true,
+                                      //         trim: true,
+                                      //       }),
+                                      //   )?.order ?? 9999,
                                     }}
                                   >
                                     <div

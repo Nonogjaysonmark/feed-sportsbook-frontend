@@ -242,14 +242,25 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
     if (!marketSig) return;
 
     const oddSig = marketSig.value.odds?.[data.i] as Signal<tOdd> | undefined;
-    if (!oddSig) return;
+    const oddStoreSig = oddsStoreState.value[data.i];
+    if (!oddSig && !oddStoreSig) return;
+    if (oddSig) {
+      oddSig.value = {
+        ...oddSig.value,
+        value: data.v,
+        status: data.s,
+        mv: data.mv,
+      };
+    }
+    if (oddStoreSig) {
+      oddStoreSig.value = {
+        ...oddStoreSig.value,
+        value: data.v,
+        status: data.s,
+        mv: data.mv,
+      };
+    }
 
-    oddSig.value = {
-      ...oddSig.value,
-      value: data.v,
-      status: data.s,
-      mv: data.mv,
-    };
     return;
   });
 

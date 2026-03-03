@@ -4,8 +4,11 @@ import { isMobile } from "@/state/isMobile";
 import { FunctionComponent } from "preact";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { SportsListLoader } from "@/app/components/Loading";
-import { summarySports, summarySportsLive } from "@/state/summarySports";
-import slugify from "slugify";
+import {
+  configState,
+  summarySports,
+  summarySportsLive,
+} from "@/state/summarySports";
 
 interface SportsListProps {
   sportsData: { count: number; name: string; slug: string }[];
@@ -166,63 +169,67 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
           msOverflowStyle: "none",
         }}
       >
-        {filteredSports.map((sport) => (
-          <div
-            key={sport.name}
-            onClick={() => {
-              onSelectSport(sport.name);
-              // selection can change layout slightly; re-measure
-              scheduleMeasure();
-            }}
-            className={`relative flex ${
-              sport.name === selectedSport
-                ? theme === "dark"
-                  ? "bg-[var(--highlight-background-dark)]"
-                  : "bg-[var(--highlight-background)]"
-                : ""
-            } rounded-full px-2 py-1 gap-1 items-center justify-center cursor-pointer`}
-            style={{
-              order: isLive
-                ? (summarySportsLive.value.config.find(
-                    (s) =>
-                      s.sportSlug ===
-                      slugify(sport.name, {
-                        lower: true,
-                        trim: true,
-                        strict: true,
-                      }),
-                  )?.order ?? 999)
-                : (summarySports.value.config.find(
-                    (s) =>
-                      s.sport ===
-                      slugify(sport.name, {
-                        lower: true,
-                        trim: true,
-                        strict: true,
-                      }),
-                  )?.order ?? 999),
-            }}
-          >
-            <div className="w-[28px] h-[24px] flex items-center justify-center">
-              <img
-                src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${sport.name}.png`}
-                onError={(e) => {
-                  e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
-                }}
-                className={`w-full ${
-                  theme === "dark"
-                    ? "filter brightness-0 invert"
-                    : "brightness-0"
-                }`}
-                alt={sport.name}
-              />
-            </div>
+        {filteredSports.map((sport) => {
+          console.log(configState.value);
+          return (
+            <div
+              key={sport.name}
+              onClick={() => {
+                onSelectSport(sport.name);
+                // selection can change layout slightly; re-measure
+                scheduleMeasure();
+              }}
+              className={`relative flex ${
+                sport.name === selectedSport
+                  ? theme === "dark"
+                    ? "bg-[var(--highlight-background-dark)]"
+                    : "bg-[var(--highlight-background)]"
+                  : ""
+              } rounded-full px-2 py-1 gap-1 items-center justify-center cursor-pointer`}
+              style={{
+                order: configState.value[sport.name]?.order ?? 999,
+                // (summarySportsLive.value.config.find(
+                //     (s) =>
+                //       s.sportSlug ===
+                //       slugify(sport.name, {
+                //         lower: true,
+                //         trim: true,
+                //         strict: true,
+                //       }),
+                //   )?.order ?? 999)
+                // :
+                //  (summarySports.value.config.find(
+                //     (s) =>
+                //       s.sport ===
+                //       slugify(sport.name, {
+                //         lower: true,
+                //         trim: true,
+                //         strict: true,
+                //       }),
+                //   )?.order ?? 999),
+              }}
+            >
+              <div className="w-[28px] h-[24px] flex items-center justify-center">
+                <img
+                  src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${sport.name}.png`}
+                  onError={(e) => {
+                    e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
+                  }}
+                  className={`w-full ${
+                    theme === "dark"
+                      ? "filter brightness-0 invert"
+                      : "brightness-0"
+                  }`}
+                  alt={sport.name}
+                />
+              </div>
 
-            <span className="text-[12px] truncate w-full block text-center">
-              {sport.name}
-            </span>
-          </div>
-        ))}
+              <span className="text-[12px] truncate w-full block text-center">
+                {sport.name}
+              </span>
+            </div>
+          );
+        })}
       </div>
 
       {/* Right Arrow */}

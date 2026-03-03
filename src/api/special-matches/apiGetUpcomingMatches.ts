@@ -1,6 +1,6 @@
 import { tMarket, tParticipant } from "@/types/tEvent";
 import { instance } from "../instance";
-import { tSportResponse } from "../apiGetPrematchSidebar";
+import { tSportResponse } from "../sidebar/apiGetPrematchSidebar";
 
 export type tGetUpcomingEventIdsResponse = {
   out: tSportResponse;

@@ -1,16 +1,13 @@
 import { FunctionComponent } from "preact";
-import { Market as MarketType, Odd, Participant } from "@/shared/utils/types";
 import { MarketInfoType } from "@/shared/utils/Market";
 import { selectedBetType, selectedOdds } from "@/state/betState";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { isMobile } from "@/state/isMobile";
 import { isBuilding } from "@/state/betState";
 import { notify } from "@/shared/toast";
-import { oddsStoreState, storeState } from "@/state/storeState";
+import { storeState } from "@/state/storeState";
 import { tOdd, tParticipant } from "@/types/tEvent";
-import { signal, Signal } from "@preact/signals";
 import { removeFromOddsStore, storeOdd } from "@/helpers/storeEvent";
-import { useEffect } from "preact/hooks";
 
 interface MarketProps {
   marketId: string;
@@ -59,28 +56,36 @@ export const handleClickOdd = ({
   const handleDeselectOdd = (oddsId: string) => {
     // remove from odds store + remove from selections
     removeFromOddsStore([oddsId]);
-    selectedOdds.value = (Array.isArray(selectedOdds.value) ? selectedOdds.value : []).filter(
-      (o) => o.oddsId !== oddsId,
-    );
+    selectedOdds.value = (
+      Array.isArray(selectedOdds.value) ? selectedOdds.value : []
+    ).filter((o) => o.oddsId !== oddsId);
   };
 
   const handleSelectOdd = (newOddId: string, newOddName: string) => {
     let next = Array.isArray(selectedOdds.value) ? [...selectedOdds.value] : [];
 
     // 1) single/betbuilder: only one selection per (eventId, marketId)
-    if (selectedBetType.value !== "multi" && selectedBetType.value !== "system") {
+    if (
+      selectedBetType.value !== "multi" &&
+      selectedBetType.value !== "system"
+    ) {
       const toRemoveIds = next
         .filter((o) => o.eventId === eventId && o.marketId === marketId)
         .map((o) => o.oddsId);
 
       if (toRemoveIds.length) {
         removeFromOddsStore(toRemoveIds);
-        next = next.filter((o) => !(o.eventId === eventId && o.marketId === marketId));
+        next = next.filter(
+          (o) => !(o.eventId === eventId && o.marketId === marketId),
+        );
       }
     }
 
     // 2) multi/system: only one NON-building selection per event
-    if (selectedBetType.value === "multi" || selectedBetType.value === "system") {
+    if (
+      selectedBetType.value === "multi" ||
+      selectedBetType.value === "system"
+    ) {
       const nonBuildingOdds = next.filter((o) => !o.isBuilding);
 
       // if event already exists among non-building odds, replace it
@@ -167,9 +172,13 @@ export const Market: FunctionComponent<MarketProps> = ({
 
   // console.log("render market", eventId, marketId, oddsIdList, odds);
   if (status === "deleted") {
-    <div className={`flex w-full gap-[2px] ${isMobile.value ? "h-full" : "h-[34px]"}`}>
+    <div
+      className={`flex w-full gap-[2px] ${isMobile.value ? "h-full" : "h-[34px]"}`}
+    >
       <div className="flex w-full h-full bg-[var(--sub-element-secondary-dark)] border border-white/5 items-center justify-center rounded-[8px]">
-        <span className="text-[var(--text-sub-color)] text-[12px]">markets not available</span>
+        <span className="text-[var(--text-sub-color)] text-[12px]">
+          markets not available
+        </span>
       </div>
     </div>;
   }
@@ -177,7 +186,9 @@ export const Market: FunctionComponent<MarketProps> = ({
   if (single) {
     return (
       <>
-        <div className={`flex w-full gap-2 overflow-hidden ${isHightFull ? "h-full" : "h-[36px]"}`}>
+        <div
+          className={`flex w-full gap-2 overflow-hidden ${isHightFull ? "h-full" : "h-[36px]"}`}
+        >
           {Array.from({
             length: column === 3 ? 3 : 2,
           }).map((_, index) => {
@@ -220,7 +231,9 @@ export const Market: FunctionComponent<MarketProps> = ({
               <div
                 key={index}
                 className={`relative flex-1 min-w-0 px-2 py-3 group rounded-[8px] flex items-center justify-between cursor-pointer ${
-                  isMobile.value ? "" : "hover:bg-[var(--primary-color)] hover:text-white"
+                  isMobile.value
+                    ? ""
+                    : "hover:bg-[var(--primary-color)] hover:text-white"
                 } ${index > 0 ? "transition-colors" : ""} ${
                   isSelected(uuid)
                     ? "bg-[var(--primary-color)] text-white/90"
@@ -350,7 +363,8 @@ export const Market: FunctionComponent<MarketProps> = ({
                           borderRightColor: "#16C72E",
                           borderBottomColor: "#000000",
                           borderLeftColor: "transparent",
-                          background: "linear-gradient(to top right, #000000 0%, #16C72E 100%)",
+                          background:
+                            "linear-gradient(to top right, #000000 0%, #16C72E 100%)",
                           clipPath: "polygon(0 0, 100% 0, 100% 100%)",
                         }}
                       ></span>
@@ -365,7 +379,8 @@ export const Market: FunctionComponent<MarketProps> = ({
                           borderRightColor: "#000000",
                           borderBottomColor: "#FF3449",
                           borderLeftColor: "transparent",
-                          background: "linear-gradient(to top right, #000000 0%, #FF3449 100%)",
+                          background:
+                            "linear-gradient(to top right, #000000 0%, #FF3449 100%)",
                         }}
                       ></span>
                     )}
@@ -436,7 +451,8 @@ export const Market: FunctionComponent<MarketProps> = ({
                         borderRightColor: "#16C72E",
                         borderBottomColor: "#000000",
                         borderLeftColor: "transparent",
-                        background: "linear-gradient(to top right, #000000 0%, #16C72E 100%)",
+                        background:
+                          "linear-gradient(to top right, #000000 0%, #16C72E 100%)",
                         clipPath: "polygon(0 0, 100% 0, 100% 100%)",
                       }}
                     ></span>
@@ -451,7 +467,8 @@ export const Market: FunctionComponent<MarketProps> = ({
                         borderRightColor: "#000000",
                         borderBottomColor: "#FF3449",
                         borderLeftColor: "transparent",
-                        background: "linear-gradient(to top right, #000000 0%, #FF3449 100%)",
+                        background:
+                          "linear-gradient(to top right, #000000 0%, #FF3449 100%)",
                       }}
                     ></span>
                   )}

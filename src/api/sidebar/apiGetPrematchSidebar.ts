@@ -1,4 +1,4 @@
-import { instance } from "./instance";
+import { instance } from "../instance";
 import { outRightSummarySports } from "@/state/summarySports";
 import { tParticipant } from "@/types/tEvent";
 import { isEmpty } from "@/helpers/isEmpty";
@@ -46,27 +46,27 @@ export type tConfigResponse = {
 }[];
 
 type tSidebarResponse = {
-  config: tConfigResponse;
+  // config: tConfigResponse;
   data: tSportResponse[];
 };
 
 export type tPrematchSidebarData = {
-  config: {
-    sport: string;
-    order: number;
-    regions: {
-      region: string;
-      order: number;
-      leagues: {
-        league: string;
-        order: number;
-      }[];
-    }[];
-    markets: {
-      market: string;
-      order: number;
-    }[]; // market slugs
-  }[];
+  // config: {
+  //   sport: string;
+  //   order: number;
+  //   regions: {
+  //     region: string;
+  //     order: number;
+  //     leagues: {
+  //       league: string;
+  //       order: number;
+  //     }[];
+  //   }[];
+  //   markets: {
+  //     market: string;
+  //     order: number;
+  //   }[]; // market slugs
+  // }[];
 
   data: {
     [sportName: string]: {
@@ -109,13 +109,13 @@ export const apiGetPrematchSidebar = async () => {
     `/cybet/matches/PreMatch`,
   );
 
-  const config = [...response.data.config].sort((a, b) => a.order - b.order);
-  for (const s of config) {
-    s.regions = [...s.regions].sort((a, b) => a.order - b.order);
-    for (const r of s.regions) {
-      r.leagues = [...r.leagues].sort((a, b) => a.order - b.order);
-    }
-  }
+  // const config = [...response.data.config].sort((a, b) => a.order - b.order);
+  // for (const s of config) {
+  //   s.regions = [...s.regions].sort((a, b) => a.order - b.order);
+  //   for (const r of s.regions) {
+  //     r.leagues = [...r.leagues].sort((a, b) => a.order - b.order);
+  //   }
+  // }
 
   const resData = response.data.data[0];
   const outrights: any = {};
@@ -203,7 +203,7 @@ export const apiGetPrematchSidebar = async () => {
   outRightSummarySports.value = outrights;
   outRightSummarySports.value = { ...outRightSummarySports.value };
   return {
-    config: config,
+    // config: config,
     data: resData,
     counts: counts,
     permatchTotalCount: Object.values(counts).reduce(

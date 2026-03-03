@@ -13,7 +13,10 @@ import { Market } from "../MatchesBoard/components/Match/Market";
 import { tEvent } from "@/types/tEvent";
 import { storeState } from "@/state/storeState";
 import { Signal } from "@preact/signals";
-import { tEventModel, tMarketModel } from "@/types/typesForSocket.ts/tEventModel";
+import {
+  tEventModel,
+  tMarketModel,
+} from "@/types/typesForSocket.ts/tEventModel";
 
 const slides = [
   {
@@ -97,11 +100,13 @@ export const EmblaBanner = () => {
   // helper to normalize different market wrappers to the raw market object
 
   const getSelectedMarket = (event: tEventModel) => {
-    return Object.values(event.markets || {})?.find(
-      (market: Signal<tMarketModel>) =>
-        market.value.name.toLowerCase().includes("winner") ||
-        market.value.name.toLowerCase().includes("match result"),
-    )?.value || event.markets?.[0]?.value;
+    return (
+      Object.values(event.markets || {})?.find(
+        (market: Signal<tMarketModel>) =>
+          market.value.name.toLowerCase().includes("winner") ||
+          market.value.name.toLowerCase().includes("match result"),
+      )?.value || event.markets?.[0]?.value
+    );
   };
 
   // Get winner market (usually the first market)
@@ -121,20 +126,27 @@ export const EmblaBanner = () => {
       <div class="embla__viewport" ref={viewportRef}>
         <div class="embla__container">
           {slides.map((slide, index) => {
-            const event = events.length
-              ? events[index % events.length]
-              : undefined;
-              const eventId = events.length ? events[index % events.length] : 1;
-              const event = storeState.value[eventId]?.value;
-              const homeTeam = event?.participants?.[0]?.name || "Home";
-              const awayTeam = event?.participants?.[1]?.name || "Away";
-              const eventTime = formatEventTime(event);
-              const eventDateLabel = formatEventDate(event);
-  
-              const selectedMarket = event
-                ? getSelectedMarket(event)
-                : undefined;
-                
+            const eventId = events.length ? events[index % events.length] : 1;
+            const event = storeState.value[eventId]?.value;
+            const homeTeam = event?.participants?.[0]?.name || "Home";
+            const awayTeam = event?.participants?.[1]?.name || "Away";
+            const eventTime = formatEventTime(event);
+            const eventDateLabel = formatEventDate(event);
+
+            const selectedMarket = event ? getSelectedMarket(event) : undefined;
+
+            return (
+              <div key={slide.id} class="embla__slide">
+                <img src={slide.image} alt={slide.title || "Banner"} />
+                {slide.overImg && (
+                  <img src={slide.overImg} class="banner-overlay-image" />
+                )}
+
+                {event && (
+                  <div class="banner-overlay">
+                    <div class="banner-top">
+                      <div className="flex items-center">
+                        {/* <div class="banner-badge">SO</div> */}
 
                         <div class="banner-time pt-5">
                           {eventDateLabel} | {eventTime}

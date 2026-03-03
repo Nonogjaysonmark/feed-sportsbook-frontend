@@ -3,7 +3,7 @@ import { Select } from "../Select";
 import { liveMarkets } from "@/state/liveMarkets";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { useTranslate } from "@/shared/i18n/i18n";
-import { liveCount, summarySportsLive } from "@/state/summarySports";
+import { summarySportsLive } from "@/state/summarySports";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { isMobile } from "@/state/isMobile";
 import { SportsList } from "../SportsList";
@@ -13,9 +13,7 @@ import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { storeEvent } from "@/helpers/storeEvent";
 import { useLocation } from "wouter-preact";
-import slugify from "slugify";
 import { storeState } from "@/state/storeState";
-import { set } from "date-fns";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
 
@@ -28,35 +26,42 @@ export const LiveMatchesPanel: FunctionComponent = () => {
   const pendingDeleteRef = useRef<number[]>([]);
   const [loadingMatches, setLoadingMatches] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
-  const [selectedMarketSlug, setSelectedMarketSlug] = useState<string>("");
+  const [selectedMarketSlug, setSelectedMarketSlug] =
+    useState<string>("winner");
   const [sportsData, setSportsData] = useState<
     { count: number; name: string; slug: string }[]
   >([]);
   const [loadedAll, setLoadedAll] = useState<boolean>(false);
   const { pageName } = useRouteParams();
-  const selectedMarkets = useMemo(() => {
-    return (
-      summarySportsLive.value.config.find(
-        (s) =>
-          s.sportSlug ===
-          slugify(selectedSport, { lower: true, trim: true, strict: true }),
-      )?.selectedMarkets || []
-    );
-  }, [selectedSport, summarySportsLive.value]);
+  const selectedMarekts = ["winner", "total", "handicap"];
+  const marketLabels = {
+    winner: ["W1", "X", "W2"],
+    total: ["OVER", "UNDER"],
+    handicap: ["HOME", "AWAY"],
+  };
+  // const selectedMarkets = useMemo(() => {
+  //   return (
+  //     summarySportsLive.value.config.find(
+  //       (s) =>
+  //         s.sportSlug ===
+  //         slugify(selectedSport, { lower: true, trim: true, strict: true }),
+  //     )?.selectedMarkets || []
+  //   );
+  // }, [selectedSport, summarySportsLive.value]);
 
-  useEffect(() => {
-    setSelectedMarketSlug(
-      selectedMarkets.length > 0 ? selectedMarkets[0] || "" : "",
-    );
-  }, [selectedMarkets.length]);
+  // useEffect(() => {
+  //   setSelectedMarketSlug(
+  //     selectedMarekts.length > 0 ? selectedMarekts[0] || "" : "",
+  //   );
+  // }, [selectedMarkets.length]);
 
   // Fetch live matches for all sports concurrently and populate eventsBySport
   useEffect(() => {
     pendingDeleteRef.current = [];
     if (
       !loadedSidebarState.value ||
-      !summarySportsLive.value.data ||
-      !summarySportsLive.value.config
+      !summarySportsLive.value.data
+      // !config.value?.[selectedSport]?.enabled
     ) {
       return;
     }
@@ -142,6 +147,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
           });
         }
         setLoadedAll(true);
+        loadedAllMatches.value = true;
       } catch (err) {
         console.error("Error fetching live matches for all sports:", err);
       } finally {
@@ -229,16 +235,14 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                 aria-label="Market types"
                 className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} md:px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
               >
-                {selectedMarkets.map((m) => {
+                {selectedMarekts.map((m) => {
                   const isSelected = selectedMarketSlug === m;
-                  const label =
-                    liveMarkets.value[m || ""]?.marketInfo?.name_template || m;
                   return (
                     <button
                       role="tab"
                       aria-selected={isSelected}
                       tabIndex={isSelected ? 0 : -1}
-                      title={label}
+                      title={m}
                       key={m}
                       className={`snap-start flex items-center ${!isMobile && "overflow-x-auto"} justify-center whitespace-nowrap transition-colors text-sm ${
                         isSelected
@@ -249,7 +253,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                         setSelectedMarketSlug(m);
                       }}
                     >
-                      <span className="truncate">{label}</span>
+                      <span className="truncate uppercase">{m}</span>
                     </button>
                   );
                 })}

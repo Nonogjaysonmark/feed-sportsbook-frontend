@@ -64,19 +64,31 @@ export const storeOdd = (eventId: number, marketId: string, oddId: string) => {
   if (!eventId || !marketId || !oddId) return;
   // if (!oddsStoreState.value[oddId]) {
   // oddsStoreState.value[oddId] =
-  const oddSig = storeState.value[eventId]?.value.markets?.[marketId]?.value.odds?.[oddId];
+  const oddSig =
+    storeState.value[eventId]?.value.markets?.[marketId]?.value.odds?.[oddId];
   oddsStoreState.value = {
     ...oddsStoreState.value,
-    [oddId]: {
+    [oddId]: signal({
       eId: eventId,
       mId: marketId,
       id: oddId,
       eStatus: storeState.value[eventId]?.value.status ?? "",
-      mStatus: storeState.value[eventId]?.value.markets?.[marketId]?.value.status ?? "",
-      status: oddSig && typeof oddSig === "object" && "value" in oddSig ? oddSig.value.status : "",
-      value: oddSig && typeof oddSig === "object" && "value" in oddSig ? oddSig.value.value : 1,
-      mv: oddSig && typeof oddSig === "object" && "value" in oddSig ? oddSig.value.mv : 0,
-    },
+      mStatus:
+        storeState.value[eventId]?.value.markets?.[marketId]?.value.status ??
+        "",
+      status:
+        oddSig && typeof oddSig === "object" && "value" in oddSig
+          ? oddSig.value.status
+          : "",
+      value:
+        oddSig && typeof oddSig === "object" && "value" in oddSig
+          ? oddSig.value.value
+          : 1,
+      mv:
+        oddSig && typeof oddSig === "object" && "value" in oddSig
+          ? oddSig.value.mv
+          : 0,
+    }),
   };
 };
 

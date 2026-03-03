@@ -31,9 +31,7 @@ import { sendBetRequestCybet } from "@/api/bet/sendBetRequest";
 import { useEnableBetType } from "@/hooks/useEnableBetType";
 import { Switch } from "../Switch";
 import { oddsStoreState, storeState } from "@/state/storeState";
-import { Odd } from "@/shared/utils/types";
 import { getOddsValue } from "@/helpers/getOddsValue";
-import { tOdd } from "@/types/tEvent";
 import { computed } from "@preact/signals";
 import SystemBetLineComponent from "./SystembetSection";
 
@@ -521,7 +519,7 @@ export const BetSlip: FunctionComponent = () => {
                 } catch (error) {
                   console.error("Error sending bet request: ", error);
                   const Error = error as any;
-                  if (Error.response.data.code === 1) {
+                  if (Error.response.data.code === 4) {
                     const misMatchingOddsIds =
                       Error.response.data.data.mismatchingOdds?.map(
                         (row: any) => row.oddsId,
@@ -728,28 +726,28 @@ export const BetSlip: FunctionComponent = () => {
                     <img
                       src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/trash.png`}
                       alt="remove all"
-                      className="w-4 h-4 brightness-0 invert"
+                      className="w-4 h-4 brightness-0 invert cursor-pointer"
                       onClick={() => RemoveAllBets()}
                     />
                     <div className="w-[1px] h-6 bg-[var(--primary-border-color)]" />
                     <span className="text-[14px] font-bold">
                       {t("betSlip")}
                     </span>
-                    <span className="px-1 py-[2px] rounded-full border-[2px] border-[var(--primary-border-color)] text-[10px] font-bold ml-2">
+                    <span className="px-1 py-[2px] rounded-full border-[2px] cursor-default border-[var(--primary-border-color)] text-[10px] font-bold ml-2">
                       {selectedOdds.value.length}/30
                     </span>
                   </div>
                   <div className="flex gap-2 items-center">
-                    <img
+                    {/* <img
                       src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/share.png`}
                       alt="share"
                       className="w-4 h-4 brightness-0 invert"
                     />
-                    <div className="w-[1px] h-6 bg-[var(--primary-border-color)]" />
+                    <div className="w-[1px] h-6 bg-[var(--primary-border-color)]" /> */}
                     <img
                       src={`${BASE_ASSET_PUBLIC_URL}/icons/settings.png`}
                       alt="settings"
-                      className="w-4 h-4 brightness-0 invert"
+                      className="w-4 h-4 brightness-0 invert cursor-pointer"
                       onClick={() => setIsOpenedSettings(!isOpenedSettings)}
                     />
                   </div>
@@ -941,7 +939,7 @@ export const BetSlip: FunctionComponent = () => {
                                       parseFloat(value) || 0;
                                   }}
                                   placeholder={t("enterStake")}
-                                  className="w-full px-2 py-1.5 text-[12px] border-[1px] border-[var(--border-color-dark)] rounded-[4px]  focus:outline-none focus:border-[var(--focused-primary-border-color)]"
+                                  className="w-full px-2 py-1.5 text-[12px] border-[1px] bg-[var(--sub-element-secondary-dark)] border-[var(--border-color-dark)] rounded-[4px]  focus:outline-none focus:border-[var(--focused-primary-border-color)]"
                                 />
 
                                 <div className="flex items-center justify-between text-[12px]">

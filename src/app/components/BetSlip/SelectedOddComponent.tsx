@@ -5,8 +5,6 @@ import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { selectedOdds } from "@/state/betState";
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
-import { useMemo, useState } from "preact/compat";
-import { oddsStoreState, storeState } from "@/state/storeState";
 import { getOddsValue } from "@/helpers/getOddsValue";
 import { computed } from "@preact/signals";
 import { removeFromOddsStore } from "@/helpers/storeEvent";
@@ -48,9 +46,17 @@ export const SelectedOddComponent: FunctionComponent<
 
   const possibleWin = calculatePossibleWin(bet.amount, oddsValue.value);
 
+  if (oddsValue.value === -1 || oddsValue.value === 1) {
+    selectedOdds.value = selectedOdds.value.filter(
+      (o) => o.oddsId !== bet.oddsId,
+    );
+    selectedOdds.value = [...selectedOdds.value];
+    return null;
+  }
+
   return (
     <div
-      className={`flex flex-col w-full bg-[var(--sub-element-secondary-dark)] border-[1px] p-2 border-[var(--border-color-dark)] rounded-[12px] animate-[fade-in_0.3s_ease-out]`}
+      className={`flex flex-col w-full bg-[var(--sub-element-secondary-dark)] ${oddsValue.value === 0 && "opacity-50"} border-[1px] p-2 border-[var(--border-color-dark)] rounded-[12px] animate-[fade-in_0.3s_ease-out]`}
     >
       <div
         className={`w-full rounded-[4px] flex flex-col gap-1 overflow-hidden relative ${bet.isBuilding ? "border-l-[2px] border-[var(--primary-color)]" : ""}`}
@@ -123,6 +129,7 @@ export const SelectedOddComponent: FunctionComponent<
                       selectedOdds.value = [...selectedOdds.value];
                     }
                   }}
+                  disabled={oddsValue.value === 0}
                   inputMode="numeric"
                   placeholder={t("enterStake")}
                   className="w-full px-2 py-1.5 text-[12px] bg-[var(--sub-element-secondary-dark)] border-[2px] border-[var(--border-color-dark)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"

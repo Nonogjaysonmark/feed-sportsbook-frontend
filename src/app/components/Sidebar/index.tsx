@@ -5,18 +5,15 @@ import { PrematchSportsNavigation } from "./components/PrematchSportsNavigation"
 import { summarySports, summarySportsLive } from "@/state/summarySports";
 import { SpecialNavigation } from "@/app/components/Sidebar/components/SpecialNavigation";
 import { useRouteParams } from "@/hooks/useRotueParams";
-import { prematchMarkets } from "@/state/prematchMarkets";
-import { apiGetPrematchSidebar } from "@/api/apiGetPrematchSidebar";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { apiGetPrematchSidebar } from "@/api/sidebar/apiGetPrematchSidebar";
+import { useCallback, useEffect, useState } from "preact/hooks";
 import { PrematchLoader } from "../Loading/PrematchLoader";
-import { apiGetLiveSidebar } from "@/api/apiGetLiveSidebar";
-import { liveMarkets } from "@/state/liveMarkets";
-import { ComponentLoader } from "../Loading/ComponentLoader";
-import { apiGetMarketsDetails } from "@/api/apiGetMarketsDetails";
-import { tMarket } from "@/types/tMarket";
+import { apiGetLiveSidebar } from "@/api/sidebar/apiGetLiveSidebar";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { MiniMatchLoader } from "../Loading";
 import { isOpenedSidebar } from "@/state/isOpenedSidebar";
+import { apiGetOrderConfigration } from "@/api/sidebar/apiGetOrderConfigration";
+import { configState } from "@/state/summarySports";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
 
 export const Sidebar: FunctionComponent = () => {
@@ -55,27 +52,26 @@ export const Sidebar: FunctionComponent = () => {
   useEffect(() => {
     (async () => {
       if (
-        summarySports.value.config.length > 0 ||
-        summarySportsLive.value.config.length > 0 ||
         Object.keys(summarySports.value.data).length > 0 ||
         Object.keys(summarySportsLive.value.data).length > 0
       )
         return;
       try {
         setLoading(true);
-        const [res1, res2] = await Promise.all([
+        const [res1, res2, configRes] = await Promise.all([
           apiGetPrematchSidebar(),
           apiGetLiveSidebar(),
+          apiGetOrderConfigration(),
         ]);
         summarySports.value = res1;
         summarySportsLive.value = res2;
-
-        // prematchCount.value = res1.reduce(
-        //   (acc, curr) => acc + curr.matchCount,
-        //   0,
-        // );
-        // liveCount.value = res2.reduce((acc, curr) => acc + curr.matchCount, 0);
+        configState.value = configRes;
+        console.log(configState.value);
         setLoading(false);
+        const timeOut = setTimeout(() => {
+          loadedAllMatches.value = true;
+        }, 1 * 1000);
+        return () => clearTimeout(timeOut);
       } catch (error) {
         console.error("Error fetching summary or oders:", error);
         setLoading(false);
@@ -86,43 +82,28 @@ export const Sidebar: FunctionComponent = () => {
     })();
   }, []);
 
-  useEffect(() => {
-    const hasSummaries =
-      Object.keys(summarySports.value.config).length > 0 ||
-      Object.keys(summarySportsLive.value.config).length > 0;
-
-    const hasPrematchMarkets = Object.keys(prematchMarkets.value).length > 0;
-    const hasLiveMarkets = Object.keys(liveMarkets.value).length > 0;
-
-    if (!hasSummaries || hasPrematchMarkets || hasLiveMarkets || loading)
-      return;
-
-    (async () => {
-      const prematchMarketSlugs = summarySports.value.config.flatMap((sport) =>
-        sport.markets.map((m) => m.market).filter((s): s is string => !!s),
-      );
-      const liveMarketSlugs = summarySportsLive.value.config.flatMap((sport) =>
-        sport.selectedMarkets.filter((s): s is string => !!s),
-      );
-
-      const uniquePrematch = Array.from(new Set(prematchMarketSlugs));
-      const uniqueLive = Array.from(new Set(liveMarketSlugs));
-
+  const fetchSidebar = useCallback(async () => {
+    if (loading) return;
+    try {
       const [res1, res2] = await Promise.all([
-        apiGetMarketsDetails("preGame", uniquePrematch),
-        apiGetMarketsDetails("inPlay", uniqueLive),
+        apiGetPrematchSidebar(),
+        apiGetLiveSidebar(),
       ]);
-
-      prematchMarkets.value = Object.fromEntries(
-        res1.map((m) => [m.marketSlug, m]),
-      ) as Record<string, tMarket>;
-
-      liveMarkets.value = Object.fromEntries(
-        res2.map((m) => [m.marketSlug, m]),
-      ) as Record<string, tMarket>;
-      loadedAllMatches.value = true;
-    })();
+      summarySports.value = res1;
+      summarySportsLive.value = res2;
+    } catch (error) {
+      console.error("Error fetching summary or oders:", error);
+    } finally {
+      setLoading(false);
+    }
   }, [loading]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchSidebar();
+    }, 60 * 1000);
+    return () => clearInterval(interval);
+  }, [fetchSidebar]);
 
   if (isMobile.value && !isOpenedSidebar.value) return null;
 

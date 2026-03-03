@@ -8,7 +8,7 @@ import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { apiGetUpcomingMatches } from "@/api/special-matches/apiGetUpcomingMatches";
 import { storeEvent } from "@/helpers/storeEvent";
-import { tSportResponse } from "@/api/apiGetPrematchSidebar";
+import { tSportResponse } from "@/api/sidebar/apiGetPrematchSidebar";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { set } from "date-fns";
 
@@ -22,12 +22,17 @@ const marketLabels = {
 export const UpcomingMatches: FunctionComponent = () => {
   const { t } = useTranslate("liveCalendar");
 
-  const timeFilterOptions: Record<number, { id: number; name: string; value: number }> = {
+  const timeFilterOptions: Record<
+    number,
+    { id: number; name: string; value: number }
+  > = {
     1: { id: 1, name: "3 hours", value: 3 },
     2: { id: 2, name: "12 hours", value: 12 },
     3: { id: 3, name: "24 hours", value: 24 },
   };
-  const [selectedTimeFilter, setSelectedTimeFilter] = useState<number>(1);
+  const [selectedTimeFilter, setSelectedTimeFilter] = useState<number>(
+    timeFilterOptions[1].value,
+  );
   const [selectedMarket, setSelectedMarket] = useState<string>("winner");
   const [loading, setLoading] = useState<boolean>(true);
   const [loadingMatches, setLoadingMatches] = useState<boolean>(false);
@@ -83,7 +88,12 @@ export const UpcomingMatches: FunctionComponent = () => {
         setUpcomingSummaryCount(
           Object.keys(res).map((s) => ({
             count: Object.values(res?.[s]).reduce(
-              (acc, r) => acc + Object.values(r).reduce((acc, l) => acc + Object.keys(l).length, 0),
+              (acc, r) =>
+                acc +
+                Object.values(r).reduce(
+                  (acc, l) => acc + Object.keys(l).length,
+                  0,
+                ),
               0,
             ),
             name: s,
@@ -106,7 +116,11 @@ export const UpcomingMatches: FunctionComponent = () => {
       return;
     }
     (async () => {
-      if (selectedSport && data[selectedSport] && !loadedSports.includes(selectedSport)) {
+      if (
+        selectedSport &&
+        data[selectedSport] &&
+        !loadedSports.includes(selectedSport)
+      ) {
         const promises = Object.keys(data[selectedSport]).map(async (r) => {
           const eventsTemp: Record<number, { l: string }> = {};
           const eventIds = Object.keys(data[selectedSport][r]).flatMap((l) =>
@@ -144,9 +158,11 @@ export const UpcomingMatches: FunctionComponent = () => {
   }, [selectedSport, upcomingSummaryCount, loadingSumary]);
 
   return (
-    <div className={`flex flex-col w-full ${isMobile ? "" : "p-2"} min-h-0`}>
+    <div
+      className={`flex flex-col text-[var(--text-basic-color-dark)] w-full ${isMobile ? "" : "p-2"} min-h-0`}
+    >
       <div className="flex flex-col w-full gap-[10px]">
-        <div className="flex w-full  items-center gap-2 p-3 rounded-[4px]">
+        <div className="flex w-full items-center gap-2 p-3 rounded-[4px]">
           {/* {Object.values(timeFilterOptions).map((option) => (
             <button
               onClick={() => handleTimeFilterClick(option.id)}
@@ -166,9 +182,9 @@ export const UpcomingMatches: FunctionComponent = () => {
             notInvert
             classNames={{
               panel:
-                "rounded-[8px] min-w-[200px] border text-[var(--text-basic-color-dark)] border-[var(--primary-border-color)] overflow-y-auto gap-[2px] bg-[var(--background-element)] shadow-xl shadow-[4px_4px_8px_rgba(0,0,0,0.1)]",
+                "rounded-[8px] min-w-[200px] text-[var(--text-basic-color-dark)] border border-[var(--primary-border-color)] overflow-y-auto gap-[2px] bg-[var(--background-element-dark)] shadow-xl shadow-[4px_4px_8px_rgba(0,0,0,0.1)]",
               item: "text-[12px] py-1 bg-transparent ",
-              trigger: `bg-[var(--background-element)] border border-[var(--border-color-dark)] h-[28px] text-[12px] rounded-[8px] pr-1 gap-2 py-[2px]`,
+              trigger: `bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)] h-[28px] text-[12px] rounded-[8px] pr-1 gap-2 py-[2px]`,
             }}
           >
             <SelectItem
@@ -179,7 +195,11 @@ export const UpcomingMatches: FunctionComponent = () => {
               Show matches in:
             </SelectItem>
             {Object.values(timeFilterOptions).map((option) => (
-              <SelectItem key={option.value} value={option.value} className="hover:bg-black/15">
+              <SelectItem
+                key={option.value}
+                value={option.value}
+                className="hover:bg-black/15"
+              >
                 {option.name}
               </SelectItem>
             ))}
@@ -188,7 +208,9 @@ export const UpcomingMatches: FunctionComponent = () => {
         <div className="flex w-full pb-[10px]">
           <SportsList
             sportsData={upcomingSummaryCount}
-            selectedSport={selectedSport || upcomingSummaryCount[0]?.slug || "soccer"}
+            selectedSport={
+              selectedSport || upcomingSummaryCount[0]?.slug || "soccer"
+            }
             onSelectSport={setSelectedSport}
             theme="dark"
             loading={loading}
@@ -198,29 +220,38 @@ export const UpcomingMatches: FunctionComponent = () => {
       {loadingMatches ? (
         <UpcomingMatchesLoader matchesCount={4} />
       ) : (
-        <div className={`flex flex-col w-full gap-1 ${isMobile.value ? "" : "overflow-y-auto"}`}>
+        <div
+          className={`flex flex-col w-full gap-1 ${isMobile.value ? "" : "overflow-y-auto"}`}
+        >
           <div
             className="flex flex-col gap-[2px] w-full h-full scrollbar-none"
             style={{ height: "-webkit-fill-available" }}
           >
-            <div className="flex w-full rounded-[4px] h-[36px] bg-[var(--sub-element-secondary)] gap-[2px] pl-3 pr-[6px] items-center">
-              <div className="font-bold text-[11px] w-[60px]">{t("Matches")}</div>
+            <div className="flex w-full rounded-[4px] h-[36px] bg-[var(--background-element)] gap-[2px] pl-3 pr-[6px] items-center">
+              <div className="font-bold text-[11px] w-[60px]">
+                {t("Matches")}
+              </div>
               <div className="flex flex-1">
                 <Select
                   value={selectedMarket}
                   onSelect={(key: any) => {
                     setSelectedMarket(key);
                   }}
+                  notInvert
                   classNames={{
                     panel:
-                      "rounded-[8px] min-w-[200px] border border-[var(--primary-border-color)] overflow-y-auto gap-[2px] bg-[var(--sub-element-secondary)] shadow-xl shadow-[4px_4px_8px_rgba(0,0,0,0.1)]",
+                      "rounded-[8px] min-w-[200px] border border-[var(--primary-border-color)] overflow-y-auto gap-[2px] bg-[var(--sub-element-secondary-dark)] shadow-xl shadow-[4px_4px_8px_rgba(0,0,0,0.1)]",
                     item: "text-[12px] py-1 bg-transparent hover:bg-[var(--highlight-background)]",
                     trigger:
-                      "bg-[var(--sub-element-secondary)] border border-[var(--primary-border-color)] h-[28px] text-[12px] rounded-[8px] pr-1 gap-2 py-[2px]",
+                      "bg-[var(--background-element-dark)] border border-[var(--primary-border-color)] h-[28px] text-[12px] rounded-[8px] pr-1 gap-2 py-[2px]",
                   }}
                 >
                   {marketSelectOptions.map((market) => (
-                    <SelectItem key={market} value={market} className="hover:bg-black/15">
+                    <SelectItem
+                      key={market}
+                      value={market}
+                      className="hover:bg-black/15"
+                    >
                       {market}
                     </SelectItem>
                   ))}
@@ -229,21 +260,21 @@ export const UpcomingMatches: FunctionComponent = () => {
               <div
                 className={`flex ${
                   isMobile.value ? "w-full" : "flex-1"
-                } rounded-r-[4px] overflow-hidden h-full bg-white/15 gap-[2px] items-center justify-end`}
+                } rounded-r-[4px] overflow-hidden h-full gap-[2px] items-center justify-end`}
               >
                 <div
                   className={`flex py-1 ${isMobile.value ? "w-full" : "w-full"} h-full gap-[1px]`}
                 >
-                  {marketLabels[selectedMarket as keyof typeof marketLabels].map(
-                    (label: string) => (
-                      <div
-                        key={label}
-                        className="flex text-[11px] w-full h-full rounded-lg border-[1px] border-[var(--border-color)] bg-white/20 items-center justify-center"
-                      >
-                        {label}
-                      </div>
-                    ),
-                  )}
+                  {marketLabels[
+                    selectedMarket as keyof typeof marketLabels
+                  ].map((label: string) => (
+                    <div
+                      key={label}
+                      className="flex text-[11px] w-full h-full rounded-lg border-[1px] border-[var(--border-color-dark)] bg-[var(--sub-element-secondary-dark)] items-center justify-center"
+                    >
+                      {label}
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -252,7 +283,10 @@ export const UpcomingMatches: FunctionComponent = () => {
                 // const selectedMarketId =
                 //   match.markets[selectedMarket].marketId;
                 return (
-                  <div className="flex w-full h-full" style={{ height: "-webkit-fill-available" }}>
+                  <div
+                    className="flex w-full h-full"
+                    style={{ height: "-webkit-fill-available" }}
+                  >
                     <UpcomingMatchComponent
                       key={match}
                       eventId={match}
