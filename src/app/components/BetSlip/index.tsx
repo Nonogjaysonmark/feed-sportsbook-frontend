@@ -202,7 +202,7 @@ export const BetSlip: FunctionComponent = () => {
   const handleBetNow = async () => {
     // Use for...of to properly await each bet sequentially
     const successfulBets: BetItemType[] = [];
-    const failedBets: SelectedOddType[] = [];
+    const failedBets: Set<SelectedOddType> = new Set();
     setIsLoading(true);
     try {
       if (!betable) {
@@ -222,9 +222,9 @@ export const BetSlip: FunctionComponent = () => {
             oddsValue: getOddsValue(odd.eventId, odd.marketId, odd.oddsId),
             marketId: odd.marketId,
             eventId: odd.eventId,
-            sport: storeState.value[odd.eventId].value?.sport,
-            region: storeState.value[odd.eventId].value?.region,
-            league: storeState.value[odd.eventId].value?.league,
+            sport: odd.sport,
+            region: odd.region,
+            league: odd.league,
           })),
           currency: userCurrency || "USD",
           stakeAmount: buildingBetAmount.value,
@@ -236,7 +236,7 @@ export const BetSlip: FunctionComponent = () => {
           // Check if response has error property
           if (response && (response as any).error) {
             notify((response as any).error, "error", "x-circle", 2500);
-            failedBets.push(...buildingOdds);
+            buildingOdds.forEach((odd) => failedBets.add(odd));
           } else if (response && (response as BetItemType).betId) {
             // Add successful multi bet to myBetsState
             const betItem = response as BetItemType;
@@ -254,25 +254,16 @@ export const BetSlip: FunctionComponent = () => {
           } else {
             console.error("Unexpected response structure:", response);
             notify((response as any).message, "error", "x-circle", 2500);
-            failedBets.push(...buildingOdds);
+            buildingOdds.forEach((odd) => failedBets.add(odd));
           }
         } catch (error) {
           const Error = error as any;
           console.log("Error--------", Error.response.data);
-          if (Error.response.data.code === 1) {
-            const misMatchingOddsIds =
-              Error.response.data.data.mismatchingOdds?.map(
-                (row: any) => row.oddsId,
-              );
-            const misMatchingOddsNames = Error.response.data.data.rows
-              ?.flatMap((row: any) =>
-                row.odds.map((odd: any) => {
-                  if (misMatchingOddsIds.includes(odd.id)) {
-                    return odd.name;
-                  }
-                }),
-              )
-              .join(", ");
+          if (Error.response.data.code === 4) {
+            const misMatchingOddsNames =
+              Error.response.data.data.mismatchingOdds
+                ?.map((odd: any) => odd.odd.name)
+                .join(", ");
             console.log("misMatchingOddsNames--------", misMatchingOddsNames);
             notify(
               Error.response.data.message + " " + misMatchingOddsNames,
@@ -288,7 +279,7 @@ export const BetSlip: FunctionComponent = () => {
               2500,
             );
           }
-          failedBets.push(...buildingOdds);
+          buildingOdds.forEach((odd) => failedBets.add(odd));
         }
       }
 
@@ -302,9 +293,9 @@ export const BetSlip: FunctionComponent = () => {
                 oddsValue: getOddsValue(odd.eventId, odd.marketId, odd.oddsId),
                 marketId: odd.marketId,
                 eventId: odd.eventId,
-                sport: storeState.value[odd.eventId].value?.sport,
-                region: storeState.value[odd.eventId].value?.region,
-                league: storeState.value[odd.eventId].value?.league,
+                sport: odd.sport,
+                region: odd.region,
+                league: odd.league,
               },
             ],
             currency: userCurrency || "USD",
@@ -331,26 +322,17 @@ export const BetSlip: FunctionComponent = () => {
                 "x-circle",
                 2500,
               );
-              failedBets.push(odd);
+              failedBets.add(odd);
             }
           } catch (error) {
             console.error("Error sending", error);
             const Error = error as any;
             console.log("Error--------", Error.response.data);
-            if (Error.response.data.code === 1) {
-              const misMatchingOddsIds =
-                Error.response.data.data.mismatchingOdds?.map(
-                  (row: any) => row.oddsId,
-                );
-              const misMatchingOddsNames = Error.response.data.data.rows
-                ?.flatMap((row: any) =>
-                  row.odds.map((odd: any) => {
-                    if (misMatchingOddsIds.includes(odd.id)) {
-                      return odd.name;
-                    }
-                  }),
-                )
-                .join(", ");
+            if (Error.response.data.code === 4) {
+              const misMatchingOddsNames =
+                Error.response.data.data.mismatchingOdds
+                  ?.map((odd: any) => odd.odd.name)
+                  .join(", ");
               console.log("misMatchingOddsNames--------", misMatchingOddsNames);
               notify(
                 Error.response.data.message + " " + misMatchingOddsNames,
@@ -360,28 +342,29 @@ export const BetSlip: FunctionComponent = () => {
               );
             } else {
               notify(
-                "Error sending bet request: " + (error as Error).message,
+                "Error sending bet request: " +
+                  (error as any).response.data.message,
                 "error",
                 "x-circle",
                 2500,
               );
             }
-            failedBets.push(odd);
+            failedBets.add(odd);
           }
         }
       } else if (
-        selectedOdds.value.length > 0 &&
+        nonBuildingOdds.length > 0 &&
         selectedBetType.value === "multi"
       ) {
         const placeBetRequest: betRequestType = {
-          selections: selectedOdds.value.map((odd) => ({
+          selections: nonBuildingOdds.map((odd) => ({
             oddsId: odd.oddsId,
             oddsValue: getOddsValue(odd.eventId, odd.marketId, odd.oddsId),
             marketId: odd.marketId,
             eventId: odd.eventId,
-            sport: storeState.value[odd.eventId].value?.sport,
-            region: storeState.value[odd.eventId].value?.region,
-            league: storeState.value[odd.eventId].value?.league,
+            sport: odd.sport,
+            region: odd.region,
+            league: odd.league,
           })),
           currency: userCurrency || "USD",
           stakeAmount: multipleBetAmount.value,
@@ -391,7 +374,7 @@ export const BetSlip: FunctionComponent = () => {
 
         try {
           const response = await sendBetRequestCybet(placeBetRequest);
-
+          console.log("response--------", response);
           // Check if response has error property
           if (response && (response as any).error) {
             notify(
@@ -400,7 +383,7 @@ export const BetSlip: FunctionComponent = () => {
               "x-circle",
               2500,
             );
-            failedBets.push(...selectedOdds.value);
+            nonBuildingOdds.forEach((odd) => failedBets.add(odd));
           } else if (response && (response as BetItemType).betId) {
             // Add successful multi bet to myBetsState
             const betItem = response as BetItemType;
@@ -420,26 +403,17 @@ export const BetSlip: FunctionComponent = () => {
               "x-circle",
               2500,
             );
-            failedBets.push(...selectedOdds.value);
+            nonBuildingOdds.forEach((odd) => failedBets.add(odd));
           }
         } catch (error) {
-          console.error("Error sending bet request: ", error);
+          console.error("Error sending bet request: ------", error);
           const Error = error as any;
-          console.log("Error--------", Error.response.data);
-          if (Error.response.data.code === 1) {
-            const misMatchingOddsIds =
-              Error.response.data.data.mismatchingOdds?.map(
-                (row: any) => row.oddsId,
-              );
-            const misMatchingOddsNames = Error.response.data.data.rows
-              ?.flatMap((row: any) =>
-                row.odds.map((odd: any) => {
-                  if (misMatchingOddsIds.includes(odd.id)) {
-                    return odd.name;
-                  }
-                }),
-              )
-              .join(", ");
+          console.log("Error--------multi", Error.response.data);
+          if (Error.response.data.code === 4) {
+            const misMatchingOddsNames =
+              Error.response.data.data.mismatchingOdds
+                ?.map((odd: any) => odd.odd.name)
+                .join(", ");
             console.log("misMatchingOddsNames--------", misMatchingOddsNames);
             notify(
               Error.response.data.message + " " + misMatchingOddsNames,
@@ -455,7 +429,7 @@ export const BetSlip: FunctionComponent = () => {
               2500,
             );
           }
-          failedBets.push(...selectedOdds.value);
+          nonBuildingOdds.forEach((odd) => failedBets.add(odd));
         }
       } else if (selectedBetType.value === "system") {
         const results = await Promise.all(
@@ -472,9 +446,9 @@ export const BetSlip: FunctionComponent = () => {
                     ),
                     marketId: odd.marketId,
                     eventId: odd.eventId,
-                    sport: storeState.value[odd.eventId].value?.sport,
-                    region: storeState.value[odd.eventId].value?.region,
-                    league: storeState.value[odd.eventId].value?.league,
+                    sport: odd.sport,
+                    region: odd.region,
+                    league: odd.league,
                   })),
                   currency: userCurrency || "USD",
                   stakeAmount: systemBetSpecifier.value[index + 1] || 0,
@@ -520,19 +494,10 @@ export const BetSlip: FunctionComponent = () => {
                   console.error("Error sending bet request: ", error);
                   const Error = error as any;
                   if (Error.response.data.code === 4) {
-                    const misMatchingOddsIds =
-                      Error.response.data.data.mismatchingOdds?.map(
-                        (row: any) => row.oddsId,
-                      );
-                    const misMatchingOddsNames = Error.response.data.data.rows
-                      ?.flatMap((row: any) =>
-                        row.odds.map((odd: any) => {
-                          if (misMatchingOddsIds.includes(odd.id)) {
-                            return odd.name;
-                          }
-                        }),
-                      )
-                      .join(", ");
+                    const misMatchingOddsNames =
+                      Error.response.data.data.mismatchingOdds
+                        ?.map((odd: any) => odd.odd.name)
+                        .join(", ");
                     notify(
                       Error.response.data.message + " " + misMatchingOddsNames,
                       "error",
@@ -547,7 +512,7 @@ export const BetSlip: FunctionComponent = () => {
                       2500,
                     );
                   }
-                  // failedBets.push(...nonBuildingOdds);
+                  nonBuildingOdds.forEach((odd) => failedBets.add(odd));
                 }
               }
             };
@@ -557,8 +522,8 @@ export const BetSlip: FunctionComponent = () => {
       }
       // Only clear successful bets from selectedOdds
       // selectedOdds.value = failedBets;
-      if (failedBets.length > 0) {
-        selectedOdds.value = failedBets;
+      if (failedBets.size > 0) {
+        selectedOdds.value = Array.from(failedBets);
         window.localStorage.setItem("selectedOdds", JSON.stringify(failedBets));
       } else {
         selectedOdds.value = [];
@@ -744,21 +709,40 @@ export const BetSlip: FunctionComponent = () => {
                       className="w-4 h-4 brightness-0 invert"
                     />
                     <div className="w-[1px] h-6 bg-[var(--primary-border-color)]" /> */}
-                    <img
+                    {/* <img
                       src={`${BASE_ASSET_PUBLIC_URL}/icons/settings.png`}
                       alt="settings"
                       className="w-4 h-4 brightness-0 invert cursor-pointer"
                       onClick={() => setIsOpenedSettings(!isOpenedSettings)}
-                    />
+                    /> */}
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <div className="flex items-center gap-1">
+                        <span className="text-[11px]">
+                          {t("accept-of-odds-changes")}
+                        </span>
+                        <img
+                          src={`${BASE_ASSET_PUBLIC_URL}/icons/info.png`}
+                          alt="info"
+                          className="w-3 h-3 brightness-0 invert"
+                        />
+                      </div>
+                      <Switch
+                        checked={anyOddsChange}
+                        onChange={(checked: boolean) =>
+                          setAnyOddsChange(checked)
+                        }
+                        className="bg-[#C2CEE5]"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div
+                {/* <div
                   className={
-                    "flex flex-col text-[var(--text-sub-color-dark)] rounded-[8px] overflow-hidden border-[1px] gap-2 bg-[var(--sub-element-secondary-dark)] transition-all duration-300 ease-in-out" +
-                    (isOpenedSettings
-                      ? " max-h-[420px] opacity-100 translate-y-0 block m-2 p-2"
-                      : " max-h-0 opacity-0 -translate-y-2 pointer-events-none none")
+                    "flex flex-col text-[var(--text-sub-color-dark)] p-2 m-2 rounded-[8px] overflow-hidden border-[1px] gap-2 bg-[var(--sub-element-secondary-dark)] transition-all duration-300 ease-in-out"
+                    // (isOpenedSettings
+                    //   ? " max-h-[420px] opacity-100 translate-y-0 block m-2 p-2"
+                    //   : " max-h-0 opacity-0 -translate-y-2 pointer-events-none none")
                   }
                 >
                   <span className="font-bold text-[12px]">
@@ -798,7 +782,7 @@ export const BetSlip: FunctionComponent = () => {
                       className="bg-[var(--border-color-dark)]"
                     />
                   </div>
-                </div>
+                </div> */}
 
                 <div className="w-full flex px-2 items-center justify-between">
                   {/* Tablist for bet types */}
@@ -881,7 +865,7 @@ export const BetSlip: FunctionComponent = () => {
                                     parseFloat(value) || 0;
                                 }}
                                 placeholder={t("enterStake")}
-                                className="w-full px-2 py-1.5 text-[12px] border-[1px] border-[var(--border-color-dark)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
+                                className="w-full px-2 py-1.5 bg-[var(--sub-element-secondary-dark)] text-[12px] border-[1px] border-[var(--border-color-dark)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
                               />
 
                               <div className="flex items-center justify-between text-[12px]">
@@ -939,7 +923,7 @@ export const BetSlip: FunctionComponent = () => {
                                       parseFloat(value) || 0;
                                   }}
                                   placeholder={t("enterStake")}
-                                  className="w-full px-2 py-1.5 text-[12px] border-[1px] bg-[var(--sub-element-secondary-dark)] border-[var(--border-color-dark)] rounded-[4px]  focus:outline-none focus:border-[var(--focused-primary-border-color)]"
+                                  className="w-full px-2 py-1.5 bg-[var(--sub-element-secondary-dark)] text-[12px] border-[1px] border-[var(--border-color-dark)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
                                 />
 
                                 <div className="flex items-center justify-between text-[12px]">

@@ -107,6 +107,7 @@ export const handleClickOdd = ({
     }
 
     // 3) add selection
+    const eventSig = storeState.value[eventId];
     next = [
       ...next,
       {
@@ -121,6 +122,9 @@ export const handleClickOdd = ({
         eventId,
         isBuilding: isBuilding.value,
         selectedBank: false,
+        sport: eventSig?.value?.sport || "",
+        region: eventSig?.value?.region || "",
+        league: eventSig?.value?.league || "",
       },
     ];
 
@@ -207,7 +211,7 @@ export const Market: FunctionComponent<MarketProps> = ({
                   key={index}
                   className={`flex items-center justify-center px-3 flex-1 rounded-[8px] h-[34px] ${theme === "dark" ? "text-[var(--text-basic-color-dark)] bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)]" : "text-[var(--text-basic-color-light)] bg-[var(--sub-element-secondary)] border border-[var(--primary-border-color)]"}`}
                 >
-                  <span className="text-[12px] text-white/90">-</span>
+                  <span className="text-[12px]">-</span>
                 </div>
               );
             }
@@ -297,187 +301,4 @@ export const Market: FunctionComponent<MarketProps> = ({
       </>
     );
   }
-
-  return (
-    <>
-      <div className="flex w-full text-[11px] gap-[3px] h-full items-center font-bold">
-        {column === 2 ? (
-          <>
-            {Object.values(oddsIdList)
-              ?.slice(0, 2)
-              ?.map((oddId: string) => {
-                const oddSig = odds[oddId];
-                const odd =
-                  oddSig && typeof oddSig === "object" && "value" in oddSig
-                    ? (oddSig as { value: tOdd }).value
-                    : undefined;
-                return (
-                  <div
-                    className={`relative group flex  w-full rounded-[8px] h-[34px] items-center justify-center cursor-pointer ${
-                      isMobile.value
-                        ? ""
-                        : "hover:bg-[var(--primary-color)] hover:text-white transition-colors"
-                    } ${
-                      isSelected(oddId || "")
-                        ? "bg-[var(--primary-color)] text-white"
-                        : "bg-[var(--background-element)]"
-                    }`}
-                    onClick={() =>
-                      marketId &&
-                      odd &&
-                      handleClickOdd({
-                        eventId: event?.id || 0,
-                        marketId: marketId || "",
-                        marketName: name,
-                        participants: event?.participants,
-                        startDate: event?.startDate,
-                        oddId: odd.properties.uuid || "",
-                        oddName: odd.name || "",
-                        sportSlug: event?.sport || "",
-                      })
-                    }
-                  >
-                    <span
-                      className={`truncate ${
-                        isSelected(oddId || "")
-                          ? "text-[var(--text-basic-color-dark)]"
-                          : "text-[var(--text-primary-color)] group-hover:text-white"
-                      }`}
-                    >
-                      {status !== "suspended" ? (
-                        (odd?.value ?? "-")
-                      ) : (
-                        <img
-                          src={`${BASE_ASSET_PUBLIC_URL}/icons/lock.png`}
-                          className="w-[16px] h-[16px] brightness-0 invert"
-                        />
-                      )}
-                    </span>
-                    {odd?.mv === 1 && (
-                      <span
-                        className="absolute odd-move-mark top-1 right-[2px] w-0 h-0 market-indicator-up"
-                        style={{
-                          borderStyle: "solid",
-                          borderWidth: "0px 8px 8px 0px",
-                          borderTopColor: "transparent",
-                          borderRightColor: "#16C72E",
-                          borderBottomColor: "#000000",
-                          borderLeftColor: "transparent",
-                          background:
-                            "linear-gradient(to top right, #000000 0%, #16C72E 100%)",
-                          clipPath: "polygon(0 0, 100% 0, 100% 100%)",
-                        }}
-                      ></span>
-                    )}
-                    {odd?.mv === -1 && (
-                      <span
-                        className="absolute odd-move-mark bottom-1 right-[2px] w-0 h-0 market-indicator-down"
-                        style={{
-                          borderStyle: "solid",
-                          borderWidth: "0px 0px 8px 8px",
-                          borderTopColor: "transparent",
-                          borderRightColor: "#000000",
-                          borderBottomColor: "#FF3449",
-                          borderLeftColor: "transparent",
-                          background:
-                            "linear-gradient(to top right, #000000 0%, #FF3449 100%)",
-                        }}
-                      ></span>
-                    )}
-                  </div>
-                );
-              })}
-          </>
-        ) : (
-          <>
-            {Array.from({ length: 3 }).map((_, index) => {
-              const oddId = oddsIdList?.[index];
-              const oddSig = oddId ? odds[oddId] : undefined;
-              const odd =
-                oddSig && typeof oddSig === "object" && "value" in oddSig
-                  ? (oddSig as { value: tOdd }).value
-                  : undefined;
-              return (
-                <div
-                  key={index}
-                  className={`relative group flex w-full rounded-[8px] h-[34px] py-3 items-center justify-center cursor-pointer ${
-                    isMobile.value
-                      ? ""
-                      : "hover:bg-[var(--primary-color)] hover:text-white transition-colors"
-                  } ${
-                    odd && isSelected(odd.properties.uuid || "")
-                      ? "bg-[var(--primary-color)] text-white hover:text-white"
-                      : "bg-[var(--background-element)]"
-                  }`}
-                  onClick={() =>
-                    odd &&
-                    handleClickOdd({
-                      eventId: event?.id || 0,
-                      marketId: marketId || "",
-                      marketName: name,
-                      participants: event?.participants,
-                      startDate: event?.startDate,
-                      oddId: odd.properties.uuid || "",
-                      oddName: odd.name || "",
-                      sportSlug: event?.sport || "",
-                    })
-                  }
-                >
-                  <span
-                    className={`truncate ${
-                      odd && isSelected(odd.properties.uuid || "")
-                        ? ""
-                        : `${theme === "dark" ? "text-[var(--text-primary-color-dark)]" : "text-[var(--text-primary-color)]"} group-hover:text-white`
-                    }`}
-                  >
-                    {odd && status !== "suspended" ? (
-                      odd.value || "-"
-                    ) : odd ? (
-                      <img
-                        src={`${BASE_ASSET_PUBLIC_URL}/icons/lock.png`}
-                        className="w-[16px] h-[16px] brightness-0 invert"
-                      />
-                    ) : (
-                      "-"
-                    )}
-                  </span>
-                  {odd?.mv === 1 && (
-                    <span
-                      className="absolute odd-move-mark top-1 right-[2px] w-0 h-0 market-indicator-up"
-                      style={{
-                        borderStyle: "solid",
-                        borderWidth: "0px 8px 8px 0px",
-                        borderTopColor: "transparent",
-                        borderRightColor: "#16C72E",
-                        borderBottomColor: "#000000",
-                        borderLeftColor: "transparent",
-                        background:
-                          "linear-gradient(to top right, #000000 0%, #16C72E 100%)",
-                        clipPath: "polygon(0 0, 100% 0, 100% 100%)",
-                      }}
-                    ></span>
-                  )}
-                  {odd?.mv === -1 && (
-                    <span
-                      className="absolute odd-move-mark bottom-1 right-[2px] w-0 h-0 market-indicator-down"
-                      style={{
-                        borderStyle: "solid",
-                        borderWidth: "0px 0px 8px 8px",
-                        borderTopColor: "transparent",
-                        borderRightColor: "#000000",
-                        borderBottomColor: "#FF3449",
-                        borderLeftColor: "transparent",
-                        background:
-                          "linear-gradient(to top right, #000000 0%, #FF3449 100%)",
-                      }}
-                    ></span>
-                  )}
-                </div>
-              );
-            })}
-          </>
-        )}
-      </div>
-    </>
-  );
 };

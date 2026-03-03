@@ -201,7 +201,15 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
               regionCounts.total -= 1;
               const leagueCount = regionCounts.leagues?.[prev.league];
               if (leagueCount) {
+                console.log("leagueCount", prev.league, leagueCount);
                 regionCounts.leagues[prev.league] -= 1;
+                console.log(
+                  "leagueCount",
+                  prev.league,
+                  summarySportsLive.value.counts[prev.sport].regions?.[
+                    prev.region
+                  ].leagues?.[prev.league],
+                );
               }
             }
           }
@@ -228,9 +236,16 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
     if (!storeState.value[e]) return;
 
     const marketSig = storeState.value[e].value.markets?.[i];
-    if (!marketSig) return;
-
-    marketSig.value = { ...marketSig.value, status: s };
+    const oddStoreSig = Object.values(oddsStoreState.value).filter(
+      (odd) => odd.value.mId === i,
+    );
+    if (!marketSig && !oddStoreSig) return;
+    if (marketSig) {
+      marketSig.value = { ...marketSig.value, status: s };
+    }
+    oddStoreSig.forEach((odd) => {
+      odd.value = { ...odd.value, mStatus: s };
+    });
     return;
   });
 

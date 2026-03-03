@@ -53,7 +53,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
   return (
     <div className="flex gap-2 h-[36px] w-full items-center cursor-pointer">
       <div
-        className={`flex w-full min-h-full rounded-[8px] border-[1px] border-[var(--border-color-dark)] items-center justify-center group ${!isMobile.value && "hover:bg-black/10 transition-colors"} ${isSelected(odd1?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
+        className={`flex w-full min-h-full rounded-[8px] border-[1px] border-[var(--border-color-dark)] items-center justify-center group ${!isMobile.value && "hover:bg-[var(--primary-color)] transition-colors"} ${isSelected(odd1?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
         onClick={() =>
           value1 !== -1 &&
           value1 !== 0 &&
@@ -71,7 +71,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
         }
       >
         <span
-          className={`text-[12px] ${isSelected(odd1?.properties?.uuid || "") ? "text-white" : "text-[var(--primary-color)]"}`}
+          className={`text-[12px] ${isSelected(odd1?.properties?.uuid || "") ? "text-white" : "text-[var(--primary-color)] group-hover:text-white"}`}
         >
           {value1 === -1 ? (
             "-"
@@ -94,25 +94,33 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
           </div>
         ) : (
           <div
-            className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color-dark)] justify-center group ${!isMobile.value && "hover:bg-black/10 transition-colors"} ${isSelected(odd2?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
-            onClick={() =>
+            className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color-dark)] justify-center group ${!isMobile.value && "hover:bg-[var(--primary-color)] transition-colors"} ${isSelected(odd2?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
+            onClick={() => {
+              console.log(
+                "odd2",
+                odd2,
+                "value2",
+                value2,
+                "odd2 status",
+                odd2?.status,
+              );
               value2 !== -1 &&
-              value2 !== 0 &&
-              odd2 &&
-              handleClickOdd({
-                eventId: event.id,
-                marketId: MarketData?.value?.id || "",
-                marketName: MarketData?.value?.name || "",
-                participants: event.participants || [],
-                startDate: event.startDate || 0,
-                oddId: odd2.properties.uuid,
-                oddName: odd2?.name || "",
-                sportSlug: event.sport || "",
-              })
-            }
+                value2 !== 0 &&
+                odd2 &&
+                handleClickOdd({
+                  eventId: event.id,
+                  marketId: MarketData?.value?.id || "",
+                  marketName: MarketData?.value?.name || "",
+                  participants: event.participants || [],
+                  startDate: event.startDate || 0,
+                  oddId: odd2.properties.uuid,
+                  oddName: odd2?.name || "",
+                  sportSlug: event.sport || "",
+                });
+            }}
           >
             <span
-              className={`text-[12px] ${isSelected(odd2?.properties?.uuid || "") ? "text-white" : "text-[var(--primary-color)]"}`}
+              className={`text-[12px] ${isSelected(odd2?.properties?.uuid || "") ? "text-white" : "text-[var(--primary-color)] group-hover:text-white"}`}
             >
               {value2 === -1 ? (
                 "-"
@@ -129,40 +137,47 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
           </div>
         ))}
 
-      <div
-        className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color-dark)] justify-center group ${!isMobile.value && "hover:bg-black/10 transition-colors"} ${isSelected((isTwoColumn ? odd2 : odd3)?.properties.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
-        onClick={() =>
-          value3 !== -1 &&
-          value3 !== 0 &&
-          (isTwoColumn ? odd2 : odd3) &&
-          handleClickOdd({
-            eventId: event.id,
-            marketId: MarketData?.value?.id || "",
-            marketName: MarketData?.value?.name || "",
-            participants: event.participants || [],
-            startDate: event.startDate || 0,
-            oddId: (isTwoColumn ? odd2 : odd3)?.properties.uuid || "",
-            oddName: (isTwoColumn ? odd2 : odd3)?.name || "",
-            sportSlug: event.sport || "",
-          })
-        }
-      >
-        <span
-          className={`text-[12px] ${isSelected((isTwoColumn ? odd2 : odd3)?.properties?.uuid || "") ? "text-white" : "text-[var(--primary-color)]"}`}
-        >
-          {value3 === -1 ? (
-            "-"
-          ) : value3 === 0 ? (
-            <img
-              src={`${BASE_ASSET_PUBLIC_URL}/icons/lock.png`}
-              className="w-[16px] h-[16px] brightness-0 invert"
-              alt="lock"
-            />
-          ) : (
-            (isTwoColumn ? odd2 : odd3)?.value || "-"
-          )}
-        </span>
-      </div>
+      {(() => {
+        const odd = isTwoColumn ? odd2 : odd3;
+        const value = isTwoColumn ? value2 : value3;
+        return (
+          <div
+            className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color-dark)] justify-center group ${!isMobile.value && "hover:bg-[var(--primary-color)] transition-colors"} ${isSelected((isTwoColumn ? odd2 : odd3)?.properties.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
+            onClick={() => {
+              const odd = isTwoColumn ? odd2 : odd3;
+              const value = isTwoColumn ? value2 : value3;
+              if (value !== -1 && value !== 0 && odd) {
+                handleClickOdd({
+                  eventId: event.id,
+                  marketId: MarketData?.value?.id || "",
+                  marketName: MarketData?.value?.name || "",
+                  participants: event.participants || [],
+                  startDate: event.startDate || 0,
+                  oddId: odd.properties.uuid || "",
+                  oddName: odd.name || "",
+                  sportSlug: event.sport || "",
+                });
+              }
+            }}
+          >
+            <span
+              className={`text-[12px] ${isSelected(odd?.properties?.uuid || "") ? "text-white" : "text-[var(--primary-color)] group-hover:text-white"}`}
+            >
+              {value === -1 ? (
+                "-"
+              ) : value === 0 ? (
+                <img
+                  src={`${BASE_ASSET_PUBLIC_URL}/icons/lock.png`}
+                  className="w-[16px] h-[16px] brightness-0 invert"
+                  alt="lock"
+                />
+              ) : (
+                odd?.value || "-"
+              )}
+            </span>
+          </div>
+        );
+      })()}
     </div>
   );
 };

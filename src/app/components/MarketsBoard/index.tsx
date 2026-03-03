@@ -294,7 +294,7 @@ export const MarketsBoard: FunctionComponent = () => {
                 </span>
               )}
               <div className="flex w-full justify-center items-center gap-1">
-                <span className="flex flex-1 h-full items-end justify-end">
+                <span className="flex flex-1 h-full items-center justify-end text-center">
                   {eventData?.participants?.[0]?.name}{" "}
                 </span>
                 <img
@@ -315,7 +315,7 @@ export const MarketsBoard: FunctionComponent = () => {
                   src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/part-away.png`}
                   className="w-6 h-6"
                 />
-                <span className="flex h-full flex-1 items-end justify-start">
+                <span className="flex h-full flex-1 items-center justify-start text-center">
                   {eventData?.participants?.[1]?.name}{" "}
                 </span>
               </div>

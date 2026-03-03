@@ -2,6 +2,9 @@ import { tParticipant } from "@/types/tEvent";
 import { Competition, Participant, Region, Sport } from "./types";
 
 export type SelectedOddType = {
+  sport: string;
+  region: string;
+  league: string;
   oddsId: string;
   name: string;
   marketId: string;

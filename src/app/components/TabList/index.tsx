@@ -73,6 +73,7 @@ export const TabList: FunctionComponent = () => {
           onClick={(e) => {
             e.stopPropagation();
             if (isMobile.value) {
+              console.log("clicked", isMobile.value, isOpenedSidebar.value);
               isOpenedSidebar.value = !isOpenedSidebar.value;
             }
           }}

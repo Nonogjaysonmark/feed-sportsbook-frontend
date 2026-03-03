@@ -170,7 +170,6 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
         }}
       >
         {filteredSports.map((sport) => {
-          console.log(configState.value);
           return (
             <div
               key={sport.name}

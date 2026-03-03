@@ -88,7 +88,9 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
               key={sport}
               className={`flex flex-col overflow-hidden rounded-[4px]`}
               style={{
-                order: configState.value[sport]?.order ?? 999,
+                order: configState.value[sport]?.order || 999,
+                display:
+                  !configState.value[sport]?.enabled && false ? "none" : "flex",
                 // summarySports.value.config.find(
                 //   (item) =>
                 //     item.sport ===
@@ -150,7 +152,12 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                             style={{
                               order:
                                 configState.value[sport]?.regions?.[region]
-                                  ?.order ?? 999,
+                                  ?.order || 999,
+                              display:
+                                !configState.value[sport]?.regions?.[region]
+                                  ?.enabled && false
+                                  ? "none"
+                                  : "flex",
                               // summarySports.value.config
                               //   .find(
                               //     (item) =>
@@ -232,7 +239,13 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                                       order:
                                         configState.value[sport]?.regions?.[
                                           region
-                                        ]?.leagues?.[league]?.order ?? 999,
+                                        ]?.leagues?.[league]?.order || 999,
+                                      display:
+                                        !configState.value[sport]?.regions?.[
+                                          region
+                                        ]?.leagues?.[league]?.enabled && false
+                                          ? "none"
+                                          : "flex",
                                       // summarySports.value.config
                                       //   .find(
                                       //     (item) =>

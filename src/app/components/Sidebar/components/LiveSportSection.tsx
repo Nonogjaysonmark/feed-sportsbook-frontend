@@ -3,7 +3,7 @@ import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { isMobile } from "@/state/isMobile";
 import { MiniMatch } from "@/app/components/MatchesBoard/components/Match/MiniMatch";
 import { useState, useEffect, useMemo, useRef } from "preact/hooks";
-import { summarySportsLive } from "@/state/summarySports";
+import { configState, summarySportsLive } from "@/state/summarySports";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { useTranslate } from "@/shared/i18n/i18n";
@@ -295,97 +295,126 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                   const flagIcon = getFlagIconFromregionName(region || "");
                   if (
                     summarySportsLive.value.counts[selectedSportName]
-                      ?.regions?.[region]?.total === 0
+                      ?.regions?.[region]?.total === 0 ||
+                    (!configState.value[selectedSportName]?.regions?.[region]
+                      ?.enabled &&
+                      false)
                   )
                     return null;
-                  return Object.keys(sport[region]).map((league) => {
-                    if (
-                      summarySportsLive.value.counts[selectedSportName]
-                        ?.regions?.[region]?.leagues?.[league] === 0
-                    )
-                      return null;
+                  return (
+                    <div
+                      key={region}
+                      style={{
+                        order:
+                          configState.value[selectedSportName]?.regions?.[
+                            region
+                          ]?.order || 999,
+                      }}
+                    >
+                      {Object.keys(sport[region]).map((league) => {
+                        if (
+                          summarySportsLive.value.counts[selectedSportName]
+                            ?.regions?.[region]?.leagues?.[league] === 0 ||
+                          (!configState.value[selectedSportName]?.regions?.[
+                            region
+                          ]?.leagues?.[league]?.enabled &&
+                            false)
+                        )
+                          return null;
 
-                    return (
-                      <div
-                        key={`${region}-${league || ""}`}
-                        className={`flex flex-col px-[5px] ${!unExpandedLeagues.has(league || "") ? "pb-[5px]" : ""}`}
-                      >
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleRegion(region || "");
-                            toggleLeague(league || "");
-                          }}
-                          className={`flex items-center h-[36px] justify-between px-2 pt-2 pb-1 rounded-[4px] text-white/90 transition-colors w-full`}
-                        >
-                          <div className="flex items-center gap-[10px] min-w-0">
-                            {flagIcon ? (
-                              <img
-                                src={flagIcon}
-                                alt={region || ""}
-                                className="w-[16px] h-[16px] rounded-full shrink-0"
-                              />
-                            ) : (
-                              <div className="w-[18px] h-[12px] shrink-0" />
-                            )}
-                            <span className="flex-1 text-left truncate min-w-0">
-                              {region || ""} {league || ""}{" "}
-                              {
-                                summarySportsLive.value.counts[
-                                  selectedSportName
-                                ]?.regions?.[region]?.leagues?.[league]
-                              }
-                            </span>
-                            {/* <span className="text-white/60 pr-[10px] shrink-0">
-                              {league.matchCount || 0}
-                            </span> */}
-                          </div>
-                          <img
-                            className={`w-[24px] rounded-[4px] h-[24px] transition-all duration-300 ${
-                              !unExpandedLeagues.has(league || "")
-                                ? "-rotate-90"
-                                : "rotate-90"
-                            }`}
-                            src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-                            alt="arrow-right"
-                          />
-                        </button>
-
-                        {!unExpandedLeagues.has(league || "") && (
-                          <div className="overflow-hidden transition-all duration-300 ease-in-out">
-                            <div className="flex flex-col w-full h-full gap-2 rounded-[4px]">
-                              {summarySportsLive.value?.counts[
-                                selectedSportName
-                              ]?.regions?.[region]?.leagues?.[league] ||
-                              0 > 0 ? (
-                                Object.values(sport[region][league]).map(
-                                  (match) => {
-                                    return (
-                                      <MiniMatch
-                                        key={match.id}
-                                        selectedEventId={match.id}
-                                        marketSlug={"match-result"}
-                                        loading={loadingMatches}
-                                      />
-                                    );
-                                  },
-                                )
-                              ) : (
-                                <div className="px-2 py-2 text-white/40 text-[12px]">
-                                  No matches available
+                        return (
+                          <div
+                            key={`${region}-${league || ""}`}
+                            className={`flex flex-col px-[5px] ${!unExpandedLeagues.has(league || "") ? "pb-[5px]" : ""}`}
+                            style={{
+                              // display: configState.value[selectedSportName]
+                              //   ?.regions?.[region]?.leagues?.[league]?.enabled
+                              //   ? "flex"
+                              //   : "none",
+                              order:
+                                configState.value[selectedSportName]?.regions?.[
+                                  region
+                                ]?.leagues?.[league]?.order || 999,
+                            }}
+                          >
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleRegion(region || "");
+                                toggleLeague(league || "");
+                              }}
+                              className={`flex items-center h-[36px] justify-between px-2 pt-2 pb-1 rounded-[4px] text-white/90 transition-colors w-full`}
+                            >
+                              <div className="flex items-center gap-[10px] min-w-0">
+                                {flagIcon ? (
+                                  <img
+                                    src={flagIcon}
+                                    alt={region || ""}
+                                    className="w-[16px] h-[16px] rounded-full shrink-0"
+                                  />
+                                ) : (
+                                  <div className="w-[18px] h-[12px] shrink-0" />
+                                )}
+                                <span className="flex-1 text-left truncate min-w-0">
+                                  {region || ""} {league || ""}{" "}
                                   {
                                     summarySportsLive.value.counts[
                                       selectedSportName
                                     ]?.regions?.[region]?.leagues?.[league]
                                   }
+                                </span>
+                                {/* <span className="text-white/60 pr-[10px] shrink-0">
+                              {league.matchCount || 0}
+                            </span> */}
+                              </div>
+                              <img
+                                className={`w-[24px] rounded-[4px] h-[24px] transition-all duration-300 ${
+                                  !unExpandedLeagues.has(league || "")
+                                    ? "-rotate-90"
+                                    : "rotate-90"
+                                }`}
+                                src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
+                                alt="arrow-right"
+                              />
+                            </button>
+
+                            {!unExpandedLeagues.has(league || "") && (
+                              <div className="overflow-hidden transition-all duration-300 ease-in-out">
+                                <div className="flex flex-col w-full h-full gap-2 rounded-[4px]">
+                                  {summarySportsLive.value?.counts[
+                                    selectedSportName
+                                  ]?.regions?.[region]?.leagues?.[league] ||
+                                  0 > 0 ? (
+                                    Object.values(sport[region][league]).map(
+                                      (match) => {
+                                        return (
+                                          <MiniMatch
+                                            key={match.id}
+                                            selectedEventId={match.id}
+                                            marketSlug={"match-result"}
+                                            loading={loadingMatches}
+                                          />
+                                        );
+                                      },
+                                    )
+                                  ) : (
+                                    <div className="px-2 py-2 text-white/40 text-[12px]">
+                                      No matches available
+                                      {
+                                        summarySportsLive.value.counts[
+                                          selectedSportName
+                                        ]?.regions?.[region]?.leagues?.[league]
+                                      }
+                                    </div>
+                                  )}
                                 </div>
-                              )}
-                            </div>
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
-                    );
-                  });
+                        );
+                      })}
+                    </div>
+                  );
                 })
                 .flat()
             )}

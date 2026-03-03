@@ -546,7 +546,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
             <img
               src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
               alt="arrow-right"
-              className={`w-6 transition-transform duration-300 invert ${showDetail ? "-rotate-90" : "rotate-90"}`}
+              className={`w-6 transition-transform duration-300 ${showDetail ? "-rotate-90" : "rotate-90"}`}
             />
           </span>
         </button>

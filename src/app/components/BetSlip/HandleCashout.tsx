@@ -26,7 +26,7 @@ type PriceChangePolicy =
   | "always-ask"
   | "accept-higher-odds"
   | "accept-any-odds";
-type CashoutType = "full" | "partial";
+type CashoutType = "full";
 
 export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
   betId,
@@ -36,7 +36,8 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
 }) => {
   const { t } = useTranslate("betslip");
   const { t: tCommon } = useTranslate("common");
-  const [selectedTab, setSelectedTab] = useState<"Manual" | "Auto">("Manual");
+  const [selectedTab, setSelectedTab] = useState<"Manual">("Manual");
+  //  | "Auto"
   const [priceChangePolicy, setPriceChangePolicy] =
     useState<PriceChangePolicy>("always-ask");
   const [cashoutType, setCashoutType] = useState<CashoutType>("full");
@@ -214,13 +215,13 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
         <img
           src={`${BASE_ASSET_PUBLIC_URL}/icons/close.png`}
           alt="close"
-          className="w-3 cursor-pointer invert"
+          className="w-3 cursor-pointer"
           onClick={onClose}
         />
       </div>
 
       {/* Tabs */}
-      <div className="w-full flex items-center border-b border-white/10">
+      {/* <div className="w-full flex items-center border-b border-white/10">
         {(["Manual", "Auto"] as const).map((tab) => (
           <div
             key={tab}
@@ -236,13 +237,13 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
             </span>
           </div>
         ))}
-      </div>
+      </div> */}
 
       {/* Manual Tab Content */}
       {selectedTab === "Manual" && (
         <div className="flex flex-col gap-4 mt-4">
           {/* Price Change Policy */}
-          <div className="flex flex-col gap-2">
+          {/* <div className="flex flex-col gap-2">
             <label className="text-[12px]">{t("autoAcceptPriceChanges")}</label>
             <Select
               value={priceChangePolicy}
@@ -263,10 +264,10 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
                 </SelectItem>
               ))}
             </Select>
-          </div>
+          </div> */}
 
           {/* Cashout Type Selection */}
-          <div className="flex flex-col gap-3">
+          {/* <div className="flex flex-col gap-3">
             <label
               className={`flex items-center gap-2 cursor-pointer ${
                 cashoutType === "full" ? "text-[var(--primary-color)]" : ""
@@ -301,10 +302,10 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
               />
               <span className="text-[14px]">{t("partialCashOut")}</span>
             </label>
-          </div>
+          </div> */}
 
           {/* Partial Cashout Controls */}
-          {cashoutType === "partial" && (
+          {/* {cashoutType === "partial" && (
             <div className="flex flex-col gap-3 border-t border-white/10 pt-3">
               <input
                 type="number"
@@ -335,17 +336,19 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
                 </div>
               </div>
             </div>
-          )}
+          )} */}
 
           {/* Action Buttons */}
           <div className="flex flex-col gap-2 mt-2">
             <button
               onClick={handleManualCashout}
               disabled={
-                processing || (cashoutType === "partial" && partialAmount <= 0)
+                // processing || (cashoutType === "partial" && partialAmount <= 0)
+                processing
               }
               className={`w-full py-3 px-4 rounded-[4px] text-[14px] font-medium transition-colors ${
-                processing || (cashoutType === "partial" && partialAmount <= 0)
+                // processing || (cashoutType === "partial" && partialAmount <= 0)
+                processing
                   ? "bg-white/10  cursor-not-allowed"
                   : `bg-[var(--primary-color)] text-black ${!isMobile.value ? "hover:opacity-90" : ""}`
               }`}
@@ -363,10 +366,10 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
       )}
 
       {/* Auto Tab Content */}
-      {selectedTab === "Auto" && (
-        <div className="flex flex-col gap-4 mt-4">
-          {/* Target Value Input */}
-          <div className="flex flex-col gap-2">
+      {/* {selectedTab === "Auto" && (
+        <div className="flex flex-col gap-4 mt-4"> */}
+      {/* Target Value Input */}
+      {/* <div className="flex flex-col gap-2">
             <label className="text-[12px]">{t("ifValueReaches")}</label>
             <input
               type="number"
@@ -390,16 +393,16 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
               <span className="text-[11px] text-red-400">
                 {autoTargetError}
               </span>
-            )}
-            {/* Value Range Indicator */}
-            <div className="flex justify-between text-[10px] px-1">
+            )} */}
+      {/* Value Range Indicator */}
+      {/* <div className="flex justify-between text-[10px] px-1">
               <span>1.01</span>
               <span>{formatCurrency(cashoutOffer.availableCashout * 2)}</span>
             </div>
-          </div>
+          </div> */}
 
-          {/* Auto Cashout Type Selection */}
-          <div className="flex flex-col gap-3">
+      {/* Auto Cashout Type Selection */}
+      {/* <div className="flex flex-col gap-3">
             <label
               className={`flex items-center gap-2 cursor-pointer ${
                 !autoIsPartial ? "text-[var(--primary-color)]" : ""
@@ -431,10 +434,10 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
               />
               <span className="text-[14px]">{t("partialCashOut")}</span>
             </label>
-          </div>
+          </div> */}
 
-          {/* Partial Percentage for Auto */}
-          {autoIsPartial && (
+      {/* Partial Percentage for Auto */}
+      {/* {autoIsPartial && (
             <div className="flex flex-col gap-2">
               <label className="text-[12px]">{t("partialPercentage")}</label>
               <input
@@ -453,10 +456,10 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
                 step={0.01}
               />
             </div>
-          )}
+          )} */}
 
-          {/* Action Buttons */}
-          <div className="flex flex-col gap-2 mt-2">
+      {/* Action Buttons */}
+      {/* <div className="flex flex-col gap-2 mt-2">
             <button
               onClick={handleCreateAutoRule}
               disabled={processing || !autoTargetValue || autoTargetValue <= 0}
@@ -476,7 +479,7 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
             </button>
           </div>
         </div>
-      )}
+      )} */}
     </div>
   );
 };

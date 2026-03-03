@@ -90,7 +90,10 @@ export const Sidebar: FunctionComponent = () => {
         apiGetLiveSidebar(),
       ]);
       summarySports.value = res1;
+      summarySports.value = { ...summarySports.value };
       summarySportsLive.value = res2;
+      summarySportsLive.value = { ...summarySportsLive.value };
+      console.log("summarylive", summarySportsLive.value);
     } catch (error) {
       console.error("Error fetching summary or oders:", error);
     } finally {

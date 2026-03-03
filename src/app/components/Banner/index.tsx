@@ -164,6 +164,8 @@ export const EmblaBanner = () => {
                         <Market
                           eventId={event.id}
                           marketId={selectedMarket.id}
+                          single={true}
+                          theme="dark"
                         />
                       )}
                     </div>

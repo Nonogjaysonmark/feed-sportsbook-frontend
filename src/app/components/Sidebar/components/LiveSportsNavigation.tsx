@@ -4,7 +4,6 @@ import { useEffect, useState } from "preact/hooks";
 import { isMobile } from "@/state/isMobile";
 import { LiveSportSection } from "@/app/components/Sidebar/components/LiveSportSection";
 import { useRouteParams } from "@/hooks/useRotueParams";
-import slugify from "slugify";
 
 interface LiveSportsNavigationProps {
   selectedSport?: string;
@@ -58,7 +57,9 @@ export const LiveSportsNavigation: FunctionComponent<
             className="flex w-full"
             key={sport}
             style={{
-              order: configState.value[sport]?.order ?? 999,
+              order: configState.value[sport]?.order || 999,
+              display:
+                !configState.value[sport]?.enabled && false ? "none" : "flex",
               // summarySportsLive.value.config.find(
               //   (item) =>
               //     item.sportSlug === slugify(sport, { lower: true, trim: true, strict: true }),
