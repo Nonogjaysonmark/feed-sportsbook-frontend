@@ -100,13 +100,13 @@ export const EmblaBanner = () => {
   // helper to normalize different market wrappers to the raw market object
 
   const getSelectedMarket = (event: tEventModel) => {
-    return (
-      Object.values(event.markets || {})?.find(
-        (market: Signal<tMarketModel>) =>
-          market.value.name.toLowerCase().includes("winner") ||
-          market.value.name.toLowerCase().includes("match result"),
-      )?.value || event.markets?.[0]?.value
-    );
+    const markets = Object.values(event?.markets ?? {});
+    const preferred = markets.find((m) => {
+      const n = m.value.name.toLowerCase();
+      return n.includes("winner") || n.includes("match result");
+    });
+
+    return preferred?.value ?? markets[0]?.value;
   };
 
   // Get winner market (usually the first market)
@@ -114,7 +114,7 @@ export const EmblaBanner = () => {
   // If events list can be empty, protect modulo
   const events = Object.values(popularMatchesState.value)
     .flatMap((eventIds) =>
-      eventIds.map((eventId) => storeState.value[eventId]?.value.id),
+      eventIds.map((eventId) => storeState.value[eventId]?.value?.id),
     )
     .filter(
       (id) =>
@@ -127,13 +127,14 @@ export const EmblaBanner = () => {
         <div class="embla__container">
           {slides.map((slide, index) => {
             const eventId = events.length ? events[index % events.length] : 1;
-            const event = storeState.value[eventId]?.value;
-            const homeTeam = event?.participants?.[0]?.name || "Home";
-            const awayTeam = event?.participants?.[1]?.name || "Away";
-            const eventTime = formatEventTime(event);
-            const eventDateLabel = formatEventDate(event);
+            const event = storeState.value[eventId];
+            const homeTeam = event?.value.participants?.[0]?.name || "Home";
+            const awayTeam = event?.value.participants?.[1]?.name || "Away";
+            const eventTime = formatEventTime(event?.value);
+            const eventDateLabel = formatEventDate(event?.value);
 
-            const selectedMarket = event ? getSelectedMarket(event) : undefined;
+            const selectedMarket = getSelectedMarket(event?.value);
+            console.log("selectedMarket", selectedMarket);
 
             return (
               <div key={slide.id} class="embla__slide">
@@ -162,7 +163,7 @@ export const EmblaBanner = () => {
                     <div className="w-full flex items-center justify-center gap-1 mb-1">
                       {selectedMarket && (
                         <Market
-                          eventId={event.id}
+                          eventId={event?.value?.id}
                           marketId={selectedMarket.id}
                           single={true}
                           theme="dark"

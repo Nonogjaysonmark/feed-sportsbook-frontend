@@ -55,7 +55,9 @@
     "special": "خاص",
     "specials": "رهانات خاصة",
     "sport": "الرياضة",
-    "live-betting": "الرهان المباشر"
+    "live-betting": "الرهان المباشر",
+    "my-bets": "رهاناتي",
+    "menu": "القائمة"
   },
   "sidebar": {
     "searchPlaceholder": "ابحث عن مسابقة أو فريق",

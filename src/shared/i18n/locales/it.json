@@ -55,7 +55,9 @@
     "special": "Speciale",
     "specials": "Scommesse speciali",
     "sport": "Sport",
-    "live-betting": "Scommesse live"
+    "live-betting": "Scommesse live",
+    "my-bets": "Le mie scommesse",
+    "menu": "Menu"
   },
   "sidebar": {
     "searchPlaceholder": "Cerca competizione o squadra",

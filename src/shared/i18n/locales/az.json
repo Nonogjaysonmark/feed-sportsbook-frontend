@@ -55,7 +55,9 @@
     "special": "Xüsusi",
     "specials": "Xüsusi mərclər",
     "sport": "İdman",
-    "live-betting": "Canlı mərc"
+    "live-betting": "Canlı mərc",
+    "my-bets": "Mənim mərclərim",
+    "menu": "Menü"
   },
   "sidebar": {
     "searchPlaceholder": "Yarış və ya komanda axtar",

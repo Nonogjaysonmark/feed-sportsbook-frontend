@@ -55,7 +55,9 @@
     "special": "ویژه",
     "specials": "شرط‌های ویژه",
     "sport": "ورزش",
-    "live-betting": "شرط زنده"
+    "live-betting": "شرط زنده",
+    "my-bets": "شرط‌های من",
+    "menu": "منو"
   },
   "sidebar": {
     "searchPlaceholder": "جستجوی مسابقه یا تیم",

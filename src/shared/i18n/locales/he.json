@@ -55,7 +55,9 @@
     "special": "מיוחד",
     "specials": "הימורים מיוחדים",
     "sport": "ספורט",
-    "live-betting": "הימורים בשידור חי"
+    "live-betting": "הימורים בשידור חי",
+    "my-bets": "הימורים שלי",
+    "menu": "התפריט"
   },
   "sidebar": {
     "searchPlaceholder": "חפש תחרות או קבוצה",

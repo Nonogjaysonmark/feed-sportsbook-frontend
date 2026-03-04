@@ -43,13 +43,14 @@ export const TabList: FunctionComponent = () => {
 
   return (
     <div>
-      <nav className="relative flex w-full min-h-[64px] items-center gap-8 px-4 bg-[var(--sub-element-secondary-dark)]">
-        <img
+      <nav className="relative flex w-full min-h-[64px] items-center justify-center gap-8 px-4 bg-[var(--sub-element-secondary-dark)]">
+        {/* <img
           className="h-full items-center object-cover"
           src={`${BASE_ASSET_PUBLIC_URL}/logo/stoiximan-logo.png`}
           alt="Logo"
-        />
+        /> */}
         {/* <span className="px-[54px]"/> */}
+        {/* <div className="flex flex-1 items-center gap-8 justify-center"> */}
         {tabs.map((tab) => {
           const active = isActive(tab.key);
           return (
@@ -57,6 +58,10 @@ export const TabList: FunctionComponent = () => {
               key={tab.id}
               onClick={(e) => {
                 onClickLinkButton(e, tab.route);
+                if (isMobile.value) {
+                  isOpenedSidebar.value = false;
+                  isOpenedMyBet.value = false;
+                }
               }}
               className={`relative h-full text-[12px] text-[#FFFFFF] uppercase font-medium transition-colors cursor-pointer
                 ${active ? "font-bold" : ""}
@@ -69,40 +74,43 @@ export const TabList: FunctionComponent = () => {
             </div>
           );
         })}
-        <div className="flex flex-1 items-center gap-4 justify-end">
-          <button
-            className="flex md:hidden items-center justify-end h-full py-1"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (isMobile.value) {
-                isOpenedSidebar.value = false;
-                isOpenedMyBet.value = !isOpenedMyBet.value;
-              }
-            }}
-          >
-            <img
+        {/* </div> */}
+        {/* <div className="flex items-center gap-4 justify-end"> */}
+        <button
+          className={`flex md:hidden h-full text-[12px] text-[#FFFFFF] uppercase font-medium transition-colors cursor-pointer`}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (isMobile.value) {
+              isOpenedSidebar.value = false;
+              isOpenedMyBet.value = !isOpenedMyBet.value;
+            }
+          }}
+        >
+          {/* <img
               src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/column.png`}
               alt="menu"
               className="w-5 min-w-5 object-contain brightness-0 invert cursor-pointer"
-            />
-          </button>
-          <button
-            className="flex md:hidden items-center justify-end h-full py-1"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (isMobile.value) {
-                isOpenedMyBet.value = false;
-                isOpenedSidebar.value = !isOpenedSidebar.value;
-              }
-            }}
-          >
-            <img
+            /> */}
+          {t("my-bets")}
+        </button>
+        <button
+          className={`flex md:hidden h-full text-[12px] text-[#FFFFFF] uppercase font-medium transition-colors cursor-pointer`}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (isMobile.value) {
+              isOpenedMyBet.value = false;
+              isOpenedSidebar.value = !isOpenedSidebar.value;
+            }
+          }}
+        >
+          {/* <img
               src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/menu.png`}
               alt="menu"
               className="w-5 min-w-5  object-contain invert cursor-pointer"
-            />
-          </button>
-        </div>
+            /> */}
+          {t("menu")}
+        </button>
+        {/* </div> */}
       </nav>
       {/* <div className="h-px bg-[#808080]" /> */}
     </div>

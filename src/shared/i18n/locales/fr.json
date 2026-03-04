@@ -55,7 +55,9 @@
     "special": "Spécial",
     "specials": "Paris spéciaux",
     "sport": "Sport",
-    "live-betting": "Paris en direct"
+    "live-betting": "Paris en direct",
+    "my-bets": "Mes paris",
+    "menu": "Menu"
   },
   "sidebar": {
     "searchPlaceholder": "Rechercher une compétition ou une équipe",

@@ -55,7 +55,9 @@
     "liveBetting": "Live Betting",
     "betting": "Betting",
     "special": "Special",
-    "specials": "Specials"
+    "specials": "Specials",
+    "my-bets": "My Bets",
+    "menu": "Menu"
   },
   "sidebar": {
     "searchPlaceholder": "Search for a competition or team",

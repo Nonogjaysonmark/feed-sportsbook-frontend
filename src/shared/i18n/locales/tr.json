@@ -55,7 +55,9 @@
     "special": "Özel",
     "specials": "Özel Bahisler",
     "sport": "Spor",
-    "live-betting": "Canlı Bahis"
+    "live-betting": "Canlı Bahis",
+    "my-bets": "Bahislerim",
+    "menu": "Menü"
   },
   "sidebar": {
     "searchPlaceholder": "Yarışma veya takım ara",
