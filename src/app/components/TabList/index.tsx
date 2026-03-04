@@ -75,6 +75,7 @@ export const TabList: FunctionComponent = () => {
             onClick={(e) => {
               e.stopPropagation();
               if (isMobile.value) {
+                isOpenedSidebar.value = false;
                 isOpenedMyBet.value = !isOpenedMyBet.value;
               }
             }}
@@ -90,6 +91,7 @@ export const TabList: FunctionComponent = () => {
             onClick={(e) => {
               e.stopPropagation();
               if (isMobile.value) {
+                isOpenedMyBet.value = false;
                 isOpenedSidebar.value = !isOpenedSidebar.value;
               }
             }}

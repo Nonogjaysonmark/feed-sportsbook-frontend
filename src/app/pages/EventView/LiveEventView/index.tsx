@@ -5,6 +5,7 @@ import { FunctionComponent } from "preact";
 import { RightSidebar } from "../../RightSidebar";
 import { LiveMatchesPanel } from "@/app/components/Specials/LiveMatchesPanel";
 import { isMobile } from "@/state/isMobile";
+import { isOpenedMyBet } from "@/state/betState";
 
 export const LiveEventView: FunctionComponent = () => {
   const { eventId } = useRouteParams();
@@ -19,7 +20,12 @@ export const LiveEventView: FunctionComponent = () => {
       <div className="flex w-full h-full overflow-hidden">
         {eventId ? <MarketsBoard /> : <LiveMatchesPanel />}
       </div>
-      <div className="hidden md:flex flex-col h-screen shrink-0 w-[480px] mt-2 mx-2 sticky top-0">
+      <div
+        className="absolute min-h-screen h-full z-[25] bottom-[70px] top-0 left-1 right-1 flex flex-col md:h-screen md:shrink-0 md:w-[480px] md:mt-2 md:mx-2 md:sticky md:top-0"
+        style={{
+          display: isOpenedMyBet.value ? "flex" : "none",
+        }}
+      >
         <RightSidebar />
       </div>
     </div>

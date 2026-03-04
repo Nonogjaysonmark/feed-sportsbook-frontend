@@ -3,6 +3,7 @@ import { signal } from "@preact/signals";
 import { BetSelection } from "@/shared/utils/EventsUtils";
 import { BetItemType } from "@/shared/utils/bet";
 import { CashoutOfferResponse } from "@/api/bet/cashout";
+import { isMobile } from "@/state/isMobile";
 
 export const balance = signal<number>(0);
 export const currency = signal<string>("USD");
@@ -23,7 +24,7 @@ export const selectedBetslipTab = signal<"bet-slip" | "my-bet">("bet-slip");
 
 export const isBonusInfoOpen = signal<boolean>(false);
 
-export const isOpenedMyBet = signal<boolean>(true);
+export const isOpenedMyBet = signal<boolean>(isMobile.value ? false : true);
 
 export const isBuilding = signal<boolean>(false);
 

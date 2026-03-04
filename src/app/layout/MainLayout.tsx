@@ -12,6 +12,7 @@ import {
   multipleBetAmount,
   myBetsState,
   buildingBetAmount,
+  isOpenedMyBet,
 } from "@/state/betState";
 import { betSlipExpanded } from "@/shared/utils/BetSlipExpanded";
 // import { RepeatConfirmDialog } from "@/app/components/BetSlip/RepeatConfirmDialog";
@@ -283,6 +284,14 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
     if (willBeDeletedEventIds.value)
       delete storeState.value[willBeDeletedEventIds.value];
   }, [eventId]);
+
+  useEffect(() => {
+    if (isMobile.value) {
+      isOpenedMyBet.value = false;
+    } else {
+      isOpenedMyBet.value = true;
+    }
+  }, [isMobile.value]);
 
   return (
     <div

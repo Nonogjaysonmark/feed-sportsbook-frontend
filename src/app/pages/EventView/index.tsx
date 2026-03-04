@@ -36,8 +36,9 @@ export const EventView: FunctionComponent = () => {
                 <div className="flex w-full md:max-w-[calc(100%-320px)] h-full shrink-0">
                   <SwitchMachesBoard />
                 </div>
+                {console.log("isOpenedMyBet", isOpenedMyBet.value)}
                 <div
-                  className="absolute h-full z-[25] bottom-[70px] top-0 left-1 right-1 flex flex-col md:h-screen md:shrink-0 md:w-[320px] md:mt-2 md:mx-2 md:sticky md:top-0"
+                  className="absolute min-h-screen h-full z-[25] bottom-[70px] top-0 left-1 right-1 flex flex-col md:h-screen md:shrink-0 md:w-[320px] md:mt-2 md:mx-2 md:sticky md:top-0"
                   style={{
                     display: isOpenedMyBet.value ? "flex" : "none",
                   }}

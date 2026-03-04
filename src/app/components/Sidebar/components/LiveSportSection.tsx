@@ -12,6 +12,7 @@ import { apiGetMatches } from "@/api/apiGetMatches";
 import { storeState, willBeDeletedEventIds } from "@/state/storeState";
 import { set } from "date-fns";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
+import { computed } from "@preact/signals";
 
 interface LiveSportSectionProps {
   selectedSportName: string;
@@ -28,8 +29,10 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
 }) => {
   const { t: tCommon } = useTranslate("common");
   const { sportName } = useRouteParams();
-  const sport = summarySportsLive.value.data?.[selectedSportName] || {};
-  const selectedMarkets = sport?.selectedMarkets || [];
+  const sport = computed(
+    () => summarySportsLive.value.data?.[selectedSportName] || {},
+  );
+  const selectedMarkets = computed(() => sport.value?.selectedMarkets || []);
   const [expandedRegions, setExpandedRegions] = useState<Set<string>>(
     new Set([]),
   );
@@ -205,7 +208,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
             <span className="flex-1 text-left">{selectedSportName}</span>
             {
               <span className="text-white/60  pr-[10px]">
-                {sport?.matchCount}
+                {sport.value?.matchCount}
               </span>
             }
           </div>
@@ -284,13 +287,13 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
           </div> */}
 
           <div className="flex flex-col mt-1 rounded-[4px]">
-            {Object.keys(sport).length === 0 ? (
+            {Object.keys(sport.value).length === 0 ? (
               <div className="px-2 py-2 text-white/40 ">
                 {tCommon("noDataAvailable")}
               </div>
             ) : (
               // Original flat structure (region-competition combined)
-              Object.keys(sport)
+              Object.keys(sport.value)
                 ?.map((region) => {
                   const flagIcon = getFlagIconFromregionName(region || "");
                   if (
@@ -310,7 +313,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                           ]?.order || 999,
                       }}
                     >
-                      {Object.keys(sport[region]).map((league) => {
+                      {Object.keys(sport.value[region]).map((league) => {
                         if (
                           summarySportsLive.value.counts[selectedSportName]
                             ?.regions?.[region]?.leagues?.[league] === 0 ||
@@ -383,18 +386,21 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                                     selectedSportName
                                   ]?.regions?.[region]?.leagues?.[league] ||
                                   0 > 0 ? (
-                                    Object.values(sport[region][league]).map(
-                                      (match) => {
-                                        return (
+                                    Object.values(
+                                      sport.value[region]?.[league] || {},
+                                    ).map((match) => {
+                                      return (
+                                        <>
+                                          {match.id}
                                           <MiniMatch
                                             key={match.id}
                                             selectedEventId={match.id}
                                             marketSlug={"match-result"}
                                             loading={loadingMatches}
                                           />
-                                        );
-                                      },
-                                    )
+                                        </>
+                                      );
+                                    })
                                   ) : (
                                     <div className="px-2 py-2 text-white/40 text-[12px]">
                                       No matches available
