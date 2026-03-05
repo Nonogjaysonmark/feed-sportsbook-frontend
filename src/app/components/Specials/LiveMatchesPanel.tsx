@@ -75,7 +75,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
         if (pageName === "live") {
           const promises = Object.keys(
             summarySportsLive.value.data?.[selectedSport] || {},
-          ).flatMap((r) => {
+          ).flatMap(async (r) => {
             const eventIds = Object.keys(
               summarySportsLive.value.data?.[selectedSport]?.[r] || {},
             )?.flatMap(
@@ -92,28 +92,51 @@ export const LiveMatchesPanel: FunctionComponent = () => {
             );
             if (eventIds.length === 0) return [];
             pendingDeleteRef.current.push(...eventIds);
-            return apiGetMatches(eventIds || []).then((res) => ({
-              events: res,
-            }));
-          });
-          const results = await Promise.all(promises);
-          if (cancelled) return;
-          results.forEach(({ events }) => {
-            events.forEach((event) => {
+            // return apiGetMatches(eventIds || []).then((res) => ({
+            //   events: res,
+            // }));
+            const res = await apiGetMatches(eventIds || []);
+            if (!res?.length) {
+              summarySportsLive.value.counts = {
+                ...summarySportsLive.value.counts,
+                [selectedSport]: {
+                  ...summarySportsLive.value.counts[selectedSport],
+                  regions: {
+                    ...summarySportsLive.value.counts[selectedSport]?.regions,
+                    [r]: {
+                      total: 0,
+                      leagues: {},
+                    },
+                  },
+                },
+              };
+            }
+            for (const event of res) {
               storeEvent({
                 ...event,
                 ...eventsTemp[event.id],
                 sport: selectedSport,
               });
-            });
+            }
           });
+          await Promise.all(promises);
+          if (cancelled) return;
+          // results.forEach(({ events }) => {
+          //   events.forEach((event) => {
+          //     storeEvent({
+          //       ...event,
+          //       ...eventsTemp[event.id],
+          //       sport: selectedSport,
+          //     });
+          //   });
+          // });
         } else {
           const promises = Object.keys(
             summarySportsLive.value.data?.[selectedSport] ?? {},
           )
             .filter((r) => r !== "Esoccer")
             .slice(0, 2)
-            .flatMap((r) => {
+            .flatMap(async (r) => {
               const eventIds =
                 Object.keys(summarySportsLive.value.data?.[selectedSport]?.[r])
                   ?.slice(0, 2)
@@ -130,21 +153,43 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                   ) || [];
               if (eventIds.length === 0) return [];
               pendingDeleteRef.current.push(...eventIds);
-              return apiGetMatches(eventIds || []).then((res) => ({
-                events: res,
-              }));
+              const res = await apiGetMatches(eventIds || []);
+              if (!res?.length) {
+                summarySportsLive.value.counts = {
+                  ...summarySportsLive.value.counts,
+                  [selectedSport]: {
+                    ...summarySportsLive.value.counts[selectedSport],
+                    regions: {
+                      ...summarySportsLive.value.counts[selectedSport]?.regions,
+                      [r]: {
+                        total: 0,
+                        leagues: {},
+                      },
+                    },
+                  },
+                };
+                console.log(
+                  "No events found for region:",
+                  summarySportsLive.value.counts[selectedSport]?.regions,
+                );
+              }
+              for (const event of res) {
+                storeEvent({
+                  ...event,
+                  ...eventsTemp[event.id],
+                  sport: selectedSport,
+                });
+              }
+              for (const event of res) {
+                storeEvent({
+                  ...event,
+                  ...eventsTemp[event.id],
+                  sport: selectedSport,
+                });
+              }
             });
-          const results = await Promise.all(promises);
-          // if (cancelled) return;
-          results.forEach(({ events }) => {
-            events.forEach((event) => {
-              storeEvent({
-                ...event,
-                ...eventsTemp[event.id],
-                sport: selectedSport,
-              });
-            });
-          });
+          await Promise.all(promises);
+          if (cancelled) return;
         }
         setLoadedAll(true);
         loadedAllMatches.value = true;
@@ -343,6 +388,8 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                     ?.slice(0, 2)
                     .map((league) => {
                       if (
+                        summarySportsLive.value.counts[selectedSport]
+                          ?.regions?.[region]?.total === 0 ||
                         summarySportsLive.value.counts[selectedSport]
                           ?.regions?.[region]?.leagues?.[league] === 0
                       )
