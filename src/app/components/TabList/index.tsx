@@ -37,13 +37,19 @@ export const TabList: FunctionComponent = () => {
   ];
 
   const isActive = (key: string) => {
+    if (isMobile.value && isOpenedMyBet.value) {
+      return key === "my-bets";
+    }
+    if (isMobile.value && isOpenedSidebar.value) {
+      return key === "menu";
+    }
     if (location === "/" && key === "pre-match") return true;
     return pageName === key;
   };
 
   return (
     <div>
-      <nav className="relative flex w-full min-h-[64px] items-center justify-center gap-8 px-4 bg-[var(--sub-element-secondary-dark)]">
+      <nav className="relative flex w-full min-h-[64px] items-center justify-center gap-10 px-4 bg-[var(--sub-element-secondary-dark)]">
         {/* <img
           className="h-full items-center object-cover"
           src={`${BASE_ASSET_PUBLIC_URL}/logo/stoiximan-logo.png`}
@@ -77,7 +83,7 @@ export const TabList: FunctionComponent = () => {
         {/* </div> */}
         {/* <div className="flex items-center gap-4 justify-end"> */}
         <button
-          className={`flex md:hidden h-full text-[12px] text-[#FFFFFF] uppercase font-medium transition-colors cursor-pointer`}
+          className={`relative flex md:hidden h-full text-[12px] text-[#FFFFFF] uppercase ${isActive("my-bets") ? "font-bold" : ""} transition-colors cursor-pointer`}
           onClick={(e) => {
             e.stopPropagation();
             if (isMobile.value) {
@@ -92,9 +98,12 @@ export const TabList: FunctionComponent = () => {
               className="w-5 min-w-5 object-contain brightness-0 invert cursor-pointer"
             /> */}
           {t("my-bets")}
+          {isActive("my-bets") && (
+            <div className="absolute -bottom-[24px] left-0 right-0 h-[4px] rounded-t-[2px] bg-[var(--primary-color)]" />
+          )}
         </button>
         <button
-          className={`flex md:hidden h-full text-[12px] text-[#FFFFFF] uppercase font-medium transition-colors cursor-pointer`}
+          className={`relative flex md:hidden h-full text-[12px] text-[#FFFFFF] uppercase ${isActive("menu") ? "font-bold" : ""} transition-colors cursor-pointer`}
           onClick={(e) => {
             e.stopPropagation();
             if (isMobile.value) {
@@ -109,6 +118,9 @@ export const TabList: FunctionComponent = () => {
               className="w-5 min-w-5  object-contain invert cursor-pointer"
             /> */}
           {t("menu")}
+          {isActive("menu") && (
+            <div className="absolute -bottom-[24px] left-0 right-0 h-[4px] rounded-t-[2px] bg-[var(--primary-color)]" />
+          )}
         </button>
         {/* </div> */}
       </nav>

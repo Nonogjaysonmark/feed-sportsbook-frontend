@@ -209,7 +209,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
               className={`w-[12px] h-[12px] object-contain cursor-pointer ${pageName === "live" && "hidden"}`}
               alt="arrow"
               onClick={() => {
-                if (pageName === "live") {
+                if (pageName !== "live") {
                   setLocation("/event-view/live");
                 }
               }}

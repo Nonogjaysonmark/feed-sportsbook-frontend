@@ -7,7 +7,7 @@ export const StateScoreBoard: FunctionComponent = () => {
   const { sportName, eventId } = useRouteParams();
   return (
     <div className="w-full">
-      <div className="relative w-full aspect-[5/4]">
+      <div className="relative w-full aspect-[4/4]">
         {/* <iframe
         src={`https://sportradar.softo.io/?score_card_id=${stateScoreBoardId.value}&auth=m26tw4j7aufp0ssakg8my9sxnw7r6cuhebvpp1mfpblqyThHdw`}
         className="w-full md:h-[480px] md:min-h-[480px]"

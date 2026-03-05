@@ -7,6 +7,7 @@ import { createShadowRootIfNeeded, getContainerElement } from "./host";
 import { registerIconLibrary } from "@shoelace-style/shoelace";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { initThemeColors } from "./theme";
+import { initToast } from "@/shared/toast";
 
 export interface BannerBetslipConfig {
   name: string;
@@ -141,6 +142,7 @@ export function initSportsbookApp(
   applyThemeEditorData(rootNode, themeEditorData);
   injectCustomStyles(rootNode, customStyles);
   initThemeColors(rootNode as ShadowRoot | Document);
+  initToast(rootNode);
 
   const i18n = createI18nStore(lang);
 

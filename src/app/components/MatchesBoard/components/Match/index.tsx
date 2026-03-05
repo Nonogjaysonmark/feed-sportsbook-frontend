@@ -86,8 +86,8 @@ export const Match: FunctionComponent<MatchProps> = ({
               m.name?.toLocaleLowerCase().includes("handicap") &&
               !m.name?.toLocaleLowerCase().includes("3-")),
         )?.id ||
-        markets?.[0]?.id ||
-        // (allowAutoSelect ? markets?.[0]?.id : "") ||
+        // markets?.[0]?.id ||
+        (allowAutoSelect ? markets?.[0]?.id : "") ||
         ""
       );
     } else {
@@ -104,8 +104,8 @@ export const Match: FunctionComponent<MatchProps> = ({
               m.name?.toLocaleLowerCase().includes("handicap") &&
               !m.name?.toLocaleLowerCase().includes("3-")),
         )?.id ||
-        markets?.[0]?.id ||
-        // (allowAutoSelect ? markets?.[0]?.id : undefined) ||
+        // markets?.[0]?.id ||
+        (allowAutoSelect ? markets?.[0]?.id : "") ||
         ""
       );
     }

@@ -456,7 +456,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
               <div className="flex flex-col text-[11px]">
                 <span>{t(bet.betType)}</span>
                 <div className="flex items-center gap-1">
-                  <span>ID: {bet.betId}</span>
+                  <span>ID: {bet.betId.split("_")[1] || bet.betId}</span>
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/icons/save.png`}
                     alt={t("copy")}
