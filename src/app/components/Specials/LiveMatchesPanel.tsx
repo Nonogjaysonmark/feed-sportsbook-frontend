@@ -168,10 +168,6 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                     },
                   },
                 };
-                console.log(
-                  "No events found for region:",
-                  summarySportsLive.value.counts[selectedSport]?.regions,
-                );
               }
               for (const event of res) {
                 storeEvent({

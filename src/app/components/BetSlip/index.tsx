@@ -374,7 +374,6 @@ export const BetSlip: FunctionComponent = () => {
 
         try {
           const response = await sendBetRequestCybet(placeBetRequest);
-          console.log("response--------", response);
           // Check if response has error property
           if (response && (response as any).error) {
             notify(

@@ -9,8 +9,6 @@ import { apiGetFeaturedMatches } from "@/api/special-matches/apiGetFeaturedMatch
 import { SportsList } from "../SportsList";
 import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
-import { storeState } from "@/state/storeState";
-import { loadedAllMatches } from "@/state/loadedAllMatches";
 import { popularMatchesState } from "@/state/eventState";
 const marketSelectOptions = ["winner", "total", "handicap"];
 

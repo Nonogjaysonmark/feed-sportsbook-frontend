@@ -31,6 +31,7 @@ import { MarketStatus, Odd, OddStatus } from "@/shared/utils/types";
 import { summarySports, summarySportsLive } from "@/state/summarySports";
 import { Signal } from "@preact/signals";
 import { tOdd } from "@/types/tEvent";
+import { Search } from "../components/Search";
 
 interface MainLayoutProps {
   children: JSX.Element | JSX.Element[];
@@ -202,15 +203,7 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
               regionCounts.total -= 1;
               const leagueCount = regionCounts.leagues?.[prev.league];
               if (leagueCount) {
-                console.log("leagueCount", prev.league, leagueCount);
                 regionCounts.leagues[prev.league] -= 1;
-                console.log(
-                  "leagueCount",
-                  prev.league,
-                  summarySportsLive.value.counts[prev.sport].regions?.[
-                    prev.region
-                  ].leagues?.[prev.league],
-                );
               }
             }
           }
@@ -306,6 +299,7 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
         {children}
         <BonusInfoDialog />
         <MyBet />
+        <Search />
         {/* <RepeatConfirmDialog /> */}
       </div>
     </div>

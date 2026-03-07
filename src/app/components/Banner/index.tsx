@@ -134,7 +134,6 @@ export const EmblaBanner = () => {
             const eventDateLabel = formatEventDate(event?.value);
 
             const selectedMarket = getSelectedMarket(event?.value);
-            console.log("selectedMarket", selectedMarket);
 
             return (
               <div key={slide.id} class="embla__slide">

@@ -66,7 +66,6 @@ export const Sidebar: FunctionComponent = () => {
         summarySports.value = res1;
         summarySportsLive.value = res2;
         configState.value = configRes;
-        console.log(configState.value);
         setLoading(false);
         const timeOut = setTimeout(() => {
           loadedAllMatches.value = true;
@@ -93,7 +92,6 @@ export const Sidebar: FunctionComponent = () => {
       summarySports.value = { ...summarySports.value };
       summarySportsLive.value = res2;
       summarySportsLive.value = { ...summarySportsLive.value };
-      console.log("summarylive", summarySportsLive.value);
     } catch (error) {
       console.error("Error fetching summary or oders:", error);
     } finally {

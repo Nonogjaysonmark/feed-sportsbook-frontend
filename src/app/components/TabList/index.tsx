@@ -7,6 +7,7 @@ import { useRouteParams } from "@/hooks/useRotueParams";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { isOpenedSidebar } from "@/state/isOpenedSidebar";
 import { isOpenedMyBet } from "@/state/betState";
+import { showSearchState } from "@/state/showSearchState";
 
 export const TabList: FunctionComponent = () => {
   const [location, setLocation] = useLocation();
@@ -80,6 +81,7 @@ export const TabList: FunctionComponent = () => {
             </div>
           );
         })}
+
         {/* </div> */}
         {/* <div className="flex items-center gap-4 justify-end"> */}
         <button
@@ -123,6 +125,16 @@ export const TabList: FunctionComponent = () => {
           )}
         </button>
         {/* </div> */}
+        <button
+          className={`relative flex h-full text-[12px] text-[#FFFFFF] uppercase ${isActive("search") ? "font-bold" : ""} transition-colors cursor-pointer`}
+          onClick={() => (showSearchState.value = !showSearchState.value)}
+        >
+          <img
+            src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/menu.png`}
+            alt="search"
+            className="w-5 min-w-5 object-contain brightness-0 invert cursor-pointer"
+          />
+        </button>
       </nav>
       {/* <div className="h-px bg-[#808080]" /> */}
     </div>
