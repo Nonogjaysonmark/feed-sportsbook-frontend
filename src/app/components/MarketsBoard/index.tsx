@@ -62,7 +62,7 @@ export const MarketsBoard: FunctionComponent = () => {
     tMarketModel[]
   >([]);
   const inFlight = useRef(false);
-  const theme = pageName === "live" ? "dark" : "light";
+  const theme = "dark";
   const clockRef = useRef<HTMLSpanElement>(null);
 
   const eventData = eventId

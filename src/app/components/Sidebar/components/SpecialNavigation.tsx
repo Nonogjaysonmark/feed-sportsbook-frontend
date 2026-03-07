@@ -201,7 +201,7 @@ export const SpecialNavigation: FunctionComponent<
                                 >
                                   <img
                                     src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${sport}.png`}
-                                    className={`w-[24px] grayscale-100 ${baseTheme === "light" ? "" : "invert"}`}
+                                    className={`w-[24px] ${baseTheme === "light" ? "" : "brightness-0 invert"}`}
                                   />
                                   <div className="flex flex-1 flex-col">
                                     <span className="flex-1 text-left text-[var(--text-primary-color)]">

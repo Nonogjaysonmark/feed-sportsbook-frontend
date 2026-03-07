@@ -157,7 +157,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                                 configState.value[sport]?.regions?.[region]
                                   ?.order || 999,
                               display:
-                                !configState.value[sport]?.regions?.[region]
+                                configState.value[sport]?.regions?.[region]
                                   ?.enabled === false
                                   ? "none"
                                   : "flex",
@@ -183,14 +183,21 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                             }}
                           >
                             <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleRegion(mergedRegionKey);
-                              }}
                               className={`flex items-center font-bold h-[34px] pl-[10px] pr-[5px] cursor-pointer justify-between py-2 rounded-[4px] transition-colors w-full md:hover:bg-white/5`}
                             >
                               <div className="flex items-center gap-2 flex-1">
-                                <span className="flex-1 text-left">
+                                <span
+                                  className="flex-1 text-left"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    linkButtonOnClick(
+                                      e,
+                                      `/event-view/pre-match/${sport}/${region}`,
+                                      setLocation,
+                                    );
+                                    toggleRegion(mergedRegionKey);
+                                  }}
+                                >
                                   {region || ""}
                                 </span>
                                 {/* <span className="pr-[10px]">
@@ -203,6 +210,10 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                                 className={`w-[24px] rounded-[4px] h-[24px] ${baseTheme === "light" ? "invert" : ""} transition-all duration-300 ${
                                   isRegionExpanded ? "-rotate-90" : "rotate-90"
                                 }`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleRegion(mergedRegionKey);
+                                }}
                               />
                             </button>
 
@@ -244,7 +255,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                                           region
                                         ]?.leagues?.[league]?.order || 999,
                                       display:
-                                        !configState.value[sport]?.regions?.[
+                                        configState.value[sport]?.regions?.[
                                           region
                                         ]?.leagues?.[league]?.enabled === false
                                           ? "none"

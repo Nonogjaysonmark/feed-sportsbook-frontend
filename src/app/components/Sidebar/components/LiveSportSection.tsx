@@ -299,7 +299,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                   if (
                     summarySportsLive.value.counts[selectedSportName]
                       ?.regions?.[region]?.total === 0 ||
-                    !configState.value[selectedSportName]?.regions?.[region]
+                    configState.value[selectedSportName]?.regions?.[region]
                       ?.enabled === false
                   )
                     return null;
@@ -317,7 +317,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                         if (
                           summarySportsLive.value.counts[selectedSportName]
                             ?.regions?.[region]?.leagues?.[league] === 0 ||
-                          !configState.value[selectedSportName]?.regions?.[
+                          configState.value[selectedSportName]?.regions?.[
                             region
                           ]?.leagues?.[league]?.enabled === false
                         )
@@ -358,11 +358,11 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                                 )}
                                 <span className="flex-1 text-left truncate min-w-0">
                                   {region || ""} {league || ""}{" "}
-                                  {
+                                  {/* {
                                     summarySportsLive.value.counts[
                                       selectedSportName
                                     ]?.regions?.[region]?.leagues?.[league]
-                                  }
+                                  } */}
                                 </span>
                                 {/* <span className="text-white/60 pr-[10px] shrink-0">
                               {league.matchCount || 0}
@@ -382,10 +382,10 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                             {!unExpandedLeagues.has(league || "") && (
                               <div className="overflow-hidden transition-all duration-300 ease-in-out">
                                 <div className="flex flex-col w-full h-full gap-2 rounded-[4px]">
-                                  {summarySportsLive.value?.counts[
+                                  {(summarySportsLive.value?.counts[
                                     selectedSportName
                                   ]?.regions?.[region]?.leagues?.[league] ||
-                                  0 > 0 ? (
+                                    0) > 0 ? (
                                     Object.values(
                                       sport.value[region]?.[league] || {},
                                     ).map((match) => {

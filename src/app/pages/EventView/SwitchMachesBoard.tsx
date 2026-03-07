@@ -8,9 +8,11 @@ import { FunctionComponent } from "preact";
 import { useCallback } from "preact/hooks";
 import { HomePage } from "./HomePage";
 import { MarketsBoard } from "@/app/components/MarketsBoard";
+import { RegionMatchesBoard } from "@/app/components/MatchesBoard/RegionMatchesBoard";
 
 export const SwitchMachesBoard: FunctionComponent = () => {
-  const { pageName, sportName, eventId } = useRouteParams();
+  const { pageName, sportName, eventId, regionName, leagueName } =
+    useRouteParams();
 
   const switchMachesBoard = useCallback(() => {
     if (pageName === "special") {
@@ -26,10 +28,11 @@ export const SwitchMachesBoard: FunctionComponent = () => {
         return <MatchesBoard />;
       }
     } else if (eventId) return <MarketsBoard />;
-    else if (pageName === "pre-match") {
-      return <MatchesBoard />;
+    else if (leagueName) return <MatchesBoard />;
+    else if (regionName) {
+      return <RegionMatchesBoard />;
     } else if (!pageName) return <HomePage />;
-  }, [pageName, sportName]);
+  }, [pageName, sportName, eventId, regionName, leagueName]);
 
   return switchMachesBoard();
 };
