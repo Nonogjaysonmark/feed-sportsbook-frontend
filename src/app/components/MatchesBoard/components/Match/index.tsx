@@ -84,7 +84,8 @@ export const Match: FunctionComponent<MatchProps> = ({
               ) ||
             (marketSlug === "handicap" &&
               m.name?.toLocaleLowerCase().includes("handicap") &&
-              !m.name?.toLocaleLowerCase().includes("3-")),
+              !m.name?.toLocaleLowerCase().includes("3-")) ||
+            m.name?.toLocaleLowerCase().includes(marketSlug || ""),
         )?.id ||
         // markets?.[0]?.id ||
         (allowAutoSelect ? markets?.[0]?.id : "") ||

@@ -57,83 +57,84 @@ export const TabList: FunctionComponent = () => {
           alt="Logo"
         /> */}
         {/* <span className="px-[54px]"/> */}
-        {/* <div className="flex flex-1 items-center gap-8 justify-center"> */}
-        {tabs.map((tab) => {
-          const active = isActive(tab.key);
-          return (
-            <div
-              key={tab.id}
-              onClick={(e) => {
-                onClickLinkButton(e, tab.route);
-                if (isMobile.value) {
-                  isOpenedSidebar.value = false;
-                  isOpenedMyBet.value = false;
-                }
-              }}
-              className={`relative h-full text-[12px] text-[#FFFFFF] uppercase font-medium transition-colors cursor-pointer
+        <div className="flex flex-1 items-center gap-8 justify-center">
+          {tabs.map((tab) => {
+            const active = isActive(tab.key);
+            return (
+              <div
+                key={tab.id}
+                onClick={(e) => {
+                  onClickLinkButton(e, tab.route);
+                  if (isMobile.value) {
+                    isOpenedSidebar.value = false;
+                    isOpenedMyBet.value = false;
+                  }
+                }}
+                className={`relative h-full text-[12px] text-[#FFFFFF] uppercase font-medium transition-colors cursor-pointer
                 ${active ? "font-bold" : ""}
               `}
-            >
-              {tab.label}
-              {active && (
-                <div className="absolute -bottom-[24px] left-0 right-0 h-[4px] rounded-t-[2px] bg-[var(--primary-color)]" />
-              )}
-            </div>
-          );
-        })}
+              >
+                {tab.label}
+                {active && (
+                  <div className="absolute -bottom-[24px] left-0 right-0 h-[4px] rounded-t-[2px] bg-[var(--primary-color)]" />
+                )}
+              </div>
+            );
+          })}
 
-        {/* </div> */}
-        {/* <div className="flex items-center gap-4 justify-end"> */}
-        <button
-          className={`relative flex md:hidden h-full text-[12px] text-[#FFFFFF] uppercase ${isActive("my-bets") ? "font-bold" : ""} transition-colors cursor-pointer`}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (isMobile.value) {
-              isOpenedSidebar.value = false;
-              isOpenedMyBet.value = !isOpenedMyBet.value;
-            }
-          }}
-        >
-          {/* <img
+          {/* </div> */}
+          {/* <div className="flex items-center gap-4 justify-end"> */}
+          <button
+            className={`relative flex md:hidden h-full text-[12px] text-[#FFFFFF] uppercase ${isActive("my-bets") ? "font-bold" : ""} transition-colors cursor-pointer`}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isMobile.value) {
+                isOpenedSidebar.value = false;
+                isOpenedMyBet.value = !isOpenedMyBet.value;
+              }
+            }}
+          >
+            {/* <img
               src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/column.png`}
               alt="menu"
               className="w-5 min-w-5 object-contain brightness-0 invert cursor-pointer"
             /> */}
-          {t("my-bets")}
-          {isActive("my-bets") && (
-            <div className="absolute -bottom-[24px] left-0 right-0 h-[4px] rounded-t-[2px] bg-[var(--primary-color)]" />
-          )}
-        </button>
-        <button
-          className={`relative flex md:hidden h-full text-[12px] text-[#FFFFFF] uppercase ${isActive("menu") ? "font-bold" : ""} transition-colors cursor-pointer`}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (isMobile.value) {
-              isOpenedMyBet.value = false;
-              isOpenedSidebar.value = !isOpenedSidebar.value;
-            }
-          }}
-        >
-          {/* <img
+            {t("my-bets")}
+            {isActive("my-bets") && (
+              <div className="absolute -bottom-[24px] left-0 right-0 h-[4px] rounded-t-[2px] bg-[var(--primary-color)]" />
+            )}
+          </button>
+          <button
+            className={`relative flex md:hidden h-full text-[12px] text-[#FFFFFF] uppercase ${isActive("menu") ? "font-bold" : ""} transition-colors cursor-pointer`}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isMobile.value) {
+                isOpenedMyBet.value = false;
+                isOpenedSidebar.value = !isOpenedSidebar.value;
+              }
+            }}
+          >
+            {/* <img
               src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/menu.png`}
               alt="menu"
               className="w-5 min-w-5  object-contain invert cursor-pointer"
             /> */}
-          {t("menu")}
-          {isActive("menu") && (
-            <div className="absolute -bottom-[24px] left-0 right-0 h-[4px] rounded-t-[2px] bg-[var(--primary-color)]" />
-          )}
-        </button>
-        {/* </div> */}
+            {t("menu")}
+            {isActive("menu") && (
+              <div className="absolute -bottom-[24px] left-0 right-0 h-[4px] rounded-t-[2px] bg-[var(--primary-color)]" />
+            )}
+          </button>
+        </div>
         <button
-          className={`relative flex h-full text-[12px] text-[#FFFFFF] uppercase ${isActive("search") ? "font-bold" : ""} transition-colors cursor-pointer`}
+          className={`relative flex items-center justify-end h-full pr-4 text-[12px] text-[#FFFFFF] uppercase ${isActive("search") ? "font-bold" : ""} transition-colors cursor-pointer`}
           onClick={() => (showSearchState.value = !showSearchState.value)}
         >
-          <img
+          <sl-icon name="search" className="w-4 h-4" />
+          {/* <img
             src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/menu.png`}
             alt="search"
             className="w-5 min-w-5 object-contain brightness-0 invert cursor-pointer"
-          />
+          /> */}
         </button>
       </nav>
       {/* <div className="h-px bg-[#808080]" /> */}

@@ -13,6 +13,7 @@ import { isMobile } from "@/state/isMobile";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import "@shoelace-style/shoelace/dist/components/dialog/dialog.js";
 import "./style.css";
+import { isOpenedMyBet } from "@/state/betState";
 
 const INITIAL_RESULTS_COUNT = 10;
 const STEP_VIEW_MORE = 10;
@@ -41,7 +42,7 @@ export const Search: FunctionComponent = () => {
   );
   const [selectedSport, setSelectedSport] = useState<string>("All");
   const inputRef = useRef<HTMLInputElement>(null);
-
+  const dialogRef = useRef<any>(null);
   useEffect(() => {
     if (showSearchState.value) {
       setTimeout(() => inputRef.current?.focus(), 100);
@@ -88,20 +89,51 @@ export const Search: FunctionComponent = () => {
     return ["All", ...[...searchResults.sports].sort()];
   }, [searchResults]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    // Update dialog open state when signal changes
+    if (isOpenedMyBet.value) {
+      // dialog.show();
+    } else {
+      dialog.hide();
+    }
+
+    const handleRequestClose = () => {
+      showSearchState.value = false;
+    };
+
+    const handleAfterHide = () => {
+      showSearchState.value = false;
+    };
+
+    dialog.addEventListener("sl-request-close", handleRequestClose);
+    dialog.addEventListener("sl-after-hide", handleAfterHide);
+
+    return () => {
+      dialog.removeEventListener("sl-request-close", handleRequestClose);
+      dialog.removeEventListener("sl-after-hide", handleAfterHide);
+    };
+  }, [showSearchState.value]);
+
   return (
     <>
       <sl-dialog
+        ref={dialogRef}
         open={showSearchState.value}
+        onSlRequestClose={() => (showSearchState.value = false)}
         onSlAfterHide={() => (showSearchState.value = false)}
-        className="searchDialog mx-auto my-auto rounded-[24px] py-4 flex flex-col"
+        onSlClose={() => (showSearchState.value = false)}
+        className="searchDialog mx-auto my-auto rounded-[24px] pb-4 flex flex-col"
       >
-        <div className="flex flex-col gap-4 flex-1 overflow-hidden pt-6">
+        <div className="flex flex-col gap-4 flex-1 overflow-hidden text-[var(--text-basic-color-dark)]">
           {/* Search Bar */}
           <div className="flex searchBar items-center w-full gap-2">
-            <div className="flex items-center w-full border border-gray-300 rounded-full py-2 bg-white px-4">
+            <div className="flex items-center w-full border border-[var(--border-color-dark)] rounded-full py-2 bg-background-element px-4">
               <img
                 src={`${baseUrl}/assets/icons/search-small.svg`}
-                className="w-4 h-4 mr-2 opacity-50 brightness-0"
+                className="w-4 h-4 mr-2 opacity-50 brightness-0 invert"
                 alt="Search"
               />
               <input
@@ -112,7 +144,7 @@ export const Search: FunctionComponent = () => {
                   setSearchQuery((e.target as HTMLInputElement).value)
                 }
                 onKeyPress={handleKeyPress}
-                className="flex-1 w-full border-none outline-none text-[14px]"
+                className="flex-1 w-full border-none text-[var(--text-basic-color-dark)] bg-[var(--background-element)] outline-none text-[14px]"
                 placeholder="Search matches, leagues, sports, region..."
               />
             </div>
@@ -128,8 +160,8 @@ export const Search: FunctionComponent = () => {
                   onClick={() => setSelectedSport(sport)}
                   className={`px-3 py-1.5 rounded-full text-[14px] font-medium transition-all ${
                     selectedSport === sport
-                      ? "bg-blue-500 text-white"
-                      : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                      ? "bg-[var(--highlight-background-dark)] text-[var(--text-basic-color-dark)]"
+                      : "bg-[var(--background-element)] text-[var(--text-basic-color-dark)] hover:bg-[var(--highlight-background-dark)]"
                   }`}
                 >
                   {sport}
@@ -138,7 +170,7 @@ export const Search: FunctionComponent = () => {
             </div>
           )}
 
-          <div className="flex-1 overflow-y-auto min-h-0">
+          <div className="flex-1 overflow-y-auto min-h-0 scrollbar-none">
             {!hasSearched ? (
               <div className="flex justify-center py-8 text-gray-500 text-[14px]">
                 Type to search matches, leagues, sports, region
@@ -171,22 +203,22 @@ export const Search: FunctionComponent = () => {
                         );
                         if (isMobile.value) showSearchState.value = false;
                       }}
-                      className="flex items-start gap-2 w-full text-left rounded-lg p-3 hover:bg-gray-100 border border-gray-200 bg-white transition-colors"
+                      className="flex items-start gap-2 w-full text-left rounded-lg p-3 hover:bg-[var(--highlight-background-dark)] border border-[var(--border-color-dark)] bg-[var(--sub-element-secondary-dark)] transition-colors"
                     >
                       <img
                         src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${m.sport}.png`}
                         alt=""
-                        className="w-5 h-5 object-contain flex-shrink-0 mt-0.5"
+                        className="w-5 h-5 object-contain flex-shrink-0 mt-0.5 brightness-0 invert"
                         onError={(e) => {
                           (e.target as HTMLImageElement).style.display = "none";
                         }}
                       />
                       <div className="flex flex-col min-w-0 flex-1">
-                        <span className="text-[14px] font-medium text-gray-900 truncate">
+                        <span className="text-[14px] font-medium text-[var(--text-basic-color-dark)] truncate">
                           {label}
                         </span>
                         {m.startDate != null && (
-                          <span className="text-[12px] text-gray-500 mt-0.5">
+                          <span className="text-[12px] text-[var(--text-sub-color-dark)] mt-0.5">
                             {formatEventDate(m.startDate)}
                           </span>
                         )}
@@ -199,7 +231,7 @@ export const Search: FunctionComponent = () => {
                     <button
                       type="button"
                       onClick={() => setVisibleCount((c) => c + STEP_VIEW_MORE)}
-                      className="text-[14px] font-medium text-blue-500 hover:text-blue-600 hover:underline"
+                      className="text-[14px] font-medium text-[var(--text-basic-color-dark)] hover:text-[var(--text-primary-color-dark)]"
                     >
                       View more...
                     </button>

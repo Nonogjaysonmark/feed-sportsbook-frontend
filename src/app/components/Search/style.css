@@ -2,24 +2,27 @@
 sl-dialog.searchDialog:not([open]) {
   display: none;
 }
+sl-dialog.searchDialog::part(overlay) {
+  background-color: rgba(0, 0, 0, 0.65);
+}
 sl-dialog.searchDialog::part(panel) {
   max-width: 800px;
-  width: 800px;            /* or use: width: min(800px, 95vw); */
+  width: 800px; /* or use: width: min(800px, 95vw); */
   max-height: min(600px, 80vh);
   border-radius: 24px;
-  background-color: white;
-
+  background-color: var(--background-element);
 }
 
 /* Ensure the dialog content area can scroll */
 sl-dialog.searchDialog::part(body) {
   overflow: auto;
   padding: 16px;
+  scrollbar-width: none;
 }
 
 sl-dialog.searchDialog::part(header) {
   /* display: none; */
-  padding: 20px 0 0 0;
+  padding: 20px 0 20px 0;
   margin: 0;
   height: 0;
 }
