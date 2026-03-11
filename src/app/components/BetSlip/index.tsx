@@ -342,8 +342,8 @@ export const BetSlip: FunctionComponent = () => {
               );
             } else {
               notify(
-                "Error sending bet request: " +
-                  (error as any).response.data.message,
+                // "Error sending bet request: " +
+                (error as any).response.data.message,
                 "error",
                 "x-circle",
                 2500,
@@ -405,15 +405,12 @@ export const BetSlip: FunctionComponent = () => {
             nonBuildingOdds.forEach((odd) => failedBets.add(odd));
           }
         } catch (error) {
-          console.error("Error sending bet request: ------", error);
           const Error = error as any;
-          console.log("Error--------multi", Error.response.data);
           if (Error.response.data.code === 4) {
             const misMatchingOddsNames =
               Error.response.data.data.mismatchingOdds
                 ?.map((odd: any) => odd.odd.name)
                 .join(", ");
-            console.log("misMatchingOddsNames--------", misMatchingOddsNames);
             notify(
               Error.response.data.message + " " + misMatchingOddsNames,
               "error",
