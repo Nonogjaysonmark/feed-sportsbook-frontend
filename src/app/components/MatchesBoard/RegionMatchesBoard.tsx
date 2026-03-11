@@ -40,7 +40,15 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
     }
   }, [regionLeagues, selectedLeague]);
 
-  const selectedMarketLabels = ["winner", "total", "handicap"];
+  const selectedMarketLabels = [
+    "Winner",
+    "Total",
+    "Double Chance",
+    "Both Teams to Score",
+    "Half Time Over/Under",
+    "Corners",
+    "Handicap",
+  ];
 
   const eventIdsForSelectedLeague = useMemo((): number[] => {
     if (!sportName || !regionName || !selectedLeague) return [];
@@ -157,7 +165,7 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
                     tabIndex={isSelected ? 0 : -1}
                     title={m}
                     key={m}
-                    className={`snap-start flex items-center justify-center whitespace-nowrap transition-colors text-sm ${isSelected ? "border-b-[2px] border-[var(--primary-border-color)] font-bold" : "hover:font-bold"} focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
+                    className={`snap-start flex items-center justify-center whitespace-nowrap transition-colors text-sm ${isSelected ? "border-b-[2px] border-[var(--primary-border-color)] font-bold" : "hover:pb-[2px]"} focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
                     onClick={() => setSelectedMarketSlug(m)}
                   >
                     <span className="truncate">{m}</span>

@@ -27,13 +27,21 @@ export const LiveMatchesPanel: FunctionComponent = () => {
   const [loadingMatches, setLoadingMatches] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedMarketSlug, setSelectedMarketSlug] =
-    useState<string>("winner");
+    useState<string>("Winner");
   const [sportsData, setSportsData] = useState<
     { count: number; name: string; slug: string }[]
   >([]);
   const [loadedAll, setLoadedAll] = useState<boolean>(false);
   const { pageName } = useRouteParams();
-  const selectedMarekts = ["winner", "total", "handicap"];
+  const selectedMarekts = [
+    "Winner",
+    "Total",
+    "Double Chance",
+    "Both Teams to Score",
+    "Half Time Over/Under",
+    "Corners",
+    "Handicap",
+  ];
   const marketLabels = {
     winner: ["W1", "X", "W2"],
     total: ["OVER", "UNDER"],

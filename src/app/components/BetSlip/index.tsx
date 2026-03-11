@@ -647,7 +647,7 @@ export const BetSlip: FunctionComponent = () => {
         className={`flex flex-col max-h-[calc(100vh-200px)] ${
           isExpanded
             ? "rounded-t-[32px]"
-            : "rounded-full border border-[var(--border-color-dark)]"
+            : "rounded-[32px] border border-[var(--border-color-dark)]"
         } overflow-hidden w-full text-[var(--text-basic-color-dark)] bg-[var(--background-color-dark)] relative shadow-[-8px_-4px_4px_rgba(0,0,0,0.1)] ${
           betSlipExpanded.value ? "z-[50]" : "z-45"
         }`}

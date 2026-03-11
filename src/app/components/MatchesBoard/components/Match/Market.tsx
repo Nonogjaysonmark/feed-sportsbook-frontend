@@ -192,110 +192,110 @@ export const Market: FunctionComponent<MarketProps> = ({
     </div>;
   }
 
-  if (single) {
-    return (
-      <>
-        <div
-          className={`flex w-full text-[14px] gap-2 overflow-hidden ${isHightFull ? "h-full" : "h-[36px]"}`}
-        >
-          {Array.from({
-            length: column === 3 ? 3 : 2,
-          }).map((_, index) => {
-            const oddSig = odds[oddsIdList?.[index] || ""];
-            const odd =
-              oddSig && typeof oddSig === "object" && "value" in oddSig
-                ? (oddSig as { value: tOdd }).value
-                : undefined;
-            const uuid = odd?.properties?.uuid || "";
-            const isSuspended = odd?.status === "suspended";
-            const isDeleted = odd?.status === "deleted";
+  // if (single) {
+  return (
+    <>
+      <div
+        className={`flex w-full text-[14px] gap-2 overflow-hidden ${isHightFull ? "h-full" : "h-[36px]"}`}
+      >
+        {Array.from({
+          length: column === 3 ? 3 : 2,
+        }).map((_, index) => {
+          const oddSig = odds[oddsIdList?.[index] || ""];
+          const odd =
+            oddSig && typeof oddSig === "object" && "value" in oddSig
+              ? (oddSig as { value: tOdd }).value
+              : undefined;
+          const uuid = odd?.properties?.uuid || "";
+          const isSuspended = odd?.status === "suspended";
+          const isDeleted = odd?.status === "deleted";
 
-            if (isDeleted) {
-              return (
-                <div
-                  key={index}
-                  className={`flex items-center justify-center px-3 flex-1 rounded-[8px] h-[34px] ${theme === "dark" ? "text-[var(--text-basic-color-dark)] bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)]" : "text-[var(--text-basic-color-light)] bg-[var(--sub-element-secondary)] border border-[var(--primary-border-color)]"}`}
-                >
-                  <span className="text-[12px]">-</span>
-                </div>
-              );
-            }
-
-            if (isSuspended) {
-              return (
-                <div
-                  key={index}
-                  className={`flex w-full items-center justify-center px-3 flex-1 rounded-[8px] h-[34px] ${theme === "dark" ? "text-[var(--text-basic-color-dark)] bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)]" : "text-[var(--text-basic-color-light)] bg-[var(--sub-element-secondary)] border border-[var(--primary-border-color)]"}`}
-                >
-                  <img
-                    src={`${BASE_ASSET_PUBLIC_URL}/icons/lock.png`}
-                    className="w-[16px] h-[16px] brightness-0 invert"
-                    alt="lock"
-                  />
-                </div>
-              );
-            }
-
+          if (isDeleted) {
             return (
               <div
                 key={index}
-                className={`relative flex-1 min-w-0 px-2 py-3 group rounded-[8px] flex items-center justify-between cursor-pointer ${
-                  isMobile.value
-                    ? ""
-                    : "hover:bg-[var(--primary-color)] hover:text-white"
-                } ${index > 0 ? "transition-colors" : ""} ${
-                  isSelected(uuid)
-                    ? "bg-[var(--primary-color)] text-white/90"
-                    : `${theme === "dark" ? "text-[var(--text-basic-color-dark)] bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)]" : "text-[var(--text-basic-color-light)] bg-[var(--sub-element-secondary)] border border-[var(--primary-border-color)]"} group-hover:text-white`
-                }`}
-                onClick={() =>
-                  odd &&
-                  handleClickOdd({
-                    eventId: eventId || 0,
-                    marketId: marketId || "",
-                    marketName: name,
-                    participants: event?.participants,
-                    startDate: event?.startDate,
-                    oddId: odd.properties.uuid || "",
-                    oddName: odd.name || "",
-                    sportSlug: event?.sport || "",
-                  })
-                }
+                className={`flex items-center justify-center px-3 flex-1 rounded-[8px] h-[34px] ${theme === "dark" ? "text-[var(--text-basic-color-dark)] bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)]" : "text-[var(--text-basic-color-light)] bg-[var(--sub-element-secondary)] border border-[var(--primary-border-color)]"}`}
               >
-                <span
-                  className={`min-w-0 truncate text-ellipsis overflow-hidden  ${
-                    isSelected(uuid) ? "text-white" : "  group-hover:text-white"
-                  }`}
-                >
-                  {marketLabel
-                    ? marketLabel === "winner" || marketLabel === "winnerTwo"
-                      ? labels[marketLabel][index]
-                      : odd?.properties?.h
-                        ? `${labels[marketLabel][index]} ${odd?.properties?.h}`
-                        : odd?.name
-                    : odd?.name}
-                  {/* // ""} */}
-                </span>
-                <span
-                  className={`flex ${
-                    isSelected(uuid)
-                      ? ""
-                      : `group-hover:text-white ${theme === "dark" ? "text-[var(--text-primary-color-dark)] " : ""}`
-                  }`}
-                >
-                  {odd?.value || "-"}
-                </span>
-                {odd?.mv === 1 && (
-                  <span className="absolute odd-move-mark top-1 right-[2px] w-0 h-0 market-indicator-up border-solid border-t-0 border-r-[8px] border-b-[8px] border-l-0 border-t-transparent border-r-[#16C72E] border-b-[#000000] border-l-transparent bg-[linear-gradient(to_top_right,_#000000_0%,_#16C72E_100%)] [clip-path:polygon(0_0,_100%_0,_100%_100%)]" />
-                )}
-                {odd?.mv === -1 && (
-                  <span className="absolute odd-move-mark bottom-1 right-[2px] w-0 h-0 market-indicator-down border-solid border-b-[8px] border-l-[8px] border-t-0 border-r-0 border-b-[#FF3449] border-l-transparent border-t-transparent border-r-[#000000] bg-[linear-gradient(to_top_right,_#000000_0%,_#FF3449_100%)]" />
-                )}
+                <span className="text-[12px]">-</span>
               </div>
             );
-          })}
-        </div>
-      </>
-    );
-  }
+          }
+
+          if (isSuspended) {
+            return (
+              <div
+                key={index}
+                className={`flex w-full items-center justify-center px-3 flex-1 rounded-[8px] h-[34px] ${theme === "dark" ? "text-[var(--text-basic-color-dark)] bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)]" : "text-[var(--text-basic-color-light)] bg-[var(--sub-element-secondary)] border border-[var(--primary-border-color)]"}`}
+              >
+                <img
+                  src={`${BASE_ASSET_PUBLIC_URL}/icons/lock.png`}
+                  className="w-[16px] h-[16px] brightness-0 invert"
+                  alt="lock"
+                />
+              </div>
+            );
+          }
+
+          return (
+            <div
+              key={index}
+              className={`relative flex-1 min-w-0 px-2 py-3 group rounded-[8px] flex items-center justify-between cursor-pointer ${
+                isMobile.value
+                  ? ""
+                  : "hover:bg-[var(--primary-color)] hover:text-white"
+              } ${index > 0 ? "transition-colors" : ""} ${
+                isSelected(uuid)
+                  ? "bg-[var(--primary-color)] text-white/90"
+                  : `${theme === "dark" ? "text-[var(--text-basic-color-dark)] bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)]" : "text-[var(--text-basic-color-light)] bg-[var(--sub-element-secondary)] border border-[var(--primary-border-color)]"} group-hover:text-white`
+              }`}
+              onClick={() =>
+                odd &&
+                handleClickOdd({
+                  eventId: eventId || 0,
+                  marketId: marketId || "",
+                  marketName: name,
+                  participants: event?.participants,
+                  startDate: event?.startDate,
+                  oddId: odd.properties.uuid || "",
+                  oddName: odd.name || "",
+                  sportSlug: event?.sport || "",
+                })
+              }
+            >
+              <span
+                className={`min-w-0 truncate text-ellipsis overflow-hidden  ${
+                  isSelected(uuid) ? "text-white" : "  group-hover:text-white"
+                }`}
+              >
+                {marketLabel
+                  ? marketLabel === "winner" || marketLabel === "winnerTwo"
+                    ? labels[marketLabel][index]
+                    : odd?.properties?.h
+                      ? `${labels[marketLabel][index]} ${odd?.properties?.h}`
+                      : odd?.name
+                  : odd?.name}
+                {/* // ""} */}
+              </span>
+              <span
+                className={`flex ${
+                  isSelected(uuid)
+                    ? ""
+                    : `group-hover:text-white ${theme === "dark" ? "text-[var(--text-primary-color-dark)] " : ""}`
+                }`}
+              >
+                {odd?.value || "-"}
+              </span>
+              {odd?.mv === 1 && (
+                <span className="absolute odd-move-mark top-1 right-[2px] w-0 h-0 market-indicator-up border-solid border-t-0 border-r-[8px] border-b-[8px] border-l-0 border-t-transparent border-r-[#16C72E] border-b-[#000000] border-l-transparent bg-[linear-gradient(to_top_right,_#000000_0%,_#16C72E_100%)] [clip-path:polygon(0_0,_100%_0,_100%_100%)]" />
+              )}
+              {odd?.mv === -1 && (
+                <span className="absolute odd-move-mark bottom-1 right-[2px] w-0 h-0 market-indicator-down border-solid border-b-[8px] border-l-[8px] border-t-0 border-r-0 border-b-[#FF3449] border-l-transparent border-t-transparent border-r-[#000000] bg-[linear-gradient(to_top_right,_#000000_0%,_#FF3449_100%)]" />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+  // }
 };

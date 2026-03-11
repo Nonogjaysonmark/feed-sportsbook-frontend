@@ -24,7 +24,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
   const { sportName, regionName, leagueName } = useRouteParams();
   const [, setLocation] = useLocation();
   const [selectedMarketSlug, setSelectedMarketSlug] =
-    useState<string>("winner");
+    useState<string>("Winner");
   // config.value[sportName]?.markets?.[0]?.market || "",
   //   ?.market || "",
   // );
@@ -47,7 +47,15 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
   //   );
   // }, [sportName, summarySports.value.config.length]);
 
-  const selectedMarekts = ["winner", "total", "handicap"];
+  const selectedMarekts = [
+    "Winner",
+    "Total",
+    "Double Chance",
+    "Both Teams to Score",
+    "Half Time Over/Under",
+    "Corners",
+    "Handicap",
+  ];
   const marketLabels = {
     winner: ["W1", "X", "W2"],
     total: ["OVER", "UNDER"],
@@ -273,7 +281,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
                   className={`snap-start flex items-center ${!isMobile && "overflow-x-auto"} justify-center whitespace-nowrap transition-colors text-sm ${
                     isSelected
                       ? "border-b-[2px] border-[var(--primary-border-color)] font-bold"
-                      : "hover:font-bold"
+                      : "hover:pb-[2px]"
                   } focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
                   onClick={() => {
                     setSelectedMarketSlug(m);

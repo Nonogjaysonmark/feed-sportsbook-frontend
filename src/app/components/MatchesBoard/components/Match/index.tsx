@@ -114,7 +114,7 @@ export const Match: FunctionComponent<MatchProps> = ({
 
   // Get winner market (usually the first market)
   const winnerMarket = getSelectedMarket(
-    marketSlug || "match-result" || "winner",
+    (marketSlug || "match-result" || "winner").toLowerCase(),
   );
   // console.log(
   //   "selected market",
