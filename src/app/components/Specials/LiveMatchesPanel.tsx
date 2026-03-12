@@ -7,7 +7,6 @@ import { summarySportsLive } from "@/state/summarySports";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { isMobile } from "@/state/isMobile";
 import { SportsList } from "../SportsList";
-import { MatchesGroup } from "../MatchesBoard/components/MatchesGroup";
 import { LiveMatchesPanelLoader } from "@/app/components/Loading";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { useRouteParams } from "@/hooks/useRotueParams";
@@ -16,6 +15,8 @@ import { useLocation } from "wouter-preact";
 import { storeState } from "@/state/storeState";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
+import { Match } from "../MatchesBoard/components/Match";
+import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 
 export const LiveMatchesPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -33,6 +34,41 @@ export const LiveMatchesPanel: FunctionComponent = () => {
   >([]);
   const [loadedAll, setLoadedAll] = useState<boolean>(false);
   const { pageName } = useRouteParams();
+  const [showAllMatches, setShowAllMatches] = useState<boolean>(false);
+  const matchLimit =
+    pageName === "live" ? (showAllMatches ? undefined : 10) : 7;
+
+  const groupedLimited = useMemo(() => {
+    const data = summarySportsLive.value.data?.[selectedSport];
+    if (!data) return {} as Record<string, Record<string, { id: number }[]>>;
+    const regions =
+      pageName === "live"
+        ? Object.keys(data)
+        : Object.keys(data)
+            .filter((r) => r !== "Esoccer")
+            .slice(0, 2);
+    const flat: { event: { id: number }; region: string; league: string }[] =
+      [];
+    for (const region of regions) {
+      const leagues =
+        pageName === "live"
+          ? Object.keys(data[region] ?? {})
+          : Object.keys(data[region] ?? {}).slice(0, 2);
+      for (const league of leagues) {
+        const events = Object.values(data[region]?.[league] ?? {});
+        for (const event of events) flat.push({ event, region, league });
+      }
+    }
+    const limited = matchLimit != null ? flat.slice(0, matchLimit) : flat;
+    const grouped: Record<string, Record<string, { id: number }[]>> = {};
+    for (const { event, region, league } of limited) {
+      if (!grouped[region]) grouped[region] = {};
+      if (!grouped[region][league]) grouped[region][league] = [];
+      grouped[region][league].push(event);
+    }
+    return grouped;
+  }, [selectedSport, pageName, matchLimit, summarySportsLive.value.data]);
+
   const selectedMarekts = [
     "Winner",
     "Total",
@@ -278,7 +314,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
         <LiveMatchesPanelLoader showMarketTabs={pageName === "live"} />
       ) : (
         <>
-          {pageName === "live" && (
+          {
             <div className="flex w-full rounded-[4px] md:px-2 gap-[2px] items-center mb-[10px]">
               {/* Styled Tablist for market types */}
               <nav
@@ -310,31 +346,16 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                 })}
               </nav>
             </div>
-          )}
+          }
           <div className="flex flex-col mt-1 rounded-[4px]">
-            {Object.keys(summarySportsLive.value.data?.[selectedSport] ?? {})
-              ?.length === 0 ? (
-              <div className="px-2 py-2">{tCommon("noDataAvailable")}</div>
-            ) : pageName === "live" ? (
-              Object.keys(summarySportsLive.value.data?.[selectedSport] ?? {})
-                .map((region) => {
-                  if (
-                    summarySportsLive.value.counts[selectedSport]?.regions?.[
-                      region
-                    ]?.total === 0
-                  )
-                    return null;
-                  return Object.keys(
-                    summarySportsLive.value.data?.[selectedSport]?.[region] ??
-                      {},
-                  ).map((league) => {
-                    if (
-                      summarySportsLive.value.counts[selectedSport]?.regions?.[
-                        region
-                      ]?.leagues?.[league] === 0
-                    )
-                      return null;
-                    return (
+            <>
+              {Object.keys(summarySportsLive.value.data?.[selectedSport] ?? {})
+                ?.length === 0 ? (
+                <div className="px-2 py-2">{tCommon("noDataAvailable")}</div>
+              ) : pageName === "live" ? (
+                Object.keys(groupedLimited)
+                  .map((region) =>
+                    Object.keys(groupedLimited[region]).map((league) => (
                       <div
                         key={`${region}-${league}`}
                         className={`flex flex-col md:px-[5px]`}
@@ -357,91 +378,85 @@ export const LiveMatchesPanel: FunctionComponent = () => {
 
                         <div className="overflow-hidden transition-all duration-300 ease-in-out">
                           <div className="flex flex-col w-full h-full gap-[2px] py-[2px]">
-                            {Object.keys(
-                              summarySportsLive.value.data[selectedSport][
-                                region
-                              ][league] || {},
-                            ).length > 0 && (
-                              <MatchesGroup
-                                key={selectedSport + league}
-                                events={Object.values(
-                                  summarySportsLive.value.data[selectedSport][
-                                    region
-                                  ][league],
-                                ).map((event) => event.id)}
-                                theme="dark"
-                                marketSlug={selectedMarketSlug}
-                                isLive={true}
-                              />
-                            )}
+                            <div
+                              className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color-dark)] bg-[var(--background-element-dark)]`}
+                            >
+                              {groupedLimited[region][league].map((event) => (
+                                <Match
+                                  key={event.id}
+                                  eventId={event.id}
+                                  theme="dark"
+                                  marketSlug={selectedMarketSlug}
+                                  isLive={true}
+                                />
+                              ))}
+                            </div>
                           </div>
                         </div>
                       </div>
-                    );
-                  });
-                })
-                .flat()
-            ) : (
-              Object.keys(summarySportsLive.value.data[selectedSport])
-                .filter((r) => r != "Esoccer")
-                .slice(0, 2)
-                ?.map((region) => {
-                  return Object.keys(
-                    summarySportsLive.value.data[selectedSport][region],
+                    )),
                   )
-                    ?.slice(0, 2)
-                    .map((league) => {
-                      if (
-                        summarySportsLive.value.counts[selectedSport]
-                          ?.regions?.[region]?.total === 0 ||
-                        summarySportsLive.value.counts[selectedSport]
-                          ?.regions?.[region]?.leagues?.[league] === 0
-                      )
-                        return null;
-                      return (
-                        <div
-                          key={`l-${region}-${league || ""}`}
-                          className={`flex flex-col md:px-[5px]`}
+                  .flat()
+              ) : (
+                Object.keys(groupedLimited)
+                  .map((region) =>
+                    Object.keys(groupedLimited[region]).map((league) => (
+                      <div
+                        key={`l-${region}-${league || ""}`}
+                        className={`flex flex-col md:px-[5px]`}
+                      >
+                        <button
+                          className={`flex items-center h-[34px] justify-start py-2 transition-colors w-full`}
                         >
-                          <button
-                            className={`flex items-center h-[34px] justify-start py-2 transition-colors w-full`}
-                          >
-                            <div className="flex items-center text-[12px] px-2 pb-1 pt-2 gap-2 flex-1 min-w-0">
-                              <img
-                                src={`${BASE_ASSET_PUBLIC_URL}/icons/star.png`}
-                                className="w-[16px] h-[16px] object-contain"
-                              />
-                              <span className="flex-1 text-left truncate min-w-0">
-                                {region || ""}
-                                {" - "}
-                                {league || ""}
-                              </span>
-                            </div>
-                          </button>
+                          <div className="flex items-center text-[12px] px-2 pb-1 pt-2 gap-2 flex-1 min-w-0">
+                            <img
+                              src={`${BASE_ASSET_PUBLIC_URL}/icons/star.png`}
+                              className="w-[16px] h-[16px] object-contain"
+                            />
+                            <span className="flex-1 text-left truncate min-w-0">
+                              {region || ""}
+                              {" - "}
+                              {league || ""}
+                            </span>
+                          </div>
+                        </button>
 
-                          <div className="overflow-hidden transition-all duration-300 ease-in-out">
-                            <div className="flex flex-col w-full h-full gap-[2px] py-[2px]">
-                              {Object.values(league)?.length > 0 && (
-                                <MatchesGroup
-                                  key={selectedSport + league}
-                                  events={Object.values(
-                                    summarySportsLive.value.data[selectedSport][
-                                      region
-                                    ][league],
-                                  )?.map((event) => event.id)}
+                        <div className="overflow-hidden transition-all duration-300 ease-in-out">
+                          <div className="flex flex-col w-full h-full gap-[2px] py-[2px]">
+                            <div
+                              className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color-dark)] bg-[var(--background-element-dark)]`}
+                            >
+                              {groupedLimited[region][league].map((event) => (
+                                <Match
+                                  key={event.id}
+                                  eventId={event.id}
                                   theme="dark"
-                                  allowAutoSelect={true}
+                                  marketSlug={selectedMarketSlug}
                                   isLive={true}
+                                  allowAutoSelect={true}
                                 />
-                              )}
+                              ))}
                             </div>
                           </div>
                         </div>
-                      );
-                    });
-                })
-                .flat()
-            )}
+                      </div>
+                    )),
+                  )
+                  .flat()
+              )}
+              <button
+                className="text-[12px] md:mx-[5px] md:py-2 text-[var(--text-secondary-color-dark)] rounded-full cursor-pointer bg-[var(--sub-element-secondary-dark)] px-2 py-1"
+                onClick={(e) => {
+                  if (pageName === "live") {
+                    setShowAllMatches(!showAllMatches);
+                  } else {
+                    linkButtonOnClick(e, "/event-view/live", setLocation);
+                  }
+                }}
+              >
+                {showAllMatches ? "Show Less" : "Show All"}
+              </button>
+            </>
           </div>
         </>
       )}
