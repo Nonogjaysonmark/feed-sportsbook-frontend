@@ -8,6 +8,7 @@ import {
   useRef,
 } from "preact/hooks";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 import { useLocation } from "wouter-preact";
 import { Market as MarketComponent } from "./Market";
 import { isMobile } from "@/state/isMobile";
@@ -79,6 +80,34 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
   );
 
   const { homeTeam, awayTeam } = getTeamNames(match);
+
+  const [homeTeamLogo, setHomeTeamLogo] = useState<string | null>(null);
+  const [awayTeamLogo, setAwayTeamLogo] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!match?.sport) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const [home, away] = await Promise.all([
+          apiGetTeamLogo(match.sport, homeTeam || ""),
+          apiGetTeamLogo(match.sport, awayTeam || ""),
+        ]);
+        if (!cancelled) {
+          setHomeTeamLogo(home ?? null);
+          setAwayTeamLogo(away ?? null);
+        }
+      } catch {
+        if (!cancelled) {
+          setHomeTeamLogo(null);
+          setAwayTeamLogo(null);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [match?.sport, match?.id, homeTeam, awayTeam]);
 
   // const homeGoals =
   //   live?.scoreBoard && "goals" in live.scoreBoard
@@ -169,12 +198,28 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
             <span ref={clockRef} className="pb-3">
               00:00
             </span>
-            <span className="text-[12px] text-white/90 min-w-0 text-ellipsis overflow-hidden truncate">
+            <div className="flex items-center gap-2 text-[12px] text-white/90 min-w-0 truncate text-ellipsis overflow-hidden">
+              <img
+                src={
+                  homeTeamLogo ||
+                  `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`
+                }
+                className="w-[14px] h-[14px] object-contain shrink-0"
+                alt=""
+              />
               {homeTeam}
-            </span>
-            <span className="text-[12px] text-white/90 min-w-0 text-ellipsis overflow-hidden truncate">
+            </div>
+            <div className="flex items-center gap-2 text-[12px] text-white/90 min-w-0 truncate text-ellipsis overflow-hidden">
+              <img
+                src={
+                  awayTeamLogo ||
+                  `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-away.png`
+                }
+                className="w-[14px] h-[14px] object-contain shrink-0"
+                alt=""
+              />
               {awayTeam}
-            </span>
+            </div>
           </div>
 
           <div className="flex flex-col items-end justify-center h-full">

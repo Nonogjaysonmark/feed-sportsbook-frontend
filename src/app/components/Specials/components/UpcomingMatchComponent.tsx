@@ -8,6 +8,8 @@ import { tBasicEvent } from "@/types/tBasicEvent";
 import { tEvent } from "@/types/tEvent";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { storeState } from "@/state/storeState";
+import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 
 interface UpcomingMatchComponentProps {
   // event: tBasicEvent;
@@ -134,137 +136,33 @@ export const UpcomingMatchComponent: FunctionComponent<
       : event?.status;
   if (!event) return null;
 
-  // if (isMobile.value)
-  //   return (
-  //     <div className="flex w-full pl-3 pr-[6px] py-3 min-h-[56px] my-[3px] rounded-[4px] bg-[var(--background-element)] overflow-hidden">
-  //       <div className="flex flex-col items-center gap-[2px] w-full h-full cursor-pointer">
-  //         <div className="flex items-center bg-white/10 w-full h-full cursor-pointer">
-  //           <div
-  //             onClick={(e) => {
-  //               linkButtonOnClick(
-  //                 e,
-  //                 `/event-view/${pageName}/${sportSlug || event?.sportSlug}/${regionSlug || event?.regionSlug}/${leagueSlug || event?.leagueSlug}/${event?.id}`,
-  //                 setLocation,
-  //               );
-  //             }}
-  //             className="flex flex-col flex-1 min-w-0"
-  //           >
-  //             <span className="text-[12px] px-2 pt-2 truncate text-ellipsis overflow-hidden block">
-  //               {homeTeam}
-  //             </span>
-  //             <span className="text-[12px] px-2 pb-2 truncate text-ellipsis overflow-hidden block">
-  //               {awayTeam}
-  //             </span>
-  //           </div>
-  //           {isLive ? (
-  //             <div
-  //               className="flex flex-1 h-full items-center justify-center"
-  //               style={{ height: "-webkit-fill-available" }}
-  //             >
-  //               <MarketComponent
-  //                 market={selectedMarketData || ({} as Market)}
-  //                 single={true}
-  //                 event={event}
-  //                 isHightFull={true}
-  //               />
-  //             </div>
-  //           ) : (
-  //             <div
-  //               className="flex flex-1 items-center justify-center"
-  //               style={{ height: "-webkit-fill-available" }}
-  //             >
-  //               <LiveCalendarMarket
-  //                 market={selectedMarket || ""}
-  //                 MarketData={selectedMarketData || ({} as Market)}
-  //                 event={event as unknown as tEvent}
-  //               />
-  //             </div>
-  //           )}
-  //         </div>
-  //         {/* Second div: Team names, flag, market count, and icons */}
-  //         <div
-  //           onClick={(e) => {
-  //             linkButtonOnClick(
-  //               e,
-  //               `/event-view/${pageName}/${sportSlug || event?.sportSlug}/${regionSlug || event?.regionSlug}/${leagueSlug || event?.leagueSlug}/${event?.id}`,
-  //               setLocation,
-  //             );
-  //           }}
-  //           className="flex items-center w-full bg-white/10 justify-between px-2 h-full min-w-0"
-  //         >
-  //           <div className="flex w-full justify-start items-center gap-2 p-2 px-0 h-full">
-  //             {isLive ? (
-  //               <>
-  //                 <img
-  //                   src={`${BASE_ASSET_PUBLIC_URL}/sportsicons/${event?.sportName}.png`}
-  //                   onError={(e) => {
-  //                     e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
-  //                   }}
-  //                   alt={event?.sportName}
-  //                   className="w-[16px] h-[16px]"
-  //                 />
-  //                 <div className="w-[1px] h-[14px] bg-white/60 rounded-full" />
-  //                 <span className="text-[12px] truncate">{liveStatusInfo}</span>
-  //                 <div className="w-[1px] h-[14px] bg-white/60 rounded-full" />
-  //                 <div className="flex gap-1">
-  //                   {isLive ? (
-  //                     <span className="text-[12px]">{`${homeGoals} : ${awayGoals}`}</span>
-  //                   ) : (
-  //                     <span className="text-[12px]">{statusText}</span>
-  //                   )}
-  //                   <div className="w-[1px] h-[14px] bg-white/60 rounded-full" />
-  //                   <span className="text-[12px]">{minutesDisplay}</span>
-  //                 </div>
-  //               </>
-  //             ) : (
-  //               <>
-  //                 <div className="flex items-center gap-1">
-  //                   <img
-  //                     src={`${BASE_ASSET_PUBLIC_URL}/icons/clock.png`}
-  //                     className="w-[14px] h-[14px]"
-  //                     alt="time"
-  //                   />
-  //                   <span className="text-[12px]">{startTime}</span>
-  //                 </div>
-  //               </>
-  //             )}
-  //           </div>
+  const [homeTeamLogo, setHomeTeamLogo] = useState<string | null>(null);
+  const [awayTeamLogo, setAwayTeamLogo] = useState<string | null>(null);
 
-  //           <div className="flex w-full justify-end items-center gap-[2px] p-2 px-0 h-full">
-  //             <div className="flex items-center gap-2">
-  //               {event?.regionName && !isLive && (
-  //                 <>
-  //                   <img
-  //                     src={getFlagIconFromregionName(event?.regionName)}
-  //                     alt={event?.regionName}
-  //                     className="w-[22px] h-[14px]"
-  //                   />
-  //                   <div className="w-[1px] h-[14px] bg-white/60 rounded-full" />
-  //                 </>
-  //               )}
-  //               <img
-  //                 src={`${BASE_ASSET_PUBLIC_URL}/icons/stream.png`}
-  //                 className="w-[11px] h-[11px]"
-  //                 alt="statistics"
-  //               />
-  //               <div className="w-[1px] h-[14px] bg-white/60 rounded-full" />
-  //               {!isLive && (
-  //                 <>
-  //                   <img
-  //                     src={`${BASE_ASSET_PUBLIC_URL}/icons/star.png`}
-  //                     className="w-[11px] h-[11px]"
-  //                     alt="favorite"
-  //                   />
-  //                   <div className="w-[1px] h-[14px] bg-white/60 rounded-full" />
-  //                 </>
-  //               )}
-  //               <span className="text-[12px]">+{event?.marketCount || 0}</span>
-  //             </div>
-  //           </div>
-  //         </div>
-  //       </div>
-  //     </div>
-  //   );
+  useEffect(() => {
+    if (!event?.sport) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const [home, away] = await Promise.all([
+          apiGetTeamLogo(event?.sport || "", homeTeam || ""),
+          apiGetTeamLogo(event?.sport || "", awayTeam || ""),
+        ]);
+        if (!cancelled) {
+          setHomeTeamLogo(home ?? null);
+          setAwayTeamLogo(away ?? null);
+        }
+      } catch {
+        if (!cancelled) {
+          setHomeTeamLogo(null);
+          setAwayTeamLogo(null);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [event?.sport, homeTeam, awayTeam, event?.id]);
 
   return (
     <div
@@ -293,12 +191,28 @@ export const UpcomingMatchComponent: FunctionComponent<
           className={`flex flex-1 items-center justify-between px-[5px] md:px-3 h-full min-w-0`}
         >
           <div className="flex flex-col flex-1 min-w-0 pr-2">
-            <span className="text-[13px] truncate text-ellipsis overflow-hidden">
+            <div className="flex items-center gap-2 text-[13px] truncate text-ellipsis overflow-hidden">
+              <img
+                src={
+                  homeTeamLogo ||
+                  `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`
+                }
+                className="w-[14px] h-[14px] object-contain shrink-0"
+                alt=""
+              />
               {homeTeam}
-            </span>
-            <span className="text-[13px] truncate text-ellipsis overflow-hidden">
+            </div>
+            <div className="flex items-center gap-2 text-[13px] truncate text-ellipsis overflow-hidden">
+              <img
+                src={
+                  awayTeamLogo ||
+                  `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-away.png`
+                }
+                className="w-[14px] h-[14px] object-contain shrink-0"
+                alt=""
+              />
               {awayTeam}
-            </span>
+            </div>
           </div>
         </div>
       </div>

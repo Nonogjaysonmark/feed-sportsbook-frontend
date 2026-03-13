@@ -391,7 +391,6 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                                     ).map((match) => {
                                       return (
                                         <>
-                                          {match.id}
                                           <MiniMatch
                                             key={match.id}
                                             selectedEventId={match.id}

@@ -35,25 +35,18 @@ export const LiveMatchesPanel: FunctionComponent = () => {
   const [loadedAll, setLoadedAll] = useState<boolean>(false);
   const { pageName } = useRouteParams();
   const [showAllMatches, setShowAllMatches] = useState<boolean>(false);
-  const matchLimit =
-    pageName === "live" ? (showAllMatches ? undefined : 10) : 7;
+  const matchLimit = showAllMatches ? undefined : 10;
 
   const groupedLimited = useMemo(() => {
     const data = summarySportsLive.value.data?.[selectedSport];
     if (!data) return {} as Record<string, Record<string, { id: number }[]>>;
-    const regions =
-      pageName === "live"
-        ? Object.keys(data)
-        : Object.keys(data)
-            .filter((r) => r !== "Esoccer")
-            .slice(0, 2);
+    const regions = showAllMatches
+      ? Object.keys(data)
+      : Object.keys(data).filter((r) => r !== "Esoccer");
     const flat: { event: { id: number }; region: string; league: string }[] =
       [];
     for (const region of regions) {
-      const leagues =
-        pageName === "live"
-          ? Object.keys(data[region] ?? {})
-          : Object.keys(data[region] ?? {}).slice(0, 2);
+      const leagues = Object.keys(data[region] ?? {});
       for (const league of leagues) {
         const events = Object.values(data[region]?.[league] ?? {});
         for (const event of events) flat.push({ event, region, league });
@@ -67,7 +60,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
       grouped[region][league].push(event);
     }
     return grouped;
-  }, [selectedSport, pageName, matchLimit, summarySportsLive.value.data]);
+  }, [selectedSport, showAllMatches, matchLimit, summarySportsLive.value.data]);
 
   const selectedMarekts = [
     "Winner",
