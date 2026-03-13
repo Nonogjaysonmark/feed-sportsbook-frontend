@@ -40,49 +40,68 @@ export const PopularMatches: FunctionComponent = () => {
     try {
       const res = await apiGetFeaturedMatches();
 
-      // Collect async jobs first
-      const jobs: Promise<{ sport: string; ids: number[] }>[] = [];
-
+      const flat: {
+        sport: string;
+        region: string;
+        league: string;
+        id: number;
+      }[] = [];
       for (const sport of Object.keys(res)) {
         for (const region of Object.keys(res[sport] ?? {})) {
           for (const league of Object.keys(res[sport][region] ?? {})) {
-            const eventIds = res[sport][region][league] as number[];
-            if (!eventIds?.length) continue;
-
-            jobs.push(
-              (async () => {
-                const matches = await apiGetMatches(eventIds);
-                if (!matches?.length) return { sport, ids: [] as number[] };
-
-                const ids: number[] = [];
-
-                for (const match of matches) {
-                  if (match.outright) continue;
-
-                  storeEvent({
-                    ...match,
-                    sport,
-                    region,
-                    league,
-                  });
-
-                  ids.push(match.id);
-                }
-
-                return { sport, ids };
-              })(),
-            );
+            const eventIds = (res[sport][region][league] as number[]) ?? [];
+            for (const id of eventIds) flat.push({ sport, region, league, id });
           }
         }
       }
 
+      const BATCH_SIZE = 10;
+      const chunks: {
+        sport: string;
+        region: string;
+        league: string;
+        id: number;
+      }[][] = [];
+      for (let i = 0; i < flat.length; i += BATCH_SIZE) {
+        chunks.push(flat.slice(i, i + BATCH_SIZE));
+      }
+
+      const jobs = chunks.map((chunk) =>
+        (async (): Promise<Record<string, number[]>> => {
+          const matches = await apiGetMatches(chunk.map((x) => x.id));
+          if (!matches?.length) return {};
+          const metaById = Object.fromEntries(
+            chunk.map((x) => [
+              x.id,
+              { sport: x.sport, region: x.region, league: x.league },
+            ]),
+          );
+          const sportIds: Record<string, number[]> = {};
+          for (const match of matches) {
+            if (match.outright) continue;
+            const meta = metaById[match.id];
+            if (!meta) continue;
+            storeEvent({
+              ...match,
+              sport: meta.sport,
+              region: meta.region,
+              league: meta.league,
+            });
+            (sportIds[meta.sport] ??= []).push(match.id);
+          }
+          return sportIds;
+        })(),
+      );
+
       const results = await Promise.all(jobs);
 
-      // Reduce into featuredMatches safely (single sync pass)
       const featuredMatches: Record<string, number[]> = {};
-      for (const { sport, ids } of results) {
-        if (!ids.length) continue;
-        featuredMatches[sport] = (featuredMatches[sport] ?? []).concat(ids);
+      for (const rec of results) {
+        for (const sport of Object.keys(rec)) {
+          featuredMatches[sport] = (featuredMatches[sport] ?? []).concat(
+            rec[sport],
+          );
+        }
       }
 
       setSportsData(
@@ -138,7 +157,7 @@ export const PopularMatches: FunctionComponent = () => {
               onClick={() => setSelectedMarket(market)}
               className={`mx-2 text-[12px] pb-1 focus:outline-none transition-colors ${
                 selectedMarket === market
-                  ? "border-b-[2px] border-[var(--background-element-dark)] text-[var(--text-primary-color)] font-semibold"
+                  ? "border-b-[2px] border-[var(--primary-color)] text-[var(--text-primary-color)] font-semibold"
                   : "hover:text-[var(--text-basic-color)]"
               }`}
             >

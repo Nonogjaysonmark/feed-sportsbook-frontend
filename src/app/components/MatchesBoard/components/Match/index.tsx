@@ -10,6 +10,8 @@ import {
 import { prematchMarkets } from "@/state/prematchMarkets";
 import { liveMarkets } from "@/state/liveMarkets";
 import { storeState } from "@/state/storeState";
+import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 
 interface MatchProps {
   eventId: number;
@@ -57,6 +59,34 @@ export const Match: FunctionComponent<MatchProps> = ({
   const homeTeam = participants[0]?.name || "Team 1";
   const awayTeam = participants[1]?.name || "Team 2";
 
+  const [homeTeamLogo, setHomeTeamLogo] = useState<string | null>(null);
+  const [awayTeamLogo, setAwayTeamLogo] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!event?.sport) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const [home, away] = await Promise.all([
+          apiGetTeamLogo(event.sport, homeTeam),
+          apiGetTeamLogo(event.sport, awayTeam),
+        ]);
+        if (!cancelled) {
+          setHomeTeamLogo(home ?? null);
+          setAwayTeamLogo(away ?? null);
+        }
+      } catch {
+        if (!cancelled) {
+          setHomeTeamLogo(null);
+          setAwayTeamLogo(null);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [event?.sport, homeTeam, awayTeam]);
+
   const markets = event?.markets
     ? Object.values(event.markets).map((sig) => sig.value)
     : [];
@@ -71,68 +101,59 @@ export const Match: FunctionComponent<MatchProps> = ({
       : 0;
 
   const getSelectedMarket = (marketSlug: string): string => {
-    if (!isLive) {
-      return (
-        markets?.find(
-          (m) =>
-            prematchMarkets.value[marketSlug]?.marketInfo.id ===
-              m.properties?.id ||
-            m.name
-              .toLocaleLowerCase()
-              .includes(
-                marketSlug === "winner" ? "match result" : marketSlug || "",
-              ) ||
-            (marketSlug === "handicap" &&
-              m.name?.toLocaleLowerCase().includes("handicap") &&
-              !m.name?.toLocaleLowerCase().includes("3-")) ||
-            m.name?.toLocaleLowerCase().includes(marketSlug || ""),
-        )?.id ||
-        // markets?.[0]?.id ||
-        (allowAutoSelect ? markets?.[0]?.id : "") ||
-        ""
-      );
-    } else {
-      return (
-        markets.find(
-          (m) =>
-            liveMarkets.value[marketSlug]?.marketInfo.id === m.properties?.id ||
-            m.name
-              ?.toLocaleLowerCase()
-              .includes(
-                marketSlug === "winner" ? "match result" : marketSlug || "",
-              ) ||
-            (marketSlug === "handicap" &&
-              m.name?.toLocaleLowerCase().includes("handicap") &&
-              !m.name?.toLocaleLowerCase().includes("3-")),
-        )?.id ||
-        // markets?.[0]?.id ||
-        (allowAutoSelect ? markets?.[0]?.id : "") ||
-        ""
-      );
-    }
+    return (
+      markets.find(
+        (m) => {
+          const name = m.name?.toLocaleLowerCase();
+          if (
+            marketSlug === "winner" &&
+            (name === "match result" || name === "match winner")
+          ) {
+            return true;
+          }
+
+          if (
+            marketSlug === "total" &&
+            name.includes("total goals over/under") &&
+            m.properties.column === 2
+          ) {
+            return true;
+          }
+
+          if (
+            marketSlug === "handicap" &&
+            name.includes("handicap") &&
+            !name.includes("3-")
+          ) {
+            return true;
+          }
+          return name.includes(marketSlug || "");
+        },
+        // liveMarkets.value[marketSlug]?.marketInfo.id === m.properties?.id ||
+        // m.name
+        //   ?.toLocaleLowerCase()
+        //   .includes(
+        //     marketSlug === "winner" ? "match result" : marketSlug || "",
+        //   ) ||
+        // m.name
+        //   ?.toLocaleLowerCase()
+        //   .includes(
+        //     marketSlug === "winner" ? "match winner" : marketSlug || "",
+        //   ) ||
+        // (marketSlug === "handicap" &&
+        //   m.name?.toLocaleLowerCase().includes("handicap") &&
+        //   !m.name?.toLocaleLowerCase().includes("3-")),
+      )?.id ||
+      // markets?.[0]?.id ||
+      (allowAutoSelect ? markets?.[0]?.id : "") ||
+      ""
+    );
   };
 
   // Get winner market (usually the first market)
-  const winnerMarket = getSelectedMarket(
+  const selectedMarket = getSelectedMarket(
     (marketSlug || "match-result" || "winner").toLowerCase(),
   );
-  // console.log(
-  //   "selected market",
-  //   marketSlug,
-  //   event?.markets?.[winnerMarket]?.value?.name,
-  // );
-  // Get totals market (usually the second market or find by name)
-  // const totalsMarket = markets.find(
-  //   (m) =>
-  //     m.properties?.uni_name?.includes("total_goals") ||
-  //     m.name?.includes("Total Goals"),
-  // );
-
-  // const handicapMarket = markets.find(
-  //   (m) =>
-  //     m.properties?.uni_name?.includes("handicap") ||
-  //     m.name?.includes("Handicap"),
-  // );
 
   const [compact, setCompact] = useState<number>();
   const matchRef = useRef<HTMLDivElement>(null);
@@ -260,12 +281,34 @@ export const Match: FunctionComponent<MatchProps> = ({
             </>
           ) : (
             <div className="flex flex-col min-w-0 h-full flex-1">
-              <span className="h-full justify-center truncate text-ellipsis overflow-hidden">
+              <div className="flex gap-2 h-full items-center justify-start truncate text-ellipsis overflow-hidden">
+                <img
+                  src={
+                    homeTeamLogo ||
+                    `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`
+                  }
+                  onError={(e) => {
+                    e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`;
+                  }}
+                  className="w-[14px] h-[14px] object-contain shrink-0"
+                  alt=""
+                />
                 {homeTeam}
-              </span>
-              <span className="h-full justify-center truncate text-ellipsis overflow-hidden">
+              </div>
+              <div className="flex gap-2 h-full items-center justify-start truncate text-ellipsis overflow-hidden">
+                <img
+                  src={
+                    awayTeamLogo ||
+                    `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-away.png`
+                  }
+                  onError={(e) => {
+                    e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-away.png`;
+                  }}
+                  className="w-[14px] h-[14px] object-contain shrink-0"
+                  alt=""
+                />
                 {awayTeam}
-              </span>
+              </div>
             </div>
           )}
           {isLive && (
@@ -278,7 +321,7 @@ export const Match: FunctionComponent<MatchProps> = ({
 
         <div className="flex gap-2 flex-1 w-full md:min-w-[calc(50%)] md:max-w-[calc(50%)] items-center justify-center">
           <Market
-            marketId={winnerMarket}
+            marketId={selectedMarket}
             single={true}
             eventId={eventId}
             theme={theme}

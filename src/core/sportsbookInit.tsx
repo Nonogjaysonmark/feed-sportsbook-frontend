@@ -139,9 +139,10 @@ export function initSportsbookApp(
     resolver: (name) => `${BASE_ASSET_PUBLIC_URL}/icons/${name}.png`,
   });
 
-  applyThemeEditorData(rootNode, themeEditorData);
-  injectCustomStyles(rootNode, customStyles);
-  initThemeColors(rootNode as ShadowRoot | Document);
+  // applyThemeEditorData(rootNode, themeEditorData);
+  // injectCustomStyles(rootNode, customStyles);
+  console.log("runing init");
+  initThemeColors(rootNode as ShadowRoot | Document, themeEditorData || "");
   initToast(rootNode);
 
   const i18n = createI18nStore(lang);

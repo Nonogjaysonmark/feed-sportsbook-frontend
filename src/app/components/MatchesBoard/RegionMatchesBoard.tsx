@@ -9,6 +9,8 @@ import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { HorizontalTabs } from "../HorizontalTabs";
+import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
+import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 
 interface props {
   theme?: "light" | "dark";
@@ -133,7 +135,7 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
                   tabIndex={isSelected ? 0 : -1}
                   title={league}
                   className={[
-                    "flex-shrink-0 px-4 py-2 rounded-lg text-[12px] transition-colors",
+                    "flex shrink-0 px-4 py-2 gap-2 items-center rounded-lg text-[12px] transition-colors",
                     "whitespace-nowrap", // IMPORTANT
                     isSelected
                       ? "bg-[var(--highlight-background-dark)] font-bold border-[2px] border-[var(--border-color-dark)]"
@@ -141,6 +143,13 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
                   ].join(" ")}
                   onClick={() => setSelectedLeague(league)}
                 >
+                  <img
+                    src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(sportName || "")}/${encodeURIComponent(regionName || "")}/${encodeURIComponent(league || "").toLowerCase()}.png`}
+                    onError={(e) => {
+                      e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-league-logo.jpg`;
+                    }}
+                    className="w-5"
+                  />
                   {league}
                 </button>
               );
@@ -148,31 +157,35 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
           </HorizontalTabs>
         </nav>
 
-        {/* Market types tab list */}
-        <div className="flex w-full rounded-[4px] px-2 pt-2 gap-[2px] items-center mb-[10px]">
+        <div className="flex w-full rounded-[4px] px-2 gap-[2px] items-center mb-[10px]">
+          {/* Styled Tablist for market types */}
           <nav
             role="tablist"
             aria-label="Market types"
-            className={`flex gap-6 w-full ${isMobile ? "overflow-x-auto scrollbar-none" : ""} px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
+            className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
           >
-            <HorizontalTabs scrollerClassName="py-1">
-              {selectedMarketLabels.map((m) => {
-                const isSelected = selectedMarketSlug === m;
-                return (
-                  <button
-                    role="tab"
-                    aria-selected={isSelected}
-                    tabIndex={isSelected ? 0 : -1}
-                    title={m}
-                    key={m}
-                    className={`snap-start flex items-center justify-center whitespace-nowrap transition-colors text-sm ${isSelected ? "border-b-[2px] border-[var(--primary-border-color)] font-bold" : "hover:pb-[2px]"} focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
-                    onClick={() => setSelectedMarketSlug(m)}
-                  >
-                    <span className="truncate">{m}</span>
-                  </button>
-                );
-              })}
-            </HorizontalTabs>
+            {selectedMarketLabels.map((m) => {
+              const isSelected = selectedMarketSlug === m;
+              return (
+                <button
+                  role="tab"
+                  aria-selected={isSelected}
+                  tabIndex={isSelected ? 0 : -1}
+                  title={m}
+                  key={m}
+                  className={`snap-start flex items-center ${!isMobile && "overflow-x-auto"} justify-center whitespace-nowrap transition-colors text-sm ${
+                    isSelected
+                      ? "border-b-[2px] border-[var(--primary-border-color)] font-bold"
+                      : "hover:pb-[2px]"
+                  } focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
+                  onClick={() => {
+                    setSelectedMarketSlug(m);
+                  }}
+                >
+                  <span className="truncate">{m}</span>
+                </button>
+              );
+            })}
           </nav>
         </div>
       </div>

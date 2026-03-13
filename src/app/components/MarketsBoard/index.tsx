@@ -29,6 +29,7 @@ import {
   normalizeScoreboardFast,
 } from "@/helpers/normalizeScoreboard";
 import { useImperativeLiveClock } from "@/hooks/useLiveClock";
+import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 
 interface markteGroupType {
   id: number;
@@ -86,10 +87,47 @@ export const MarketsBoard: FunctionComponent = () => {
     ],
   );
 
+  const [homeTeamLogo, setHomeTeamLogo] = useState<string | null>(null);
+  const [awayTeamLogo, setAwayTeamLogo] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!eventData?.sport) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const [home, away] = await Promise.all([
+          apiGetTeamLogo(
+            eventData?.sport,
+            eventData?.participants?.[0]?.name || "",
+          ),
+          apiGetTeamLogo(
+            eventData?.sport,
+            eventData?.participants?.[1]?.name || "",
+          ),
+        ]);
+        if (!cancelled) {
+          setHomeTeamLogo(home ?? null);
+          setAwayTeamLogo(away ?? null);
+        }
+      } catch {
+        if (!cancelled) {
+          setHomeTeamLogo(null);
+          setAwayTeamLogo(null);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    eventData?.sport,
+    eventData?.participants?.[0]?.name,
+    eventData?.participants?.[1]?.name,
+  ]);
+
   const showClock =
     pageName === "live" &&
-    eventData?.status !== "Finished" &&
-    eventData?.status !== "Coverage lost" &&
+    eventData?.status === "In progress" &&
     !!eventData &&
     rawTime !== null &&
     live?.clock?.clock_status !== "running";
@@ -267,7 +305,7 @@ export const MarketsBoard: FunctionComponent = () => {
           className={`relative w-full flex flex-col items-center rounded-[8px] pb-2 px-1 overflow-hidden flex-shrink-0 border ${theme === "dark" ? "border-[var(--border-color-dark)]" : " border-[var(--border-color)]"}`}
         >
           <div
-            className={`flex w-full h-[48px] items-center ${pageName === "live" ? "justify-between" : "bg-[var(--background-element)] max-w-[752px]  justify-center"} px-3`}
+            className={`flex w-full h-[48px] items-center ${pageName === "live" ? "justify-between" : "bg-[var(--background-element)] max-w-[752px]  justify-center mt-2 rounded-lg"} px-3`}
           >
             <div className="flex items-center gap-2">
               <img
@@ -299,7 +337,10 @@ export const MarketsBoard: FunctionComponent = () => {
                   {eventData?.participants?.[0]?.name}{" "}
                 </span>
                 <img
-                  src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/part-home.png`}
+                  src={
+                    homeTeamLogo ||
+                    `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`
+                  }
                   className="w-6 h-6"
                 />
                 {pageName === "live" ? (
@@ -309,11 +350,14 @@ export const MarketsBoard: FunctionComponent = () => {
                 ) : (
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/light.png`}
-                    className="w-5 h-5 mx-3 brightness-0"
+                    className="w-5 h-5 mx-3 brightness-0 invert"
                   />
                 )}
                 <img
-                  src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/part-away.png`}
+                  src={
+                    awayTeamLogo ||
+                    `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-away.png`
+                  }
                   className="w-6 h-6"
                 />
                 <span className="flex h-full flex-1 items-center justify-start text-center">

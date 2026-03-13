@@ -99,142 +99,73 @@ export const LiveMatchesPanel: FunctionComponent = () => {
   //   );
   // }, [selectedMarkets.length]);
 
-  // Fetch live matches for all sports concurrently and populate eventsBySport
+  // Fetch live matches: 10 per request. When showAllMatches false, one request (10 ids); when true, all in chunks of 10.
   useEffect(() => {
     pendingDeleteRef.current = [];
-    if (
-      !loadedSidebarState.value ||
-      !summarySportsLive.value.data
-      // !config.value?.[selectedSport]?.enabled
-    ) {
+    if (!loadedSidebarState.value || !summarySportsLive.value.data) {
       return;
     }
+    const data = summarySportsLive.value.data[selectedSport];
+    if (!data) return;
+
+    const regions = showAllMatches
+      ? Object.keys(data)
+      : Object.keys(data).filter((r) => r !== "Esoccer");
+    const flat: { event: { id: number }; region: string; league: string }[] =
+      [];
+    for (const region of regions) {
+      const leagues = Object.keys(data[region] ?? {});
+      for (const league of leagues) {
+        const events = Object.values(data[region]?.[league] ?? {});
+        for (const event of events) flat.push({ event, region, league });
+      }
+    }
+
+    const toFetch = showAllMatches ? flat : flat.slice(0, 10);
+    const eventIds = toFetch.map((x) => x.event.id);
+    const eventsTemp: Record<number, { region: string; league: string }> =
+      Object.fromEntries(
+        toFetch.map(({ event, region, league }) => [
+          event.id,
+          { region, league },
+        ]),
+      );
+
+    if (eventIds.length === 0) return;
+
+    pendingDeleteRef.current = [...eventIds];
     let cancelled = false;
+
+    const BATCH_SIZE = 10;
+    const chunks: number[][] = [];
+    for (let i = 0; i < eventIds.length; i += BATCH_SIZE) {
+      chunks.push(eventIds.slice(i, i + BATCH_SIZE));
+    }
 
     (async () => {
       setLoading(true);
       try {
-        const eventsTemp: Record<number, { region: string; league: string }> =
-          {};
-        if (pageName === "live") {
-          const promises = Object.keys(
-            summarySportsLive.value.data?.[selectedSport] || {},
-          ).flatMap(async (r) => {
-            const eventIds = Object.keys(
-              summarySportsLive.value.data?.[selectedSport]?.[r] || {},
-            )?.flatMap(
-              (l) =>
-                Object.keys(
-                  summarySportsLive.value.data?.[selectedSport]?.[r]?.[l] || {},
-                ).map((m) => {
-                  eventsTemp[parseInt(m)] = {
-                    region: r,
-                    league: l,
-                  };
-                  return parseInt(m);
-                }) || [],
-            );
-            if (eventIds.length === 0) return [];
-            pendingDeleteRef.current.push(...eventIds);
-            // return apiGetMatches(eventIds || []).then((res) => ({
-            //   events: res,
-            // }));
-            const res = await apiGetMatches(eventIds || []);
-            if (!res?.length) {
-              summarySportsLive.value.counts = {
-                ...summarySportsLive.value.counts,
-                [selectedSport]: {
-                  ...summarySportsLive.value.counts[selectedSport],
-                  regions: {
-                    ...summarySportsLive.value.counts[selectedSport]?.regions,
-                    [r]: {
-                      total: 0,
-                      leagues: {},
-                    },
-                  },
-                },
-              };
-            }
-            for (const event of res) {
+        const results = await Promise.all(
+          chunks.map((ids) => apiGetMatches(ids)),
+        );
+        if (cancelled) return;
+        for (const res of results) {
+          if (!res) continue;
+          for (const event of res) {
+            const meta = eventsTemp[event.id];
+            if (meta) {
               storeEvent({
                 ...event,
-                ...eventsTemp[event.id],
+                ...meta,
                 sport: selectedSport,
               });
             }
-          });
-          await Promise.all(promises);
-          if (cancelled) return;
-          // results.forEach(({ events }) => {
-          //   events.forEach((event) => {
-          //     storeEvent({
-          //       ...event,
-          //       ...eventsTemp[event.id],
-          //       sport: selectedSport,
-          //     });
-          //   });
-          // });
-        } else {
-          const promises = Object.keys(
-            summarySportsLive.value.data?.[selectedSport] ?? {},
-          )
-            .filter((r) => r !== "Esoccer")
-            .slice(0, 2)
-            .flatMap(async (r) => {
-              const eventIds =
-                Object.keys(summarySportsLive.value.data?.[selectedSport]?.[r])
-                  ?.slice(0, 2)
-                  .flatMap((l) =>
-                    Object.keys(
-                      summarySportsLive.value.data?.[selectedSport]?.[r]?.[l],
-                    ).map((m) => {
-                      eventsTemp[parseInt(m)] = {
-                        region: r,
-                        league: l,
-                      };
-                      return parseInt(m);
-                    }),
-                  ) || [];
-              if (eventIds.length === 0) return [];
-              pendingDeleteRef.current.push(...eventIds);
-              const res = await apiGetMatches(eventIds || []);
-              if (!res?.length) {
-                summarySportsLive.value.counts = {
-                  ...summarySportsLive.value.counts,
-                  [selectedSport]: {
-                    ...summarySportsLive.value.counts[selectedSport],
-                    regions: {
-                      ...summarySportsLive.value.counts[selectedSport]?.regions,
-                      [r]: {
-                        total: 0,
-                        leagues: {},
-                      },
-                    },
-                  },
-                };
-              }
-              for (const event of res) {
-                storeEvent({
-                  ...event,
-                  ...eventsTemp[event.id],
-                  sport: selectedSport,
-                });
-              }
-              for (const event of res) {
-                storeEvent({
-                  ...event,
-                  ...eventsTemp[event.id],
-                  sport: selectedSport,
-                });
-              }
-            });
-          await Promise.all(promises);
-          if (cancelled) return;
+          }
         }
         setLoadedAll(true);
         loadedAllMatches.value = true;
       } catch (err) {
-        console.error("Error fetching live matches for all sports:", err);
+        console.error("Error fetching live matches:", err);
       } finally {
         if (!cancelled) {
           setLoadingMatches(false);
@@ -250,7 +181,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
       });
       pendingDeleteRef.current = [];
     };
-  }, [selectedSport, pageName, loadedSidebarState.value]);
+  }, [selectedSport, pageName, showAllMatches, loadedSidebarState.value]);
 
   useEffect(() => {
     setSportsData(
@@ -315,12 +246,12 @@ export const LiveMatchesPanel: FunctionComponent = () => {
       ) : (
         <>
           {
-            <div className="flex w-full rounded-[4px] md:px-2 gap-[2px] items-center mb-[10px]">
+            <div className="flex w-full rounded-[4px] px-2 gap-[2px] items-center mb-[10px]">
               {/* Styled Tablist for market types */}
               <nav
                 role="tablist"
                 aria-label="Market types"
-                className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} md:px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
+                className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
               >
                 {selectedMarekts.map((m) => {
                   const isSelected = selectedMarketSlug === m;
@@ -334,13 +265,13 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                       className={`snap-start flex items-center ${!isMobile && "overflow-x-auto"} justify-center whitespace-nowrap transition-colors text-sm ${
                         isSelected
                           ? "border-b-[2px] border-[var(--primary-border-color)] font-bold"
-                          : "hover:font-bold"
+                          : "hover:pb-[2px]"
                       } focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
                       onClick={() => {
                         setSelectedMarketSlug(m);
                       }}
                     >
-                      <span className="truncate uppercase">{m}</span>
+                      <span className="truncate">{m}</span>
                     </button>
                   );
                 })}
@@ -352,95 +283,58 @@ export const LiveMatchesPanel: FunctionComponent = () => {
               {Object.keys(summarySportsLive.value.data?.[selectedSport] ?? {})
                 ?.length === 0 ? (
                 <div className="px-2 py-2">{tCommon("noDataAvailable")}</div>
-              ) : pageName === "live" ? (
-                Object.keys(groupedLimited)
-                  .map((region) =>
-                    Object.keys(groupedLimited[region]).map((league) => (
-                      <div
-                        key={`${region}-${league}`}
-                        className={`flex flex-col md:px-[5px]`}
-                      >
-                        <button
-                          className={`flex items-center h-[34px] justify-start py-2 transition-colors w-full`}
-                        >
-                          <div className="flex items-center text-[12px] md:px-2 pb-1 pt-2 gap-2 flex-1 min-w-0">
-                            <img
-                              src={`${BASE_ASSET_PUBLIC_URL}/icons/star.png`}
-                              className="w-[16px] h-[16px] object-contain"
-                            />
-                            <span className="flex-1 text-left truncate min-w-0">
-                              {region || ""}
-                              {" - "}
-                              {league || ""}
-                            </span>
-                          </div>
-                        </button>
-
-                        <div className="overflow-hidden transition-all duration-300 ease-in-out">
-                          <div className="flex flex-col w-full h-full gap-[2px] py-[2px]">
-                            <div
-                              className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color-dark)] bg-[var(--background-element-dark)]`}
-                            >
-                              {groupedLimited[region][league].map((event) => (
-                                <Match
-                                  key={event.id}
-                                  eventId={event.id}
-                                  theme="dark"
-                                  marketSlug={selectedMarketSlug}
-                                  isLive={true}
-                                />
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    )),
-                  )
-                  .flat()
               ) : (
                 Object.keys(groupedLimited)
                   .map((region) =>
-                    Object.keys(groupedLimited[region]).map((league) => (
-                      <div
-                        key={`l-${region}-${league || ""}`}
-                        className={`flex flex-col md:px-[5px]`}
-                      >
-                        <button
-                          className={`flex items-center h-[34px] justify-start py-2 transition-colors w-full`}
+                    Object.keys(groupedLimited[region]).map((league) => {
+                      const eventIds = Object.values(
+                        groupedLimited[region][league],
+                      ).map((event) => event.id);
+                      const existEvents = Object.keys(storeState.value).filter(
+                        (id) => eventIds.includes(parseInt(id)),
+                      );
+                      if (existEvents.length === 0) return null;
+                      return (
+                        <div
+                          key={`${region}-${league}`}
+                          className={`flex flex-col md:px-[5px]`}
                         >
-                          <div className="flex items-center text-[12px] px-2 pb-1 pt-2 gap-2 flex-1 min-w-0">
-                            <img
-                              src={`${BASE_ASSET_PUBLIC_URL}/icons/star.png`}
-                              className="w-[16px] h-[16px] object-contain"
-                            />
-                            <span className="flex-1 text-left truncate min-w-0">
-                              {region || ""}
-                              {" - "}
-                              {league || ""}
-                            </span>
-                          </div>
-                        </button>
+                          <button
+                            className={`flex items-center h-[34px] justify-start py-2 transition-colors w-full`}
+                          >
+                            <div className="flex items-center text-[12px] md:px-2 pb-1 pt-2 gap-2 flex-1 min-w-0">
+                              <img
+                                src={`${BASE_ASSET_PUBLIC_URL}/icons/star.png`}
+                                className="w-[16px] h-[16px] object-contain"
+                              />
+                              <span className="flex-1 text-left truncate min-w-0">
+                                {region || ""}
+                                {" - "}
+                                {league || ""}
+                              </span>
+                            </div>
+                          </button>
 
-                        <div className="overflow-hidden transition-all duration-300 ease-in-out">
-                          <div className="flex flex-col w-full h-full gap-[2px] py-[2px]">
-                            <div
-                              className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color-dark)] bg-[var(--background-element-dark)]`}
-                            >
-                              {groupedLimited[region][league].map((event) => (
-                                <Match
-                                  key={event.id}
-                                  eventId={event.id}
-                                  theme="dark"
-                                  marketSlug={selectedMarketSlug}
-                                  isLive={true}
-                                  allowAutoSelect={true}
-                                />
-                              ))}
+                          <div className="overflow-hidden transition-all duration-300 ease-in-out">
+                            <div className="flex flex-col w-full h-full gap-[2px] py-[2px]">
+                              <div
+                                className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color-dark)] bg-[var(--background-element-dark)]`}
+                              >
+                                {existEvents.map((event) => (
+                                  <Match
+                                    key={event}
+                                    eventId={parseInt(event)}
+                                    theme="dark"
+                                    marketSlug={selectedMarketSlug}
+                                    isLive={true}
+                                  />
+                                ))}
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    )),
+                      );
+                    }),
                   )
                   .flat()
               )}

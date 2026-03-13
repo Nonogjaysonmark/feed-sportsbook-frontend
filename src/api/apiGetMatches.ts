@@ -19,7 +19,8 @@ export const apiGetMatches = async (eventIds: number[]) => {
   query.append("ids", eventIds.join(","));
 
   const response = await instance.get<MatchesResponse>(
-    `/cybet/matches/Matches?${query.toString()}`,
+    // `/cybet/matches/Matches?${query.toString()}`,
+    `/cybet/matches/MatchesMarkets?${query.toString()}`,
   );
   return response.data.data;
 };

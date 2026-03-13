@@ -18,6 +18,7 @@ if (import.meta.env.DEV && typeof document !== "undefined") {
       cid: import.meta.env.VITE_PARTNER_ID || "dev-partner-id",
       lang: "en",
       containerId: "sportsbook-placeholder",
+      themeEditorData: import.meta.env.VITE_THEME_COLORS as string,
       disallowUrlChange: true,
       allowToChangeParentStyles: true,
       // token: "00001b81",
@@ -32,7 +33,10 @@ if (import.meta.env.DEV && typeof document !== "undefined") {
       bottomLayoutHeight: 64,
       baseTheme: import.meta.env.VITE_BASE_THEME || "dark",
     });
-    // initThemeColors(container.shadowRoot || document);
+    // initThemeColors(
+    //   container.shadowRoot || document,
+    //   import.meta.env.VITE_THEME_COLORS as string,
+    // );
   }
 }
 

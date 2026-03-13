@@ -62,13 +62,14 @@ const THEME_STYLE_ID = "sportsbook-theme-editor";
 
 export function initThemeColors(
   rootNode: ShadowRoot | Document,
-  // colors: ThemeColors,
+  colorsData: string,
 ) {
-  const themeColorsEnv = import.meta.env.VITE_THEME_COLORS as string;
+  const themeColorsEnv = colorsData;
   // const baseTheme = (import.meta.env.VITE_BASE_THEME as string) || "light";
   // console.log("Initializing theme colors with base theme:", baseTheme);
   // window.localStorage.setItem("stoiximan-theme", baseTheme); // Set initial theme in localStorage for ThemeProvider to pick up
   // document.documentElement.setAttribute("data-theme", baseTheme);
+  console.log("running initThemeColors, colorsData:", colorsData);
   if (!themeColorsEnv) return;
 
   let colors: ThemeColors | null = null;

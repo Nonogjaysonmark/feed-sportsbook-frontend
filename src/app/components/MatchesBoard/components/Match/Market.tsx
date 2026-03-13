@@ -173,7 +173,9 @@ export const Market: FunctionComponent<MarketProps> = ({
         : column === 2
           ? "winnerTwo"
           : undefined
-      : lowerName.includes("total goals") && lowerName.includes("over/under")
+      : lowerName.includes("total goals") &&
+          lowerName.includes("over/under") &&
+          column === 2
         ? "total"
         : lowerName.includes("handicap") && !lowerName.includes("3")
           ? "handicap"
