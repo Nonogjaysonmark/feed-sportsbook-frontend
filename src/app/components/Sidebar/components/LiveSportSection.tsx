@@ -13,6 +13,8 @@ import { storeState, willBeDeletedEventIds } from "@/state/storeState";
 import { set } from "date-fns";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { computed } from "@preact/signals";
+import { MiniMatchLoader } from "../../Loading";
+import { liveScrollPos } from "@/state/liveScrollPos";
 
 interface LiveSportSectionProps {
   selectedSportName: string;
@@ -86,7 +88,10 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
 
   useEffect(() => {
     pendingDeleteRef.current = [];
-    if (!isExpanded || !sportName || !loadedSidebarState.value) return;
+    if (!isExpanded || !sportName || !loadedSidebarState.value) {
+      setLoadingMatches(false);
+      return;
+    }
     (async () => {
       setLoadingMatches(true);
       const eventsTemp: Record<number, { region: string; league: string }> = {};
@@ -105,7 +110,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
         );
         pendingDeleteRef.current.push(...eventIds);
         if (eventIds.length === 0) {
-          setLoadingMatches(false);
+          // setLoadingMatches(false);
           return [];
         }
         const res = apiGetMatches(eventIds);
@@ -140,7 +145,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
       });
       pendingDeleteRef.current = [];
     };
-  }, [isExpanded]);
+  }, [isExpanded, sportName, loadedSidebarState.value]);
 
   useEffect(() => {
     if (groupByRegions) {
@@ -222,215 +227,184 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
         </button>
       )}
 
-      {isExpanded && (
-        <div className="overflow-hidden gap-2 transition-all duration-300 ease-in-out">
-          {/* <div
-            className={`relative flex w-full rounded-[4px] gap-[2px] items-center`}
-          >
-            <button
-              aria-hidden
-              onClick={() => scrollNav(-1)}
-              // disabled={leftDisabled}
-              className={`absolute left-0 z-10 flex items-center justify-center w-7 h-8 transition-opacity ${leftDisabled ? "opacity-30" : "opacity-100"}`}
-              style={{
-                background:
-                  "linear-gradient(to right, var(--background-color-dark), #00000000)",
-              }}
-            >
-              <img
-                src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-                alt="left"
-                className="w-5 h-5 -rotate-180"
-              />
-            </button>
-
-            <div
-              ref={navRef}
-              className="flex gap-2 w-full overflow-x-auto px-1 py-1 scrollbar-hide"
-            >
-              {selectedMarkets?.map((market) => {
-                const slug = market.marketSlug || "";
-                const label =
-                  liveMarketsState.value[slug]?.marketInfo?.name_template ||
-                  slug;
-                const isSelected = slug === selectedMarketSlug;
-                return (
-                  <button
-                    key={slug}
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setSelectedMarketSlug(slug)}
-                    className={`whitespace-nowrap px-3 py-1 text-[12px] rounded-full transition-colors ${isSelected ? "bg-white/25 text-white" : "bg-white/10 text-white/90"}`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              aria-hidden
-              onClick={() => scrollNav(1)}
-              disabled={rightDisabled}
-              className={`absolute right-0 z-10 flex items-center justify-center w-7 h-8 transition-opacity ${rightDisabled ? "opacity-30 cursor-not-allowed" : "opacity-100"}`}
-              style={{
-                background:
-                  "linear-gradient(to right, #00000000, var(--background-color-dark))",
-              }}
-            >
-              <img
-                src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-                alt="right"
-                className="w-5 h-5"
-              />
-            </button>
-          </div> */}
-
+      {isExpanded ? (
+        loadingMatches ? (
           <div className="flex flex-col mt-1 rounded-[4px]">
-            {Object.keys(sport.value).length === 0 ? (
-              <div className="px-2 py-2 text-white/40 ">
-                {tCommon("noDataAvailable")}
-              </div>
-            ) : (
-              // Original flat structure (region-competition combined)
-              Object.keys(sport.value)
-                ?.map((region) => {
-                  const flagIcon = getFlagIconFromregionName(region || "");
-                  if (
-                    summarySportsLive.value.counts[selectedSportName]
-                      ?.regions?.[region]?.total === 0 ||
-                    configState.value[selectedSportName]?.regions?.[region]
-                      ?.enabled === false
-                  )
-                    return null;
-                  return (
-                    <div
-                      key={region}
-                      style={{
-                        order:
-                          configState.value[selectedSportName]?.regions?.[
-                            region
-                          ]?.order || 999,
-                      }}
-                    >
-                      {Object.keys(sport.value[region]).map((league) => {
-                        if (
-                          summarySportsLive.value.counts[selectedSportName]
-                            ?.regions?.[region]?.leagues?.[league] === 0 ||
-                          configState.value[selectedSportName]?.regions?.[
-                            region
-                          ]?.leagues?.[league]?.enabled === false
-                        )
-                          return null;
-                        const eventIds = Object.values(
-                          sport.value[region]?.[league] || {},
-                        ).map((match) => match.id);
-                        const existingEventIds = Object.keys(
-                          storeState.value,
-                        ).filter((id) => eventIds.includes(parseInt(id)));
-                        if (existingEventIds.length === 0) return null;
+            {Array.from({ length: 3 }).map((_, index) => (
+              <MiniMatchLoader key={index} />
+            ))}
+          </div>
+        ) : (
+          <div className="overflow-hidden gap-2 transition-all duration-300 ease-in-out">
+            <div className="flex flex-col mt-1 rounded-[4px]">
+              {Object.keys(sport.value).length === 0 ? (
+                <div className="px-2 py-2 text-white/40 ">
+                  {tCommon("noDataAvailable")}
+                </div>
+              ) : (
+                // Original flat structure (region-competition combined)
+                Object.keys(sport.value)
+                  ?.map((region) => {
+                    const flagIcon = getFlagIconFromregionName(region || "");
+                    if (
+                      summarySportsLive.value.counts[selectedSportName]
+                        ?.regions?.[region]?.total === 0 ||
+                      configState.value[selectedSportName]?.regions?.[region]
+                        ?.enabled === false
+                    )
+                      return null;
+                    return (
+                      <div
+                        key={region}
+                        style={{
+                          order:
+                            configState.value[selectedSportName]?.regions?.[
+                              region
+                            ]?.order || 999,
+                        }}
+                      >
+                        {Object.keys(sport.value[region]).map((league) => {
+                          if (
+                            summarySportsLive.value.counts[selectedSportName]
+                              ?.regions?.[region]?.leagues?.[league] === 0 ||
+                            configState.value[selectedSportName]?.regions?.[
+                              region
+                            ]?.leagues?.[league]?.enabled === false
+                          )
+                            return null;
+                          const eventIds = Object.values(
+                            sport.value[region]?.[league] || {},
+                          ).map((match) => match.id);
+                          const existingEventIds = Object.keys(
+                            storeState.value,
+                          ).filter((id) => eventIds.includes(parseInt(id)));
+                          if (existingEventIds.length === 0) return null;
 
-                        return (
-                          <div
-                            key={`${region}-${league || ""}`}
-                            className={`flex flex-col px-[5px] ${!unExpandedLeagues.has(league || "") ? "pb-[5px]" : ""}`}
-                            style={{
-                              // display: configState.value[selectedSportName]
-                              //   ?.regions?.[region]?.leagues?.[league]?.enabled
-                              //   ? "flex"
-                              //   : "none",
-                              order:
-                                configState.value[selectedSportName]?.regions?.[
-                                  region
-                                ]?.leagues?.[league]?.order || 999,
-                            }}
-                          >
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleRegion(region || "");
-                                toggleLeague(league || "");
+                          return (
+                            <div
+                              key={`${region}-${league || ""}`}
+                              className={`flex flex-col px-[5px] ${!unExpandedLeagues.has(league || "") ? "pb-[5px]" : ""}`}
+                              style={{
+                                // display: configState.value[selectedSportName]
+                                //   ?.regions?.[region]?.leagues?.[league]?.enabled
+                                //   ? "flex"
+                                //   : "none",
+                                order:
+                                  configState.value[selectedSportName]
+                                    ?.regions?.[region]?.leagues?.[league]
+                                    ?.order || 999,
                               }}
-                              className={`flex items-center h-[36px] justify-between px-2 pt-2 pb-1 rounded-[4px] text-white/90 transition-colors w-full`}
                             >
-                              <div className="flex items-center gap-[10px] min-w-0">
-                                {flagIcon ? (
-                                  <img
-                                    src={flagIcon}
-                                    alt={region || ""}
-                                    className="w-[16px] h-[16px] rounded-full shrink-0"
-                                  />
-                                ) : (
-                                  <div className="w-[18px] h-[12px] shrink-0" />
-                                )}
-                                <span className="flex-1 text-left truncate min-w-0">
-                                  {region || ""} {league || ""}{" "}
-                                  {/* {
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleRegion(region || "");
+                                  toggleLeague(league || "");
+                                }}
+                                className={`flex items-center h-[36px] justify-between px-2 pt-2 pb-1 rounded-[4px] text-white/90 transition-colors w-full`}
+                              >
+                                <div className="flex items-center gap-[10px] min-w-0">
+                                  {flagIcon ? (
+                                    <img
+                                      src={flagIcon}
+                                      alt={region || ""}
+                                      className="w-[16px] h-[16px] rounded-full shrink-0"
+                                    />
+                                  ) : (
+                                    <div className="w-[18px] h-[12px] shrink-0" />
+                                  )}
+                                  <span className="flex-1 text-left truncate min-w-0">
+                                    {region || ""} {league || ""}{" "}
+                                    {/* {
                                     summarySportsLive.value.counts[
                                       selectedSportName
                                     ]?.regions?.[region]?.leagues?.[league]
                                   } */}
-                                </span>
-                                {/* <span className="text-white/60 pr-[10px] shrink-0">
+                                  </span>
+                                  {/* <span className="text-white/60 pr-[10px] shrink-0">
                               {league.matchCount || 0}
                             </span> */}
-                              </div>
-                              <img
-                                className={`w-[24px] rounded-[4px] h-[24px] transition-all duration-300 ${
-                                  !unExpandedLeagues.has(league || "")
-                                    ? "-rotate-90"
-                                    : "rotate-90"
-                                }`}
-                                src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-                                alt="arrow-right"
-                              />
-                            </button>
-
-                            {!unExpandedLeagues.has(league || "") && (
-                              <div className="overflow-hidden transition-all duration-300 ease-in-out">
-                                <div className="flex flex-col w-full h-full gap-2 rounded-[4px]">
-                                  {(summarySportsLive.value?.counts[
-                                    selectedSportName
-                                  ]?.regions?.[region]?.leagues?.[league] ||
-                                    0) > 0 ? (
-                                    Object.values(
-                                      sport.value[region]?.[league] || {},
-                                    ).map((match) => {
-                                      return (
-                                        <>
-                                          <MiniMatch
-                                            key={match.id}
-                                            selectedEventId={match.id}
-                                            marketSlug={"match-result"}
-                                            loading={loadingMatches}
-                                          />
-                                        </>
-                                      );
-                                    })
-                                  ) : (
-                                    <div className="px-2 py-2 text-white/40 text-[12px]">
-                                      No matches available
-                                      {
-                                        summarySportsLive.value.counts[
-                                          selectedSportName
-                                        ]?.regions?.[region]?.leagues?.[league]
-                                      }
-                                    </div>
-                                  )}
                                 </div>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  );
-                })
-                .flat()
-            )}
+                                <img
+                                  className={`w-[24px] rounded-[4px] h-[24px] transition-all duration-300 ${
+                                    !unExpandedLeagues.has(league || "")
+                                      ? "-rotate-90"
+                                      : "rotate-90"
+                                  }`}
+                                  src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
+                                  alt="arrow-right"
+                                />
+                              </button>
+
+                              {!unExpandedLeagues.has(league || "") && (
+                                <div className="overflow-hidden transition-all duration-300 ease-in-out">
+                                  <div className="flex flex-col w-full h-full gap-2 rounded-[4px]">
+                                    {(summarySportsLive.value?.counts[
+                                      selectedSportName
+                                    ]?.regions?.[region]?.leagues?.[league] ||
+                                      0) > 0 ? (
+                                      Object.values(
+                                        sport.value[region]?.[league] || {},
+                                      ).map((match) => {
+                                        const isSelectedMatch =
+                                          match.id === parseInt(eventId ?? "0");
+                                        return (
+                                          <div
+                                            key={match.id}
+                                            ref={(el) => {
+                                              if (el && isSelectedMatch) {
+                                                const scrollParent = el.closest(
+                                                  "[class*='overflow-y-auto']",
+                                                ) as HTMLElement | null;
+                                                if (scrollParent) {
+                                                  liveScrollPos.value =
+                                                    el.getBoundingClientRect()
+                                                      .top -
+                                                    scrollParent.getBoundingClientRect()
+                                                      .top +
+                                                    scrollParent.scrollTop;
+                                                } else {
+                                                  liveScrollPos.value =
+                                                    el.offsetTop;
+                                                }
+                                              }
+                                            }}
+                                          >
+                                            <MiniMatch
+                                              selectedEventId={match.id}
+                                              marketSlug={"match-result"}
+                                              loading={loadingMatches}
+                                            />
+                                          </div>
+                                        );
+                                      })
+                                    ) : (
+                                      <div className="px-2 py-2 text-white/40 text-[12px]">
+                                        No matches available
+                                        {
+                                          summarySportsLive.value.counts[
+                                            selectedSportName
+                                          ]?.regions?.[region]?.leagues?.[
+                                            league
+                                          ]
+                                        }
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })
+                  .flat()
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )
+      ) : null}
     </div>
   );
 };

@@ -18,6 +18,9 @@ export const HorizontalTabs: FunctionalComponent<Props> = ({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartX = useRef(0);
+  const dragStartScrollLeft = useRef(0);
 
   const update = useCallback(() => {
     const el = scrollerRef.current;
@@ -49,6 +52,32 @@ export const HorizontalTabs: FunctionalComponent<Props> = ({
       ro.disconnect();
     };
   }, [update, children]);
+
+  useEffect(() => {
+    if (!isDragging) return;
+    const el = scrollerRef.current;
+    const onMove = (e: MouseEvent) => {
+      if (!el) return;
+      const dx = dragStartX.current - e.clientX;
+      el.scrollLeft = dragStartScrollLeft.current + dx;
+      update();
+    };
+    const onUp = () => setIsDragging(false);
+    document.addEventListener("mousemove", onMove, { passive: true });
+    document.addEventListener("mouseup", onUp);
+    return () => {
+      document.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseup", onUp);
+    };
+  }, [isDragging, update]);
+
+  const onScrollerMouseDown = (e: MouseEvent) => {
+    if (e.button !== 0 || !scrollerRef.current) return;
+    e.preventDefault();
+    dragStartX.current = e.clientX;
+    dragStartScrollLeft.current = scrollerRef.current.scrollLeft;
+    setIsDragging(true);
+  };
 
   const scrollByPx = (dx: number) => {
     scrollerRef.current?.scrollBy({ left: dx, behavior: "smooth" });
@@ -99,11 +128,13 @@ export const HorizontalTabs: FunctionalComponent<Props> = ({
       {/* The actual scroller */}
       <div
         ref={scrollerRef}
+        onMouseDown={onScrollerMouseDown}
         className={[
           "overflow-x-auto overflow-y-hidden whitespace-nowrap",
           "scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none]",
           "[&::-webkit-scrollbar]:hidden",
-          // "px-10", // space for buttons
+          "cursor-grab active:cursor-grabbing",
+          isDragging ? "select-none cursor-grabbing" : "",
           scrollerClassName,
         ].join(" ")}
       >

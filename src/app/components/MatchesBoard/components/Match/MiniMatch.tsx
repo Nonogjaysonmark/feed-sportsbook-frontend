@@ -64,19 +64,6 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
     rawTime !== null &&
     match?.live?.clock?.clock_status !== "stopped";
 
-  console.log(
-    "eventData?.status",
-    match?.status,
-    "!!match",
-    !!match,
-    "live?.clock?.clock_status",
-    match?.live?.clock?.clock_status,
-    "rawTime",
-    rawTime,
-    "showClock",
-    showClock,
-  );
-
   useImperativeLiveClock(clockRef, rawTime, showClock);
 
   const getTeamNames = useCallback(
@@ -187,11 +174,7 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
 
   return (
     <div
-      className={`flex flex-col w-full max-w-[300px] text-[var(--text-basic-color-dark)] bg-[var(--sub-element-color-dark)] p-3 rounded-[8px] h-full ${
-        eventId && eventId === match?.id?.toString()
-          ? "border-l-[4px] border-[var(--primary-color)]"
-          : ""
-      }`}
+      className={`flex flex-col w-full max-w-[300px] text-[var(--text-basic-color-dark)] bg-[var(--sub-element-color-dark)] p-3 rounded-[8px] h-full`}
     >
       <div className="flex flex-col w-full h-full p-1 pb-2 gap-1">
         <div
