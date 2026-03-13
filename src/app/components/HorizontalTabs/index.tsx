@@ -1,3 +1,4 @@
+import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { FunctionalComponent } from "preact";
 import { useEffect, useRef, useState, useCallback } from "preact/hooks";
 
@@ -68,7 +69,11 @@ export const HorizontalTabs: FunctionalComponent<Props> = ({
           "disabled:opacity-0 disabled:pointer-events-none",
         ].join(" ")}
       >
-        <sl-icon name="chevron-left" size="small" />
+        <img
+          src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
+          className="w-4 h-4 rotate-180 brightness-0 invert"
+          alt="scroll-left"
+        />
       </button>
 
       {/* Right button */}
@@ -84,7 +89,11 @@ export const HorizontalTabs: FunctionalComponent<Props> = ({
           "disabled:opacity-0 disabled:pointer-events-none",
         ].join(" ")}
       >
-        <sl-icon name="chevron-right" size="small" />
+        <img
+          src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
+          className="w-4 h-4 brightness-0 invert"
+          alt="scroll-right"
+        />
       </button>
 
       {/* The actual scroller */}

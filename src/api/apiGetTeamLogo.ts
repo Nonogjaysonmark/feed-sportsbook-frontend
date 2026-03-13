@@ -14,6 +14,5 @@ export const apiGetTeamLogo = async (sport: string, teamName: string) => {
   const response = await instance.get(
     `/cybet/matches/redis-logo/${encodeURIComponent(sport)}/${encodeURIComponent(teamName)}`,
   );
-  console.log(response);
   return response.data as string;
 };

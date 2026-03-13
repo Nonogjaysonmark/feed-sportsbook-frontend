@@ -73,20 +73,6 @@ export const MarketsBoard: FunctionComponent = () => {
 
   const markets =
     Object.values(eventData?.markets ?? {}).map((sig) => sig.value) || [];
-
-  const rawTime = useMemo(
-    () =>
-      (live as any)?.status?.time ??
-      (live as any)?.clock?.clock_seconds ??
-      (live as any)?.scoreBoard?.time ??
-      null,
-    [
-      (live as any)?.status?.time,
-      (live as any)?.clock?.clock_seconds,
-      (live as any)?.scoreBoard?.time,
-    ],
-  );
-
   const [homeTeamLogo, setHomeTeamLogo] = useState<string | null>(null);
   const [awayTeamLogo, setAwayTeamLogo] = useState<string | null>(null);
 
@@ -125,12 +111,39 @@ export const MarketsBoard: FunctionComponent = () => {
     eventData?.participants?.[1]?.name,
   ]);
 
+  const rawTime = useMemo(
+    () =>
+      (live as any)?.status?.time ??
+      (live as any)?.clock?.clock_seconds ??
+      (live as any)?.scoreBoard?.time ??
+      null,
+    [
+      (live as any)?.status?.time,
+      (live as any)?.clock?.clock_seconds,
+      (live as any)?.scoreBoard?.time,
+    ],
+  );
+
   const showClock =
     pageName === "live" &&
     eventData?.status === "In progress" &&
     !!eventData &&
     rawTime !== null &&
-    live?.clock?.clock_status !== "running";
+    live?.clock?.clock_status !== "stopped";
+  console.log(
+    "-------------pageName",
+    pageName,
+    "eventData?.status",
+    eventData?.status,
+    "!!eventData",
+    !!eventData,
+    "live?.clock?.clock_status",
+    live?.clock?.clock_status,
+    "rawTime",
+    rawTime,
+    "showClock",
+    showClock,
+  );
 
   useImperativeLiveClock(clockRef, rawTime, showClock);
   const sortMarketsBySort = (

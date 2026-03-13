@@ -44,8 +44,10 @@ export function useImperativeLiveClock(
     }
 
     if (!enabled) {
-      el.textContent = labelWhenDisabled;
       secsRef.current = null;
+      const staticSecs = parseToSeconds(rawTime);
+      el.textContent =
+        staticSecs != null ? mmss(staticSecs) : labelWhenDisabled;
       return;
     }
 

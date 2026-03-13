@@ -49,7 +49,7 @@ export const TabList: FunctionComponent = () => {
   };
 
   return (
-    <nav className="relative flex w-full min-h-[64px] py- items-center justify-center gap-10 px-4 bg-[var(--sub-element-secondary-dark)]">
+    <nav className="relative flex md:hidden w-full min-h-[64px] items-center justify-center gap-10 px-4 bg-[var(--sub-element-secondary-dark)]">
       {/* <img
           className="h-full items-center object-cover"
           src={`${BASE_ASSET_PUBLIC_URL}/logo/stoiximan-logo.png`}
@@ -125,23 +125,13 @@ export const TabList: FunctionComponent = () => {
         </button>
       </div>
       <button
-        className={`relative flex items-center justify-end h-full pr-4 text-[12px] text-[#FFFFFF] uppercase ${isActive("search") ? "font-bold" : ""} transition-colors cursor-pointer`}
+        className={`flex items-center justify-end h-full pr-3 text-[12px] text-[#FFFFFF] uppercase ${isActive("search") ? "font-bold" : ""} transition-colors cursor-pointer`}
         onClick={() => (showSearchState.value = !showSearchState.value)}
       >
-        {/* <sl-icon
-          name="chevron-down"
-          className="w-4 h-4 opacity-60 chevron-down-icon ml-1 transition-transform duration-200 ease-out group-open/e:rotate-180"
-        /> */}
-        <sl-icon
-          name="search"
-          className="min-w-5 search-icon min-h-5 w-5 h-5"
-          style={{ color: "#FFFFFF" }}
+        <img
+          src={`${BASE_ASSET_PUBLIC_URL}/icons/search.png`}
+          className="min-w-5 search-icon min-h-5 w-5 h-5 brightness-0 invert"
         />
-        {/* <img
-            src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/menu.png`}
-            alt="search"
-            className="w-5 min-w-5 object-contain brightness-0 invert cursor-pointer"
-          /> */}
       </button>
     </nav>
   );

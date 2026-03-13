@@ -9,6 +9,7 @@ import {
   summarySports,
   summarySportsLive,
 } from "@/state/summarySports";
+import { HorizontalTabs } from "../HorizontalTabs";
 
 interface SportsListProps {
   sportsData: { count: number; name: string; slug: string }[];
@@ -138,7 +139,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
       } rounded-full`}
     >
       {/* Left Arrow */}
-      {showLeftArrow && (
+      {/* {showLeftArrow && (
         <button
           onClick={(e) => {
             e.preventDefault();
@@ -158,17 +159,18 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
             alt={tAlt("scrollLeft")}
           />
         </button>
-      )}
+      )} */}
 
       {/* Scrollable Container */}
-      <div
+      {/* <div
         ref={scrollContainerRef}
         className="flex gap-[6px] overflow-x-auto pt-[4px] sports-scroll min-w-0"
         style={{
           scrollbarWidth: "none",
           msOverflowStyle: "none",
         }}
-      >
+      > */}
+      <HorizontalTabs>
         {filteredSports.map((sport) => {
           return (
             <div
@@ -232,10 +234,12 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
             </div>
           );
         })}
-      </div>
+      </HorizontalTabs>
+
+      {/* </div> */}
 
       {/* Right Arrow */}
-      {showRightArrow && (
+      {/* {showRightArrow && (
         <button
           onClick={(e) => {
             e.preventDefault();
@@ -254,7 +258,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
             alt={tAlt("scrollRight")}
           />
         </button>
-      )}
+      )} */}
     </div>
   );
 };

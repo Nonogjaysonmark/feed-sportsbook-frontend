@@ -322,6 +322,13 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                           ]?.leagues?.[league]?.enabled === false
                         )
                           return null;
+                        const eventIds = Object.values(
+                          sport.value[region]?.[league] || {},
+                        ).map((match) => match.id);
+                        const existingEventIds = Object.keys(
+                          storeState.value,
+                        ).filter((id) => eventIds.includes(parseInt(id)));
+                        if (existingEventIds.length === 0) return null;
 
                         return (
                           <div
