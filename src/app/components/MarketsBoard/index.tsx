@@ -441,7 +441,7 @@ export const MarketsBoard: FunctionComponent = () => {
               </div>
             ) : (
               <div
-                className={`flex items-center gap-0 w-full min-w-0 h-9 rounded-[4px] ${theme === "dark" ? "bg-[var(--sub-element-color-dark)]" : "bg-[var(--background-element)]"} overflow-hidden rounded-lg py-2`}
+                className={`flex items-center gap-0 w-full min-w-0 rounded-[4px] ${theme === "dark" ? "bg-[var(--sub-element-color-dark)]" : "bg-[var(--background-element)]"} overflow-hidden rounded-lg`}
               >
                 {/* Search Icon - Outside tablist */}
                 <button
@@ -481,7 +481,7 @@ export const MarketsBoard: FunctionComponent = () => {
                 <HorizontalTabs>
                   <div
                     ref={tabListRef}
-                    className="flex items-center gap-2 overflow-x-auto flex-1 min-w-0 tablist-scroll"
+                    className="flex items-center gap-2 overflow-x-auto flex-1 min-w-0 py-2 tablist-scroll"
                     style={{
                       scrollbarWidth: "none",
                       msOverflowStyle: "none",
@@ -493,12 +493,12 @@ export const MarketsBoard: FunctionComponent = () => {
                       onClick={() => {
                         isBuilding.value = !isBuilding.value;
                       }}
-                      className={`flex items-baseline gap-0 px-2 h-9 ml-1 shrink-0 transition-colors relative ${
+                      className={`flex items-baseline gap-0 px-3 h-9 ml-1 shrink-0 transition-colors relative ${
                         activeTab === -1 &&
                         `${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
                       } ${
                         isBuilding.value &&
-                        " rounded-[4px] border-[1px] border-[var(--primary-color)]"
+                        " rounded-full border-[1px] border-[var(--primary-color)]"
                       }`}
                     >
                       <span className="text-[14px] leading-[36px]">
@@ -513,17 +513,15 @@ export const MarketsBoard: FunctionComponent = () => {
                         setActiveTab(0);
                         // setSelectedGroupMarkets(sortMarketsBySort(eventData?.markets));
                       }}
-                      className={`flex items-baseline gap-0 px-2 h-9 shrink-0 transition-colors relative ${
-                        activeTab === 0 &&
-                        `${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
+                      className={`flex items-baseline gap-0 px-3 h-9 shrink-0 transition-colors rounded-full ${
+                        activeTab === 0
+                          ? `bg-[var(--highlight-background-dark)] ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
+                          : ""
                       }`}
                     >
                       <span className="text-[14px] leading-[36px]">
                         {tMarkets("all")}
                       </span>
-                      {activeTab === 0 && (
-                        <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--primary-color)]"></span>
-                      )}
                     </button>
 
                     {marketGroups?.map(
@@ -535,9 +533,10 @@ export const MarketsBoard: FunctionComponent = () => {
                               setActiveTab(tab.id);
                               // setSelectedGroupMarkets(marketsByGroup?.[tab.id] || []);
                             }}
-                            className={`flex items-baseline gap-0 px-2 h-9 shrink-0 transition-colors relative ${
-                              activeTab === tab.id &&
-                              `${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
+                            className={`flex items-baseline gap-0 px-3 h-9 shrink-0 transition-colors rounded-full ${
+                              activeTab === tab.id
+                                ? `bg-[var(--highlight-background-dark)] ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
+                                : ""
                             }`}
                           >
                             <span className="text-[14px] leading-[36px]">
@@ -547,9 +546,6 @@ export const MarketsBoard: FunctionComponent = () => {
                               <sup className="text-[9px] text-white/60 ml-0.5 leading-none">
                                 {marketsByGroup[tab.id]?.length}
                               </sup>
-                            )}
-                            {activeTab === tab.id && (
-                              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--primary-color)]"></span>
                             )}
                           </button>
                         ),
