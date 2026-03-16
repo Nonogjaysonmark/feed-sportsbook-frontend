@@ -9,36 +9,26 @@ import { apiGetFeaturedMatches } from "@/api/special-matches/apiGetFeaturedMatch
 import { SportsList } from "../SportsList";
 import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
-import { popularMatchesState } from "@/state/eventState";
+import { popularMatchesState } from "@/state/popularMatchesState";
 const marketSelectOptions = ["winner", "total", "handicap"];
 
 export const PopularMatches: FunctionComponent = () => {
   const { t } = useTranslate("liveCalendar");
   const [selectedMarket, setSelectedMarket] = useState<string>("winner");
   const [loading, setLoading] = useState<boolean>(true);
-  // const [data, setData] = useState<Record<string, number[]>>({});
-  const [marketIds, setMarketIds] = useState<number[]>([]);
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
   const [sportsData, setSportsData] = useState<
     { count: number; name: string; slug: string }[]
   >([]);
   const { baseTheme } = getAppConfig();
 
-  useEffect(() => {
-    let marketTemp: number[] = [];
-    Object.values(MarketTypes).forEach((markets: MarketInfoType[]) => {
-      markets.slice(0, 3).forEach((market: MarketInfoType) => {
-        marketTemp.push(market.id);
-      });
-    });
-    setMarketIds(marketTemp);
-  }, []);
-
   const getPopularMatches = async () => {
     setLoading(true);
-
     try {
       const res = await apiGetFeaturedMatches();
+      popularMatchesState.value = res ?? {};
+      const firstSport = Object.keys(popularMatchesState.value)[0];
+      if (firstSport) setSelectedSport(firstSport);
 
       const flat: {
         sport: string;
@@ -46,73 +36,36 @@ export const PopularMatches: FunctionComponent = () => {
         league: string;
         id: number;
       }[] = [];
-      for (const sport of Object.keys(res)) {
-        for (const region of Object.keys(res[sport] ?? {})) {
-          for (const league of Object.keys(res[sport][region] ?? {})) {
-            const eventIds = (res[sport][region][league] as number[]) ?? [];
-            for (const id of eventIds) flat.push({ sport, region, league, id });
+      for (const sport of Object.keys(popularMatchesState.value)) {
+        for (const region of Object.keys(
+          popularMatchesState.value[sport] ?? {},
+        )) {
+          for (const league of Object.keys(
+            popularMatchesState.value[sport][region] ?? {},
+          )) {
+            const ids = popularMatchesState.value[sport][region][league] ?? [];
+            for (const id of ids) flat.push({ sport, region, league, id });
           }
         }
       }
 
       const BATCH_SIZE = 10;
-      const chunks: {
-        sport: string;
-        region: string;
-        league: string;
-        id: number;
-      }[][] = [];
       for (let i = 0; i < flat.length; i += BATCH_SIZE) {
-        chunks.push(flat.slice(i, i + BATCH_SIZE));
-      }
-
-      const jobs = chunks.map((chunk) =>
-        (async (): Promise<Record<string, number[]>> => {
-          const matches = await apiGetMatches(chunk.map((x) => x.id));
-          if (!matches?.length) return {};
-          const metaById = Object.fromEntries(
-            chunk.map((x) => [
-              x.id,
-              { sport: x.sport, region: x.region, league: x.league },
-            ]),
-          );
-          const sportIds: Record<string, number[]> = {};
-          for (const match of matches) {
-            if (match.outright) continue;
-            const meta = metaById[match.id];
-            if (!meta) continue;
-            storeEvent({
-              ...match,
-              sport: meta.sport,
-              region: meta.region,
-              league: meta.league,
-            });
-            (sportIds[meta.sport] ??= []).push(match.id);
-          }
-          return sportIds;
-        })(),
-      );
-
-      const results = await Promise.all(jobs);
-
-      const featuredMatches: Record<string, number[]> = {};
-      for (const rec of results) {
-        for (const sport of Object.keys(rec)) {
-          featuredMatches[sport] = (featuredMatches[sport] ?? []).concat(
-            rec[sport],
-          );
+        const chunk = flat.slice(i, i + BATCH_SIZE);
+        const matches = await apiGetMatches(chunk.map((x) => x.id));
+        if (!matches?.length) continue;
+        const metaById = Object.fromEntries(
+          chunk.map((x) => [
+            x.id,
+            { sport: x.sport, region: x.region, league: x.league },
+          ]),
+        );
+        for (const match of matches) {
+          if (match.outright) continue;
+          const meta = metaById[match.id];
+          if (meta) storeEvent({ ...match, ...meta });
         }
       }
-
-      setSportsData(
-        Object.keys(featuredMatches).map((sport) => ({
-          count: featuredMatches[sport].length,
-          name: sport,
-          slug: sport,
-        })),
-      );
-      popularMatchesState.value = featuredMatches;
-      setSelectedSport(Object.keys(featuredMatches)[0]);
     } catch (error) {
       console.error("Error fetching upcoming matches:", error);
     } finally {
@@ -120,9 +73,40 @@ export const PopularMatches: FunctionComponent = () => {
     }
   };
 
+  const syncSportsDataFromState = () => {
+    const state = popularMatchesState.value;
+    setSportsData(
+      Object.keys(state).map((sport) => {
+        let count = 0;
+        for (const region of Object.keys(state[sport] ?? {})) {
+          for (const league of Object.keys(state[sport][region] ?? {})) {
+            count += (state[sport][region][league] ?? []).length;
+          }
+        }
+        return { count, name: sport, slug: sport };
+      }),
+    );
+  };
+
+  const getEventIdsForSport = (sport: string): number[] => {
+    const state = popularMatchesState.value[sport];
+    if (!state) return [];
+    const ids: number[] = [];
+    for (const region of Object.keys(state)) {
+      for (const league of Object.keys(state[region] ?? {})) {
+        ids.push(...(state[region][league] ?? []));
+      }
+    }
+    return ids;
+  };
+
   useEffect(() => {
-    if (marketIds.length > 0) getPopularMatches();
-  }, [marketIds]);
+    getPopularMatches();
+  }, []);
+
+  useEffect(() => {
+    syncSportsDataFromState();
+  }, [popularMatchesState.value]);
 
   return (
     <div
@@ -138,7 +122,7 @@ export const PopularMatches: FunctionComponent = () => {
       <div className="flex w-full md:px-2">
         <SportsList
           sportsData={sportsData}
-          selectedSport={selectedSport || "soccer"}
+          selectedSport={selectedSport || "Soccer"}
           onSelectSport={(slug) => setSelectedSport(slug)}
         />
       </div>
@@ -175,23 +159,18 @@ export const PopularMatches: FunctionComponent = () => {
         </div>
       ) : (
         <div className="flex flex-col w-full h-full rounded-lg overflow-hidden">
-          {popularMatchesState.value[selectedSport]?.map((eventId) => {
-            // if (storeState.value[eventId]?.value?.outright) return null;
-            return (
-              <div key={eventId} className="flex flex-col w-full rounded-[4px]">
-                {/* {/* Sport Content - Market Labels and Matches */}
-                <div className="w-full h-full transition-all duration-300 ease-in-out">
-                  <div className="flex flex-col w-full h-full">
-                    {/* Match Components */}
-                    <UpcomingMatchComponent
-                      eventId={eventId}
-                      selectedMarket={selectedMarket}
-                    />
-                  </div>
+          {getEventIdsForSport(selectedSport).map((eventId) => (
+            <div key={eventId} className="flex flex-col w-full rounded-[4px]">
+              <div className="w-full h-full transition-all duration-300 ease-in-out">
+                <div className="flex flex-col w-full h-full">
+                  <UpcomingMatchComponent
+                    eventId={eventId}
+                    selectedMarket={selectedMarket}
+                  />
                 </div>
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
       )}
     </div>

@@ -18,6 +18,7 @@ interface SportsListProps {
   theme?: "dark" | "light";
   loading?: boolean;
   isLive?: boolean;
+  showPopular?: boolean;
 }
 
 export const SportsList: FunctionComponent<SportsListProps> = ({
@@ -27,8 +28,10 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
   theme = "dark",
   loading = false,
   isLive = false,
+  showPopular = false,
 }) => {
   const { t: tAlt } = useTranslate("alt");
+  console.log("sportsData", sportsData);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -171,51 +174,30 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
         }}
       > */}
       <HorizontalTabs>
-        {filteredSports.map((sport) => {
-          return (
+        <>
+          {showPopular && (
             <div
-              key={sport.name}
+              key="Popular"
               onClick={() => {
-                onSelectSport(sport.name);
+                onSelectSport("Popular");
                 // selection can change layout slightly; re-measure
                 scheduleMeasure();
               }}
               className={`relative flex ${
-                sport.name === selectedSport
+                selectedSport === "Popular"
                   ? theme === "dark"
                     ? "bg-[var(--highlight-background-dark)]"
                     : "bg-[var(--highlight-background)]"
                   : ""
               } rounded-full px-2 py-1 gap-1 items-center justify-center cursor-pointer`}
               style={{
-                order: configState.value[sport.name]?.order || 999,
-                display:
-                  configState.value[sport.name]?.enabled === false
-                    ? "none"
-                    : "flex", // (summarySportsLive.value.config.find(
-                //     (s) =>
-                //       s.sportSlug ===
-                //       slugify(sport.name, {
-                //         lower: true,
-                //         trim: true,
-                //         strict: true,
-                //       }),
-                //   )?.order ?? 999)
-                // :
-                //  (summarySports.value.config.find(
-                //     (s) =>
-                //       s.sport ===
-                //       slugify(sport.name, {
-                //         lower: true,
-                //         trim: true,
-                //         strict: true,
-                //       }),
-                //   )?.order ?? 999),
+                order: 0,
+                display: "flex",
               }}
             >
               <div className="w-[28px] h-[24px] flex items-center justify-center">
                 <img
-                  src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${sport.name}.png`}
+                  src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/Popular.png`}
                   onError={(e) => {
                     e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
                   }}
@@ -224,16 +206,80 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
                       ? "filter brightness-0 invert"
                       : "brightness-0"
                   }`}
-                  alt={sport.name}
+                  alt="Popular"
                 />
               </div>
 
               <span className="text-[12px] truncate w-full block text-center">
-                {sport.name}
+                Popular
               </span>
             </div>
-          );
-        })}
+          )}
+          {filteredSports.map((sport) => {
+            if (sport.count === 0) return null;
+            return (
+              <div
+                key={sport.name}
+                onClick={() => {
+                  onSelectSport(sport.name);
+                  // selection can change layout slightly; re-measure
+                  scheduleMeasure();
+                }}
+                className={`relative flex ${
+                  sport.name === selectedSport
+                    ? theme === "dark"
+                      ? "bg-[var(--highlight-background-dark)]"
+                      : "bg-[var(--highlight-background)]"
+                    : ""
+                } rounded-full px-2 py-1 gap-1 items-center justify-center cursor-pointer`}
+                style={{
+                  order: configState.value[sport.name]?.order || 999,
+                  display:
+                    configState.value[sport.name]?.enabled === false
+                      ? "none"
+                      : "flex", // (summarySportsLive.value.config.find(
+                  //     (s) =>
+                  //       s.sportSlug ===
+                  //       slugify(sport.name, {
+                  //         lower: true,
+                  //         trim: true,
+                  //         strict: true,
+                  //       }),
+                  //   )?.order ?? 999)
+                  // :
+                  //  (summarySports.value.config.find(
+                  //     (s) =>
+                  //       s.sport ===
+                  //       slugify(sport.name, {
+                  //         lower: true,
+                  //         trim: true,
+                  //         strict: true,
+                  //       }),
+                  //   )?.order ?? 999),
+                }}
+              >
+                <div className="w-[28px] h-[24px] flex items-center justify-center">
+                  <img
+                    src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${sport.name}.png`}
+                    onError={(e) => {
+                      e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
+                    }}
+                    className={`w-full ${
+                      theme === "dark"
+                        ? "filter brightness-0 invert"
+                        : "brightness-0"
+                    }`}
+                    alt={sport.name}
+                  />
+                </div>
+
+                <span className="text-[12px] truncate w-full block text-center">
+                  {sport.name}
+                </span>
+              </div>
+            );
+          })}
+        </>
       </HorizontalTabs>
 
       {/* </div> */}

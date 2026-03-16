@@ -16,6 +16,8 @@ import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
 import { Match } from "../MatchesBoard/components/Match";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
+import { popularMatchesState } from "@/state/popularMatchesState";
+import { apiGetFeaturedMatches } from "@/api/special-matches/apiGetFeaturedMatches";
 
 export const PreMatchPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -33,8 +35,8 @@ export const PreMatchPanel: FunctionComponent = () => {
     { count: number; name: string; slug: string }[]
   >([]);
   const [loadedAll, setLoadedAll] = useState<boolean>(false);
-  const [showAllMatches, setShowAllMatches] = useState<boolean>(false);
-  const matchLimit = showAllMatches ? undefined : 7;
+  const [showMore, setShowMore] = useState<boolean>(false);
+  const matchLimit = showMore ? undefined : 7;
 
   const groupedLimited = useMemo(() => {
     const data = summarySports.value.data?.[selectedSport];
@@ -89,7 +91,35 @@ export const PreMatchPanel: FunctionComponent = () => {
   //   );
   // }, [selectedMarkets.length]);
 
-  // Fetch live matches: 10 per request. When showAllMatches false, one request (10 ids); when true, all in chunks of 10.
+  useEffect(() => {
+    if (Object.keys(popularMatchesState.value).length > 0) return;
+    (async () => {
+      try {
+        const res = await apiGetFeaturedMatches();
+        popularMatchesState.value = (res ?? {}) as Record<
+          string,
+          Record<string, Record<string, number[]>>
+        >;
+        let total = 0;
+        const state = popularMatchesState.value;
+        for (const sport of Object.keys(state)) {
+          for (const region of Object.keys(state[sport] ?? {})) {
+            for (const league of Object.keys(state[sport][region] ?? {})) {
+              total += (state[sport][region][league] ?? []).length;
+            }
+          }
+        }
+        sportsData.push({
+          count: total,
+          name: "Popular",
+          slug: "Popular",
+        });
+      } catch (e) {
+        console.error("Error fetching featured/popular matches:", e);
+      }
+    })();
+  }, []);
+
   useEffect(() => {
     pendingDeleteRef.current = [];
     if (!loadedSidebarState.value || !summarySports.value.data) {
@@ -101,6 +131,23 @@ export const PreMatchPanel: FunctionComponent = () => {
     const regions = Object.keys(data).filter((r) => r !== "Esoccer");
     const flat: { event: { id: number }; region: string; league: string }[] =
       [];
+    if (selectedSport === "Popular") {
+      const state = popularMatchesState.value;
+      for (const sport of Object.keys(state)) {
+        for (const region of Object.keys(state[sport] ?? {})) {
+          for (const league of Object.keys(state[sport][region] ?? {})) {
+            const ids = state[sport][region][league] ?? [];
+            for (const id of ids) {
+              flat.push({
+                event: { id },
+                region,
+                league,
+              });
+            }
+          }
+        }
+      }
+    }
     for (const region of regions) {
       const leagues = Object.keys(data[region] ?? {});
       for (const league of leagues) {
@@ -109,7 +156,7 @@ export const PreMatchPanel: FunctionComponent = () => {
       }
     }
 
-    const toFetch = showAllMatches ? flat : flat.slice(0, 10);
+    const toFetch = flat.slice(0, 20);
     const eventIds = toFetch.map((x) => x.event.id);
     const eventsTemp: Record<number, { region: string; league: string }> =
       Object.fromEntries(
@@ -124,10 +171,9 @@ export const PreMatchPanel: FunctionComponent = () => {
     pendingDeleteRef.current = [...eventIds];
     let cancelled = false;
 
-    const BATCH_SIZE = 10;
     const chunks: number[][] = [];
-    for (let i = 0; i < eventIds.length; i += BATCH_SIZE) {
-      chunks.push(eventIds.slice(i, i + BATCH_SIZE));
+    for (let i = 0; i < eventIds.length; i += 20) {
+      chunks.push(eventIds.slice(i, i + 20));
     }
 
     (async () => {
@@ -169,7 +215,7 @@ export const PreMatchPanel: FunctionComponent = () => {
       });
       pendingDeleteRef.current = [];
     };
-  }, [selectedSport, showAllMatches, loadedSidebarState.value]);
+  }, [selectedSport, loadedSidebarState.value]);
 
   useEffect(() => {
     setSportsData(
@@ -283,7 +329,7 @@ export const PreMatchPanel: FunctionComponent = () => {
                           key={`l-${region}-${league || ""}`}
                           className={`flex flex-col md:px-[5px]`}
                         >
-                          <button
+                          {/* <button
                             className={`flex items-center h-[34px] justify-start py-2 transition-colors w-full`}
                           >
                             <div className="flex items-center text-[12px] px-2 pb-1 pt-2 gap-2 flex-1 min-w-0">
@@ -297,7 +343,7 @@ export const PreMatchPanel: FunctionComponent = () => {
                                 {league || ""}
                               </span>
                             </div>
-                          </button>
+                          </button> */}
 
                           <div className="overflow-hidden transition-all duration-300 ease-in-out">
                             <div className="flex flex-col w-full h-full gap-[2px] py-[2px]">
@@ -325,11 +371,11 @@ export const PreMatchPanel: FunctionComponent = () => {
               )}
               <button
                 className="text-[12px] md:mx-[5px] md:py-2 text-[var(--text-secondary-color-dark)] rounded-full cursor-pointer bg-[var(--sub-element-secondary-dark)] px-2 py-1"
-                onClick={(e) =>
-                  linkButtonOnClick(e, "/event-view/live", setLocation)
-                }
+                onClick={() => {
+                  setShowMore(!showMore);
+                }}
               >
-                Show All
+                {showMore ? "Show Less" : "Show More"}
               </button>
             </>
           </div>

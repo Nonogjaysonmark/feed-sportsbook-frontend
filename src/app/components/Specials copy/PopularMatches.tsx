@@ -9,7 +9,7 @@ import { apiGetFeaturedMatches } from "@/api/special-matches/apiGetFeaturedMatch
 import { SportsList } from "../SportsList";
 import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
-import { popularMatchesState } from "@/state/eventState";
+import { popularMatchesState } from "@/state/popularMatchesState";
 const marketSelectOptions = ["winner", "total", "handicap"];
 
 export const PopularMatches: FunctionComponent = () => {

@@ -8,7 +8,7 @@ export const HomePage: FunctionComponent = () => {
   return (
     <div className="flex w-full flex-col gap-4">
       <PreMatchPanel />
-      <PopularMatches />
+      {/* <PopularMatches /> */}
       {/* <StarPlayers /> */}
       {/* <UpcomingMatches /> */}
     </div>

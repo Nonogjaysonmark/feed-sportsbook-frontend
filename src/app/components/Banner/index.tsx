@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef } from "preact/hooks";
 import EmblaCarousel, { EmblaCarouselType } from "embla-carousel";
 import "./style.scss";
-import { popularMatchesState } from "@/state/eventState";
+import { popularMatchesState } from "@/state/popularMatchesState";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import "@shoelace-style/shoelace/dist/components/icon/icon.js";
 import "@shoelace-style/shoelace/dist/themes/light.css";
@@ -111,15 +111,20 @@ export const EmblaBanner = () => {
 
   // Get winner market (usually the first market)
 
-  // If events list can be empty, protect modulo
-  const events = Object.values(popularMatchesState.value)
-    .flatMap((eventIds) =>
-      eventIds.map((eventId) => storeState.value[eventId]?.value?.id),
-    )
-    .filter(
-      (id) =>
-        Object.keys(storeState.value[id]?.value?.markets || {}).length > 0,
-    );
+  const state = popularMatchesState.value;
+  const allIds: number[] = [];
+  for (const sport of Object.keys(state)) {
+    for (const region of Object.keys(state[sport] ?? {})) {
+      for (const league of Object.keys(state[sport][region] ?? {})) {
+        allIds.push(...(state[sport][region][league] ?? []));
+      }
+    }
+  }
+  const events = allIds.filter(
+    (id) =>
+      storeState.value[id]?.value &&
+      Object.keys(storeState.value[id]?.value?.markets || {}).length > 0,
+  );
 
   return (
     <div class="embla">

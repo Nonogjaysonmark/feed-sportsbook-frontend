@@ -441,10 +441,10 @@ export const MarketsBoard: FunctionComponent = () => {
               </div>
             ) : (
               <div
-                className={`flex items-center gap-0 w-full min-w-0 rounded-[4px] ${theme === "dark" ? "bg-[var(--sub-element-color-dark)]" : "bg-[var(--background-element)]"} overflow-hidden rounded-lg`}
+                className={`flex items-center gap-0 w-full rounded-[4px] ${theme === "dark" ? "bg-[var(--sub-element-color-dark)]" : "bg-[var(--background-element)]"} overflow-hidden rounded-lg`}
               >
                 {/* Search Icon - Outside tablist */}
-                <button
+                {/* <button
                   onClick={() => setShowSearch(!showSearch)}
                   className={`flex items-center justify-center w-9 h-9 rounded-[4px]  transition-colors shrink-0 ${
                     !isMobile.value ? "hover:bg-white/30" : ""
@@ -455,7 +455,7 @@ export const MarketsBoard: FunctionComponent = () => {
                     className={`w-4 h-4 ${theme === "dark" ? "" : "invert"}`}
                     alt={tAlt("search")}
                   />
-                </button>
+                </button> */}
 
                 {/* Left Arrow */}
                 {/* {showLeftArrow && (
@@ -479,7 +479,7 @@ export const MarketsBoard: FunctionComponent = () => {
 
                 {/* Tablist */}
                 <HorizontalTabs>
-                  <div
+                  {/* <div
                     ref={tabListRef}
                     className="flex items-center gap-2 overflow-x-auto flex-1 min-w-0 py-2 tablist-scroll"
                     style={{
@@ -487,70 +487,70 @@ export const MarketsBoard: FunctionComponent = () => {
                       msOverflowStyle: "none",
                     }}
                     onScroll={checkScrollPosition}
+                  > */}
+                  {/* Tabs */}
+                  <button
+                    onClick={() => {
+                      isBuilding.value = !isBuilding.value;
+                    }}
+                    className={`flex items-baseline gap-0 px-3 h-9 ml-1 shrink-0 transition-colors relative ${
+                      activeTab === -1 &&
+                      `${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
+                    } ${
+                      isBuilding.value &&
+                      " rounded-full border-[1px] border-[var(--primary-color)]"
+                    }`}
                   >
-                    {/* Tabs */}
-                    <button
-                      onClick={() => {
-                        isBuilding.value = !isBuilding.value;
-                      }}
-                      className={`flex items-baseline gap-0 px-3 h-9 ml-1 shrink-0 transition-colors relative ${
-                        activeTab === -1 &&
-                        `${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
-                      } ${
-                        isBuilding.value &&
-                        " rounded-full border-[1px] border-[var(--primary-color)]"
-                      }`}
-                    >
-                      <span className="text-[14px] leading-[36px]">
-                        {tMarkets("betBuilderShort")}
-                      </span>
-                      {/* {activeTab === -1 && (
+                    <span className="text-[14px] leading-[36px]">
+                      {tMarkets("betBuilderShort")}
+                    </span>
+                    {/* {activeTab === -1 && (
                         <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--primary-color)]"></span>
                       )} */}
-                    </button>
-                    <button
-                      onClick={() => {
-                        setActiveTab(0);
-                        // setSelectedGroupMarkets(sortMarketsBySort(eventData?.markets));
-                      }}
-                      className={`flex items-baseline gap-0 px-3 h-9 shrink-0 transition-colors rounded-full ${
-                        activeTab === 0
-                          ? `bg-[var(--highlight-background-dark)] ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
-                          : ""
-                      }`}
-                    >
-                      <span className="text-[14px] leading-[36px]">
-                        {tMarkets("all")}
-                      </span>
-                    </button>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setActiveTab(0);
+                      // setSelectedGroupMarkets(sortMarketsBySort(eventData?.markets));
+                    }}
+                    className={`flex items-baseline gap-0 px-3 h-9 shrink-0 transition-colors rounded-full ${
+                      activeTab === 0
+                        ? `bg-[var(--highlight-background-dark)] ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
+                        : ""
+                    }`}
+                  >
+                    <span className="text-[14px] leading-[36px]">
+                      {tMarkets("all")}
+                    </span>
+                  </button>
 
-                    {marketGroups?.map(
-                      (tab: markteGroupType) =>
-                        marketsByGroup?.[tab.id]?.length > 0 && (
-                          <button
-                            key={tab.id}
-                            onClick={() => {
-                              setActiveTab(tab.id);
-                              // setSelectedGroupMarkets(marketsByGroup?.[tab.id] || []);
-                            }}
-                            className={`flex items-baseline gap-0 px-3 h-9 shrink-0 transition-colors rounded-full ${
-                              activeTab === tab.id
-                                ? `bg-[var(--highlight-background-dark)] ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
-                                : ""
-                            }`}
-                          >
-                            <span className="text-[14px] leading-[36px]">
-                              {tab.name}
-                            </span>
-                            {marketsByGroup[tab.id]?.length > 0 && (
-                              <sup className="text-[9px] text-white/60 ml-0.5 leading-none">
-                                {marketsByGroup[tab.id]?.length}
-                              </sup>
-                            )}
-                          </button>
-                        ),
-                    )}
-                  </div>
+                  {marketGroups?.map(
+                    (tab: markteGroupType) =>
+                      marketsByGroup?.[tab.id]?.length > 0 && (
+                        <button
+                          key={tab.id}
+                          onClick={() => {
+                            setActiveTab(tab.id);
+                            // setSelectedGroupMarkets(marketsByGroup?.[tab.id] || []);
+                          }}
+                          className={`flex items-baseline gap-0 px-3 h-9 shrink-0 transition-colors rounded-full ${
+                            activeTab === tab.id
+                              ? `bg-[var(--highlight-background-dark)] ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
+                              : ""
+                          }`}
+                        >
+                          <span className="text-[14px] leading-[36px]">
+                            {tab.name}
+                          </span>
+                          {marketsByGroup[tab.id]?.length > 0 && (
+                            <sup className="text-[9px] text-white/60 ml-0.5 leading-none">
+                              {marketsByGroup[tab.id]?.length}
+                            </sup>
+                          )}
+                        </button>
+                      ),
+                  )}
+                  {/* </div> */}
                 </HorizontalTabs>
 
                 {/* Right Arrow */}
