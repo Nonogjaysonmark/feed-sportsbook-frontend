@@ -12,6 +12,7 @@ import { liveMarkets } from "@/state/liveMarkets";
 import { storeState } from "@/state/storeState";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
+import { popularMatchesState } from "@/state/popularMatchesState";
 
 interface MatchProps {
   eventId: number;
@@ -251,6 +252,12 @@ export const Match: FunctionComponent<MatchProps> = ({
     <div
       ref={matchRef}
       className={`flex flex-col md:flex-row w-full cursor-pointer text-[14px] font-bold py-[10px] px-3 border-[1px] ${theme === "dark" ? "bg-[var(--sub-element-color-dark)] border-white/5 text-[var(--text-basic-color-dark)]" : "bg-[var(--sub-element-color)] black/10 text-[var(--text-basic-color)]"}`}
+      style={{
+        order:
+          popularMatchesState.value?.[event?.sport]?.[event?.region]?.[
+            event?.league
+          ]?.indexOf(event.id) ?? 999,
+      }}
     >
       <span
         className={`${theme === "dark" ? "text-[var(--text-sub-color-dark)]" : "text-[var(--text-sub-color)]"} w-[60px] text-[12px] flex shrink-0 flex-col md:h-full p-[4px] items-center justify-start md:justify-center md:text-right`}
@@ -308,6 +315,29 @@ export const Match: FunctionComponent<MatchProps> = ({
                   alt=""
                 />
                 {awayTeam}
+              </div>
+              <div className="flex gap-[2px] h-full text-[11px] items-center justify-start truncate text-ellipsis overflow-hidden">
+                <div className="flex relative items-center w-[14px] h-[14px] justify-center rounded-full border border-white/30 p-[1px]">
+                  <img
+                    src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${event?.sport}.png`}
+                    onError={(e) => {
+                      e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/sportsicons/default.png`;
+                    }}
+                    className="w-[12px] h-[12px] brightness-0 invert object-contain shrink-0"
+                    alt=""
+                  />
+                </div>
+                <div className="flex relative left-[-6px] z-[1] items-center overflow-hidden w-[14px] h-[14px] justify-center rounded-full border border-white/30 p-[1px]">
+                  <img
+                    src={`${BASE_ASSET_PUBLIC_URL}/logos/leagues/${encodeURIComponent(event?.sport || "")}/${encodeURIComponent(event?.region || "")}/${encodeURIComponent(event?.league || "").toLowerCase()}.png`}
+                    onError={(e) => {
+                      e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-league-logo.jpg`;
+                    }}
+                    className="w-[12px] h-[12px] object-contain shrink-0"
+                    alt=""
+                  />
+                </div>
+                <span className="relative left-[-6px]">{event.league}</span>
               </div>
             </div>
           )}

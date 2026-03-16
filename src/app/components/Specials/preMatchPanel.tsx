@@ -24,7 +24,7 @@ export const PreMatchPanel: FunctionComponent = () => {
   const { t } = useTranslate("navigation");
   const [, setLocation] = useLocation();
 
-  const [selectedSport, setSelectedSport] = useState<string>("Soccer");
+  const [selectedSport, setSelectedSport] = useState<string>("Popular");
 
   const pendingDeleteRef = useRef<number[]>([]);
   const [loadingMatches, setLoadingMatches] = useState<boolean>(true);
@@ -417,10 +417,7 @@ export const PreMatchPanel: FunctionComponent = () => {
                       );
                       if (existEvents.length === 0) return null;
                       return (
-                        <div
-                          key={`l-${region}-${league || ""}`}
-                          className={`flex flex-col md:px-[5px]`}
-                        >
+                        <>
                           {/* <button
                             className={`flex items-center h-[34px] justify-start py-2 transition-colors w-full`}
                           >
@@ -437,40 +434,51 @@ export const PreMatchPanel: FunctionComponent = () => {
                             </div>
                           </button> */}
 
-                          <div className="overflow-hidden transition-all duration-300 ease-in-out">
+                          {/* <div className="overflow-hidden transition-all duration-300 ease-in-out">
                             <div className="flex flex-col w-full h-full gap-[2px] py-[2px]">
                               <div
                                 className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color-dark)] bg-[var(--background-element-dark)]`}
+                              > */}
+                          {groupedLimited[region][league].map((event) => {
+                            if (!storeState.value[event.id]) return null;
+                            return (
+                              <div
+                                className="flex rounded-[8px] mt-1 overflow-hidden border border-white/10"
+                                style={{
+                                  order:
+                                    popularMatchesState.value?.[
+                                      selectedSport
+                                    ]?.[region]?.[league]?.indexOf(event.id) ??
+                                    999,
+                                }}
                               >
-                                {groupedLimited[region][league].map((event) => (
-                                  <Match
-                                    key={event.id}
-                                    eventId={event.id}
-                                    theme="dark"
-                                    marketSlug={selectedMarketSlug}
-                                    // isLive={true}
-                                    allowAutoSelect={true}
-                                  />
-                                ))}
+                                <Match
+                                  key={event.id}
+                                  eventId={event.id}
+                                  theme="dark"
+                                  marketSlug={selectedMarketSlug}
+                                  // isLive={true}
+                                  allowAutoSelect={true}
+                                />
                               </div>
-                            </div>
-                          </div>
-                        </div>
+                            );
+                          })}
+                        </>
                       );
                     }),
                   )
                   .flat()
               )}
-              <button
-                className="text-[12px] md:mx-[5px] md:py-2 text-[var(--text-secondary-color-dark)] rounded-full cursor-pointer bg-[var(--sub-element-secondary-dark)] px-2 py-1"
-                onClick={() => {
-                  setShowMore(!showMore);
-                }}
-              >
-                {showMore ? "Show Less" : "Show More"}
-              </button>
             </>
           </div>
+          <button
+            className="text-[12px] md:mx-[5px] md:py-2 text-[var(--text-secondary-color-dark)] rounded-full cursor-pointer bg-[var(--sub-element-secondary-dark)] px-2 py-1"
+            onClick={() => {
+              setShowMore(!showMore);
+            }}
+          >
+            {showMore ? "Show Less" : "Show More"}
+          </button>
         </>
       )}
     </div>

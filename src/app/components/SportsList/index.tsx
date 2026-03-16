@@ -31,7 +31,6 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
   showPopular = false,
 }) => {
   const { t: tAlt } = useTranslate("alt");
-  console.log("sportsData", sportsData);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -197,7 +196,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
             >
               <div className="w-[28px] h-[24px] flex items-center justify-center">
                 <img
-                  src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/Popular.png`}
+                  src={`${BASE_ASSET_PUBLIC_URL}/icons/popular.png`}
                   onError={(e) => {
                     e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
                   }}
