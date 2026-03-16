@@ -36,30 +36,95 @@ export const PreMatchPanel: FunctionComponent = () => {
   >([]);
   const [loadedAll, setLoadedAll] = useState<boolean>(false);
   const [showMore, setShowMore] = useState<boolean>(false);
-  const matchLimit = showMore ? undefined : 7;
+  const matchLimit = showMore ? undefined : 10;
 
-  const groupedLimited = useMemo(() => {
+  type Grouped = Record<string, Record<string, { id: number }[]>>;
+
+  const groupedLimited = useMemo((): Grouped => {
+    if (selectedSport === "Popular") {
+      const grouped: Grouped = {};
+      const state = popularMatchesState.value;
+      for (const sport of Object.keys(state)) {
+        for (const region of Object.keys(state[sport] ?? {})) {
+          for (const league of Object.keys(state[sport][region] ?? {})) {
+            const ids = state[sport][region][league] ?? [];
+            const regionKey = `${sport} - ${region}`;
+            if (!grouped[regionKey]) grouped[regionKey] = {};
+            if (!grouped[regionKey][league]) grouped[regionKey][league] = [];
+            for (const id of ids) grouped[regionKey][league].push({ id });
+          }
+        }
+      }
+      return grouped;
+    }
+
     const data = summarySports.value.data?.[selectedSport];
-    if (!data) return {} as Record<string, Record<string, { id: number }[]>>;
-    const regions = Object.keys(data).filter((r) => r !== "Esoccer");
-    const flat: { event: { id: number }; region: string; league: string }[] =
-      [];
-    for (const region of regions) {
-      const leagues = Object.keys(data[region] ?? {});
-      for (const league of leagues) {
-        const events = Object.values(data[region]?.[league] ?? {});
-        for (const event of events) flat.push({ event, region, league });
+    const popularState = popularMatchesState.value?.[selectedSport];
+    const popularIds = new Set<number>();
+    const popular: Grouped = {};
+    if (popularState) {
+      for (const region of Object.keys(popularState)) {
+        for (const league of Object.keys(popularState[region] ?? {})) {
+          const ids = popularState[region][league] ?? [];
+          for (const id of ids) popularIds.add(id);
+          if (ids.length > 0) {
+            if (!popular[region]) popular[region] = {};
+            popular[region][league] = ids.map((id) => ({ id }));
+          }
+        }
       }
     }
-    const limited = matchLimit != null ? flat.slice(0, matchLimit) : flat;
-    const grouped: Record<string, Record<string, { id: number }[]>> = {};
-    for (const { event, region, league } of limited) {
-      if (!grouped[region]) grouped[region] = {};
-      if (!grouped[region][league]) grouped[region][league] = [];
-      grouped[region][league].push(event);
+
+    const others: Grouped = {};
+    if (data) {
+      const regions = Object.keys(data).filter((r) => r !== "Esoccer");
+      for (const region of regions) {
+        const leagues = Object.keys(data[region] ?? {});
+        for (const league of leagues) {
+          const events = Object.values(data[region]?.[league] ?? {});
+          const nonPopular = events.filter((e) => !popularIds.has(e.id));
+          if (nonPopular.length > 0) {
+            if (!others[region]) others[region] = {};
+            others[region][league] = nonPopular.map((e) => ({ id: e.id }));
+          }
+        }
+      }
     }
-    return grouped;
-  }, [selectedSport, matchLimit, summarySports.value.data]);
+
+    const toFlat = (g: Grouped) => {
+      const flat: { event: { id: number }; region: string; league: string }[] =
+        [];
+      for (const region of Object.keys(g)) {
+        for (const league of Object.keys(g[region] ?? {})) {
+          for (const event of g[region][league] ?? []) {
+            flat.push({ event, region, league });
+          }
+        }
+      }
+      return flat;
+    };
+    const fromFlat = (
+      flat: { event: { id: number }; region: string; league: string }[],
+    ) => {
+      const out: Grouped = {};
+      for (const { event, region, league } of flat) {
+        if (!out[region]) out[region] = {};
+        if (!out[region][league]) out[region][league] = [];
+        out[region][league].push(event);
+      }
+      return out;
+    };
+
+    const popularFirst = toFlat(popular).concat(toFlat(others));
+    const limited =
+      matchLimit != null ? popularFirst.slice(0, matchLimit) : popularFirst;
+    return fromFlat(limited);
+  }, [
+    selectedSport,
+    matchLimit,
+    summarySports.value.data,
+    popularMatchesState.value,
+  ]);
 
   const selectedMarekts = [
     "Winner",
@@ -100,20 +165,6 @@ export const PreMatchPanel: FunctionComponent = () => {
           string,
           Record<string, Record<string, number[]>>
         >;
-        let total = 0;
-        const state = popularMatchesState.value;
-        for (const sport of Object.keys(state)) {
-          for (const region of Object.keys(state[sport] ?? {})) {
-            for (const league of Object.keys(state[sport][region] ?? {})) {
-              total += (state[sport][region][league] ?? []).length;
-            }
-          }
-        }
-        sportsData.push({
-          count: total,
-          name: "Popular",
-          slug: "Popular",
-        });
       } catch (e) {
         console.error("Error fetching featured/popular matches:", e);
       }
@@ -125,12 +176,14 @@ export const PreMatchPanel: FunctionComponent = () => {
     if (!loadedSidebarState.value || !summarySports.value.data) {
       return;
     }
-    const data = summarySports.value.data[selectedSport];
-    if (!data) return;
 
-    const regions = Object.keys(data).filter((r) => r !== "Esoccer");
-    const flat: { event: { id: number }; region: string; league: string }[] =
-      [];
+    const flat: {
+      id: number;
+      region: string;
+      league: string;
+      sport: string;
+    }[] = [];
+
     if (selectedSport === "Popular") {
       const state = popularMatchesState.value;
       for (const sport of Object.keys(state)) {
@@ -139,41 +192,76 @@ export const PreMatchPanel: FunctionComponent = () => {
             const ids = state[sport][region][league] ?? [];
             for (const id of ids) {
               flat.push({
-                event: { id },
-                region,
-                league,
+                id: id as number,
+                region: region as string,
+                league: league as string,
+                sport,
               });
             }
           }
         }
       }
-    }
-    for (const region of regions) {
-      const leagues = Object.keys(data[region] ?? {});
-      for (const league of leagues) {
-        const events = Object.values(data[region]?.[league] ?? {});
-        for (const event of events) flat.push({ event, region, league });
+    } else {
+      const data = summarySports.value.data[selectedSport];
+      if (!data) return;
+
+      for (const region of Object.keys(
+        popularMatchesState.value?.[selectedSport] ?? {},
+      )) {
+        for (const league of Object.keys(
+          popularMatchesState.value?.[selectedSport]?.[region] ?? {},
+        )) {
+          for (const id of popularMatchesState.value?.[selectedSport]?.[
+            region
+          ]?.[league] ?? []) {
+            flat.push({
+              id: id as number,
+              region,
+              league,
+              sport: selectedSport,
+            });
+          }
+        }
+      }
+      const regions = Object.keys(data).filter((r) => r !== "Esoccer");
+      for (const region of regions) {
+        const leagues = Object.keys(data[region] ?? {});
+        for (const league of leagues) {
+          const events = Object.values(data[region]?.[league] ?? {});
+          for (const event of events) {
+            flat.push({
+              id: event.id as number,
+              region,
+              league,
+              sport: selectedSport,
+            });
+          }
+        }
       }
     }
 
-    const toFetch = flat.slice(0, 20);
-    const eventIds = toFetch.map((x) => x.event.id);
-    const eventsTemp: Record<number, { region: string; league: string }> =
-      Object.fromEntries(
-        toFetch.map(({ event, region, league }) => [
-          event.id,
-          { region, league },
-        ]),
-      );
+    const limit = selectedSport === "Popular" ? undefined : 20;
+    const toFetch = limit != null ? flat.slice(0, limit) : flat;
+    const eventIds = toFetch.map((x) => x.id);
+    const eventsTemp: Record<
+      number,
+      { region: string; league: string; sport: string }
+    > = Object.fromEntries(
+      toFetch.map(({ id, region, league, sport }) => [
+        id,
+        { region, league, sport },
+      ]),
+    );
 
     if (eventIds.length === 0) return;
 
     pendingDeleteRef.current = [...eventIds];
     let cancelled = false;
 
+    const CHUNK_SIZE = 20;
     const chunks: number[][] = [];
-    for (let i = 0; i < eventIds.length; i += 20) {
-      chunks.push(eventIds.slice(i, i + 20));
+    for (let i = 0; i < eventIds.length; i += CHUNK_SIZE) {
+      chunks.push(eventIds.slice(i, i + CHUNK_SIZE));
     }
 
     (async () => {
@@ -191,7 +279,6 @@ export const PreMatchPanel: FunctionComponent = () => {
               storeEvent({
                 ...event,
                 ...meta,
-                sport: selectedSport,
               });
             }
           }
@@ -215,7 +302,7 @@ export const PreMatchPanel: FunctionComponent = () => {
       });
       pendingDeleteRef.current = [];
     };
-  }, [selectedSport, loadedSidebarState.value]);
+  }, [selectedSport, loadedSidebarState.value, popularMatchesState.value]);
 
   useEffect(() => {
     setSportsData(
@@ -269,6 +356,7 @@ export const PreMatchPanel: FunctionComponent = () => {
           theme="dark"
           loading={loadingMatches}
           isLive={true}
+          showPopular={true}
         />
       </div>
       {loading ? (
@@ -310,8 +398,12 @@ export const PreMatchPanel: FunctionComponent = () => {
           }
           <div className="flex flex-col mt-1 rounded-[4px]">
             <>
-              {Object.keys(summarySports.value.data?.[selectedSport] ?? {})
-                ?.length === 0 ? (
+              {(
+                selectedSport === "Popular"
+                  ? Object.keys(groupedLimited).length === 0
+                  : Object.keys(summarySports.value.data?.[selectedSport] ?? {})
+                      .length === 0
+              ) ? (
                 <div className="px-2 py-2">{tCommon("noDataAvailable")}</div>
               ) : (
                 Object.keys(groupedLimited)

@@ -2,7 +2,7 @@ import { FunctionComponent } from "preact";
 import { useEffect, useState, useCallback, useMemo } from "preact/hooks";
 import { isMobile } from "@/state/isMobile";
 import { useRouteParams } from "@/hooks/useRotueParams";
-import { summarySports } from "@/state/summarySports";
+import { configState, summarySports } from "@/state/summarySports";
 import { Match } from "./components/Match";
 import { UpcomingMatchSkeleton } from "../Loading";
 import { storeEvent } from "@/helpers/storeEvent";
@@ -142,6 +142,12 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
                       : "bg-[var(--sub-element-secondary-dark)] hover:bg-[var(--highlight-background-dark)]",
                   ].join(" ")}
                   onClick={() => setSelectedLeague(league)}
+                  style={{
+                    order:
+                      configState.value[sportName || ""]?.regions?.[
+                        regionName || ""
+                      ]?.leagues?.[league || ""]?.order || 999,
+                  }}
                 >
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(sportName || "")}/${encodeURIComponent(regionName || "")}/${encodeURIComponent(league || "").toLowerCase()}.png`}

@@ -48,23 +48,16 @@ export const PopularMatches: FunctionComponent = () => {
           }
         }
       }
+      const eventIds = flat.map((x) => x.id);
+      const events = await apiGetMatches(eventIds);
 
-      const BATCH_SIZE = 10;
-      for (let i = 0; i < flat.length; i += BATCH_SIZE) {
-        const chunk = flat.slice(i, i + BATCH_SIZE);
-        const matches = await apiGetMatches(chunk.map((x) => x.id));
-        if (!matches?.length) continue;
-        const metaById = Object.fromEntries(
-          chunk.map((x) => [
-            x.id,
-            { sport: x.sport, region: x.region, league: x.league },
-          ]),
-        );
-        for (const match of matches) {
-          if (match.outright) continue;
-          const meta = metaById[match.id];
-          if (meta) storeEvent({ ...match, ...meta });
-        }
+      for (const event of events) {
+        storeEvent({
+          ...event,
+          sport: event.sport,
+          region: event.region,
+          league: event.league,
+        });
       }
     } catch (error) {
       console.error("Error fetching upcoming matches:", error);
@@ -106,7 +99,7 @@ export const PopularMatches: FunctionComponent = () => {
 
   useEffect(() => {
     syncSportsDataFromState();
-  }, [popularMatchesState.value]);
+  }, [Object.keys(popularMatchesState.value)]);
 
   return (
     <div
