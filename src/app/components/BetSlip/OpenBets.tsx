@@ -7,6 +7,7 @@ import { useTranslate } from "@/shared/i18n/i18n";
 import { getAppConfig } from "@/shared/config/appConfig";
 import {
   betHistoryState,
+  cashOutOfferState,
   currentPageState,
   totalPagesState,
 } from "@/state/betHistoryState";
@@ -129,14 +130,24 @@ export const OpenBets: FunctionComponent = () => {
           <span className="text-[14px]">{tBetslip("noOpenBets")}</span>
         </div>
       ) : (
-        betHistoryState.value.map((bet) => (
-          <div
-            key={bet.betId}
-            className="w-full flex items-center justify-center px-2"
-          >
-            <BetComponent bet={bet} onCashoutSuccess={handleCashoutSuccess} />
-          </div>
-        ))
+        betHistoryState.value.map((bet) => {
+          console.log("cashout offer", cashOutOfferState.value[bet.betId]);
+          console.log("selectedTab", selectedTab);
+          if (
+            cashOutOfferState.value[bet.betId]?.canCashout === false &&
+            selectedTab === "open"
+          ) {
+            return null;
+          }
+          return (
+            <div
+              key={bet.betId}
+              className="w-full flex items-center justify-center px-2"
+            >
+              <BetComponent bet={bet} onCashoutSuccess={handleCashoutSuccess} />
+            </div>
+          );
+        })
       )}
 
       {/* Pagination */}
