@@ -131,8 +131,6 @@ export const OpenBets: FunctionComponent = () => {
         </div>
       ) : (
         betHistoryState.value.map((bet) => {
-          console.log("cashout offer", cashOutOfferState.value[bet.betId]);
-          console.log("selectedTab", selectedTab);
           if (
             cashOutOfferState.value[bet.betId]?.canCashout === false &&
             selectedTab === "open"

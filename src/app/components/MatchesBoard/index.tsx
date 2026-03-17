@@ -33,6 +33,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
   const [rootWidthPx, setRootWidthPx] = useState<number>(0);
   const sportRegions = summarySports.value.data?.[sportName || ""] || [];
   const { baseTheme } = getAppConfig();
+  console.log("baseTheme", baseTheme);
   const eventIds =
     Object.values(
       summarySports.value?.data?.[sportName || ""]?.[regionName || ""]?.[

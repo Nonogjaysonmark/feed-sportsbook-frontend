@@ -11,14 +11,11 @@
 // CSS Variables for theming
 :host,
 :root {
-  // Custom colors
-  // --background-color: #151923; //will delete
   --background-header: #010502;
   --background-color: #010502;
   --background-color-dark: #010502;
   --background-element: #121713;
   --background-element-dark: #010502;
-  // --background-element-light: #ffffff;
   --highlight-background: #b8c5e066;
   --highlight-background-dark: #b8c5e045;
 
@@ -38,7 +35,6 @@
   --text-primary-color: #01a825;
   --text-primary-color-dark: #7aa7ff;
   --text-basic-color: #212536;
-  // --text-basic-color-light: #212536;
   --text-basic-color-dark: #c9c9c9;
   --text-sub-color: #526789;
   --text-sub-color-dark: #c0cce7;

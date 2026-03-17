@@ -6,17 +6,9 @@ import { popularMatchesState } from "@/state/popularMatchesState";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import "@shoelace-style/shoelace/dist/components/icon/icon.js";
 import "@shoelace-style/shoelace/dist/themes/light.css";
-import { MarketType } from "@/shared/utils/Market";
-import { prematchMarkets } from "@/state/prematchMarkets";
-import { liveMarkets } from "@/state/liveMarkets";
 import { Market } from "../MatchesBoard/components/Match/Market";
-import { tEvent } from "@/types/tEvent";
 import { storeState } from "@/state/storeState";
-import { Signal } from "@preact/signals";
-import {
-  tEventModel,
-  tMarketModel,
-} from "@/types/typesForSocket.ts/tEventModel";
+import { tEventModel } from "@/types/typesForSocket.ts/tEventModel";
 import { loadedMatchesState } from "@/state/loadedMatchesState";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { useLocation } from "wouter-preact";
@@ -127,16 +119,7 @@ export const EmblaBanner = () => {
         }
       }
     }
-    console.log("allIds", allIds);
     setEvents(
-      allIds.filter(
-        (id) =>
-          storeState.value[id]?.value &&
-          Object.keys(storeState.value[id]?.value?.markets || {}).length > 0,
-      ),
-    );
-    console.log(
-      "events",
       allIds.filter(
         (id) =>
           storeState.value[id]?.value &&

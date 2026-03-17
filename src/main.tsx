@@ -25,7 +25,7 @@ if (import.meta.env.DEV && typeof document !== "undefined") {
       operatorCode: "TEST_OPERATOR",
       xApiKey: import.meta.env.VITE_TEST_API_KEY,
       xApiCode: import.meta.env.VITE_TEST_API_CODE,
-      xSportsbookToken: "ca2794c80244103b9",
+      // xSportsbookToken: "ca2794c80244103b9",
       xUserId: "00002659",
       xUserName: "test1",
       xUserBalance: 15293700,
@@ -33,6 +33,7 @@ if (import.meta.env.DEV && typeof document !== "undefined") {
       bottomLayoutHeight: 64,
       baseTheme: import.meta.env.VITE_BASE_THEME || "dark",
     });
+    console.log("baseTheme from env", import.meta.env.VITE_BASE_THEME);
     // initThemeColors(
     //   container.shadowRoot || document,
     //   import.meta.env.VITE_THEME_COLORS as string,
