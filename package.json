@@ -10,6 +10,7 @@
   "dependencies": {
     "@preact/signals": "^2.5.1",
     "@shoelace-style/shoelace": "^2.20.1",
+    "@tanstack/preact-query": "^5.93.0",
     "axios": "^1.6.0",
     "date-fns": "^4.1.0",
     "embla-carousel": "^8.6.0",

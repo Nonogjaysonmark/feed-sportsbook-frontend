@@ -2,8 +2,8 @@
 import { FunctionComponent } from "preact";
 import { I18nContext, I18nStore } from "@/shared/i18n/i18n";
 import { RouterView } from "./router/RouterView";
-import { ThemeProvider } from "./ThemProvider/ThemeContext";
 import { SocketProvider } from "@/context/SocketContext";
+import { QueryClient, QueryClientProvider } from "@tanstack/preact-query";
 
 interface AppProvidersProps {
   i18n: I18nStore;
@@ -14,11 +14,13 @@ export const AppProviders: FunctionComponent<AppProvidersProps> = ({
   i18n,
   disallowUrlChange,
 }) => {
+  const queryClient = new QueryClient();
   return (
     <I18nContext.Provider value={i18n}>
       <SocketProvider>
-        {/* <ThemeProvider> */}
-        <RouterView disallowUrlChange={false} />
+        <QueryClientProvider client={queryClient}>
+          <RouterView disallowUrlChange={false} />
+        </QueryClientProvider>
         {/* </ThemeProvider> */}
       </SocketProvider>
     </I18nContext.Provider>

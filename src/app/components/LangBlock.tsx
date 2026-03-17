@@ -1,0 +1,25 @@
+import { apiGetTranslate } from "@/api/apiGetTranslate";
+import { getAppConfig } from "@/shared/config/appConfig";
+import { useQuery } from "@tanstack/preact-query";
+import { FunctionComponent } from "preact";
+
+export const LangBlock: FunctionComponent<{ text: string }> = ({ text }) => {
+  const { lang } = getAppConfig();
+  // const [data, setData] = useState<string>(en);
+
+  const { data } = useQuery<any>({
+    queryKey: ["translate", text, lang],
+    queryFn: () => apiGetTranslate(text, lang),
+    staleTime: Infinity,
+  });
+
+  // useEffect(() => {
+  //   (async () => {
+  //     const res = await apiGetTranslate(en, lang);
+  //     const data = await res.json();
+  //     setData(data);
+  //   })();
+  // }, []);
+  console.log(data?.translation);
+  return <>{data?.translation || text}</>;
+};
