@@ -338,7 +338,9 @@ export const Match: FunctionComponent<MatchProps> = ({
                     alt=""
                   />
                 </div>
-                <span className="relative left-[-6px]">{event.league}</span>
+                <span className="relative left-[-6px]">
+                  <LangBlock text={event.league || ""} />
+                </span>
               </div>
             </div>
           )}

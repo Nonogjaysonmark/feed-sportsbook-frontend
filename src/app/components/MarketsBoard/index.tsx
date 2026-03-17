@@ -31,6 +31,7 @@ import {
 import { useImperativeLiveClock } from "@/hooks/useLiveClock";
 import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 import { HorizontalTabs } from "../HorizontalTabs";
+import { LangBlock } from "@/app/components/LangBlock";
 
 interface markteGroupType {
   id: number;
@@ -540,7 +541,7 @@ export const MarketsBoard: FunctionComponent = () => {
                           }`}
                         >
                           <span className="text-[14px] leading-[36px]">
-                            {tab.name}
+                            <LangBlock text={tab.name || ""} />
                           </span>
                           {marketsByGroup[tab.id]?.length > 0 && (
                             <sup className="text-[9px] text-white/60 ml-0.5 leading-none">

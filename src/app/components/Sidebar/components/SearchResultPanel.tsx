@@ -7,6 +7,7 @@ import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { tSearchEvent } from "@/api/apiSearchEvents";
+import { LangBlock } from "@/app/components/LangBlock";
 
 interface SearchResultPanelProps {
   results: tSearchEvent[];
@@ -76,9 +77,7 @@ export const SearchResultPanel: FunctionComponent<SearchResultPanelProps> = ({
         </span>
         <button
           onClick={onClose}
-          className={` transition-colors ${
-            !isMobile.value ? "hover:" : ""
-          }`}
+          className={` transition-colors ${!isMobile.value ? "hover:" : ""}`}
         >
           <img
             src={`${BASE_ASSET_PUBLIC_URL}/icons/close.png`}
@@ -96,7 +95,7 @@ export const SearchResultPanel: FunctionComponent<SearchResultPanelProps> = ({
                   linkButtonOnClick(
                     e,
                     `/event-view/pre-match/${result.sportSlug}/${result.regionSlug}/${result.leagueSlug}/${result.eventId}`,
-                    setLocation
+                    setLocation,
                   );
                 }}
                 className={`w-full cursor-pointer flex flex-col px-3 py-2 bg-white/10 transition-colors ${
@@ -105,11 +104,12 @@ export const SearchResultPanel: FunctionComponent<SearchResultPanelProps> = ({
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-semibold text-left text-[11px] truncate">
-                    {result.league.name}
+                    <LangBlock text={result.league.name || ""} />
                   </span>
                 </div>
                 <div className="text-[11px] truncate text-left mb-1">
-                  {result.participants[0].name} - {result.participants[1].name}
+                  <LangBlock text={result.participants[0].name || ""} /> -{" "}
+                  <LangBlock text={result.participants[1].name || ""} />
                 </div>
                 <div className="text-[11px] truncate text-left">
                   {formatDate(result.startDate)}, {formatTime(result.startDate)}

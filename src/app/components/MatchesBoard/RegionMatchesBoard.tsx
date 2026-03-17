@@ -11,6 +11,7 @@ import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { HorizontalTabs } from "../HorizontalTabs";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { LangBlock } from "@/app/components/LangBlock";
 
 interface props {
   theme?: "light" | "dark";
@@ -156,7 +157,7 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
                     }}
                     className="w-5"
                   />
-                  {league}
+                  <LangBlock text={league} />
                 </button>
               );
             })}

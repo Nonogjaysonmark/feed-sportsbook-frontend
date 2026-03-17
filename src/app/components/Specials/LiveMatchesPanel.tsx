@@ -17,6 +17,7 @@ import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
 import { Match } from "../MatchesBoard/components/Match";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
+import { LangBlock } from "@/app/components/LangBlock";
 
 export const LiveMatchesPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -301,9 +302,9 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                                 className="w-[16px] h-[16px] object-contain"
                               />
                               <span className="flex-1 text-left truncate min-w-0">
-                                {region || ""}
+                                <LangBlock text={region || ""} />
                                 {" - "}
-                                {league || ""}
+                                <LangBlock text={league || ""} />
                               </span>
                             </div>
                           </button>

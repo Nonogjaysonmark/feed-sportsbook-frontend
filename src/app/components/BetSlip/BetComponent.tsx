@@ -21,6 +21,7 @@ import Loader from "../Loading/Loader";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { cashOutOfferState } from "@/state/betHistoryState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
+import { LangBlock } from "@/app/components/LangBlock";
 
 interface BetComponentProps {
   bet: BetItemType;
@@ -558,7 +559,9 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
                   {formatDate(bet.placedAt)},{" "}
                   {formatTime(new Date(bet.placedAt).getTime())}
                 </span>
-                <span className="flex items-center">{leg.league.name}</span>
+                <span className="flex items-center">
+                  <LangBlock text={leg.league.name || ""} />
+                </span>
                 <div className="flex items-center gap-1">
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/sportsicons/${leg.sport.name}.png`}
@@ -566,11 +569,21 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
                     className="w-4 h-4 brightness-0 invert"
                   />
                   <span className="flex items-center">
-                    {leg.participants[0]?.name ||
-                      leg.participants[0]?.providerName}{" "}
+                    <LangBlock
+                      text={
+                        leg.participants[0]?.name ||
+                        leg.participants[0]?.providerName ||
+                        ""
+                      }
+                    />{" "}
                     -{" "}
-                    {leg.participants[1]?.name ||
-                      leg.participants[1]?.providerName}
+                    <LangBlock
+                      text={
+                        leg.participants[1]?.name ||
+                        leg.participants[1]?.providerName ||
+                        ""
+                      }
+                    />
                   </span>
                 </div>
 
@@ -580,7 +593,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
               </div>
               <div className="flex flex-col items-end">
                 <span className="flex ietms-cneter truncate">
-                  {leg.market.name}
+                  <LangBlock text={leg.market.name || ""} />
                 </span>
                 <span className="flex items-center">
                   {selectedOddsByLeg[i]?.name}

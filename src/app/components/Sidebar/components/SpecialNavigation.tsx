@@ -15,6 +15,7 @@ import { useRouteParams } from "@/hooks/useRotueParams";
 import { summarySports } from "@/state/summarySports";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { isOpenedSidebar } from "@/state/isOpenedSidebar";
+import { LangBlock } from "@/app/components/LangBlock";
 
 interface SpecialNavigationProps {}
 
@@ -108,7 +109,7 @@ export const SpecialNavigation: FunctionComponent<
                 />
               )}
 
-              <span className="text-left">{item.name}</span>
+              <LangBlock text={item.name || ""} />
             </div>
 
             {item.hasArrow && (
@@ -205,9 +206,9 @@ export const SpecialNavigation: FunctionComponent<
                                   />
                                   <div className="flex flex-1 flex-col">
                                     <span className="flex-1 text-left text-[var(--text-primary-color)]">
-                                      {league}
+                                      <LangBlock text={league} />
                                     </span>
-                                    <span>{region}</span>
+                                    <LangBlock text={region} />
                                   </div>
                                   {/* <input
                         type="checkbox"

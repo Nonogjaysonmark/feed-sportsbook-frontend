@@ -14,6 +14,7 @@ import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import "@shoelace-style/shoelace/dist/components/dialog/dialog.js";
 import "./style.css";
 import { isOpenedMyBet } from "@/state/betState";
+import { LangBlock } from "@/app/components/LangBlock";
 
 const INITIAL_RESULTS_COUNT = 10;
 const STEP_VIEW_MORE = 10;
@@ -164,7 +165,7 @@ export const Search: FunctionComponent = () => {
                       : "bg-[var(--background-element)] text-[var(--text-basic-color-dark)] hover:bg-[var(--highlight-background-dark)]"
                   }`}
                 >
-                  {sport}
+                  <LangBlock text={sport} />
                 </button>
               ))}
             </div>
@@ -188,9 +189,6 @@ export const Search: FunctionComponent = () => {
                   </h3>
                 </div>
                 {visibleMatches.map((m: SearchMatchItem) => {
-                  const label = m.participantNames
-                    ? `${m.participantNames} | ${m.league}`
-                    : m.league;
                   return (
                     <button
                       key={`${m.eventId}-${m.sport}-${m.league}`}
@@ -215,7 +213,14 @@ export const Search: FunctionComponent = () => {
                       />
                       <div className="flex flex-col min-w-0 flex-1">
                         <span className="text-[14px] font-medium text-[var(--text-basic-color-dark)] truncate">
-                          {label}
+                          {m.participantNames ? (
+                            <>
+                              <LangBlock text={m.participantNames} /> |{" "}
+                              <LangBlock text={m.league || ""} />
+                            </>
+                          ) : (
+                            <LangBlock text={m.league || ""} />
+                          )}
                         </span>
                         {m.startDate != null && (
                           <span className="text-[12px] text-[var(--text-sub-color-dark)] mt-0.5">

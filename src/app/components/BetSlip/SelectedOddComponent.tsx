@@ -8,6 +8,7 @@ import { useTranslate } from "@/shared/i18n/i18n";
 import { getOddsValue } from "@/helpers/getOddsValue";
 import { computed } from "@preact/signals";
 import { removeFromOddsStore } from "@/helpers/storeEvent";
+import { LangBlock } from "@/app/components/LangBlock";
 
 interface SelectedOddComponentProps {
   bet: SelectedOddType;
@@ -71,7 +72,7 @@ export const SelectedOddComponent: FunctionComponent<
               }}
               className="w-5 h-5 brightness-0 invert"
             />
-            {bet.name}
+            <LangBlock text={bet.name || ""} />
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -91,7 +92,7 @@ export const SelectedOddComponent: FunctionComponent<
         </div>
         {/* Market name */}
         <div className="flex justify-between text-[12px] font-normal">
-          <span>{bet.marketName || ""}</span>
+          <LangBlock text={bet.marketName || ""} />
           {!bet.isBuilding && selectedBetType === "system" && (
             <button
               className={`w-5 h-5 rounded-[2px] ${bet.selectedBank ? "bg-[var(--primary-color)] text-black" : "bg-[var(--background-element-dark)] "}`}
@@ -120,7 +121,8 @@ export const SelectedOddComponent: FunctionComponent<
         </div>
         {/* Event name */}
         <div className="text-[12px] font-normal">
-          {bet.participants[0]?.name} - {bet.participants[1]?.name}
+          <LangBlock text={bet.participants[0]?.name || ""} /> -{" "}
+          <LangBlock text={bet.participants[1]?.name || ""} />
         </div>
         {/* Stake input - only show for single bets */}
         {selectedBetType === "single" && !bet.isBuilding && (

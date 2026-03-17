@@ -9,6 +9,7 @@ import { useRouteParams } from "@/hooks/useRotueParams";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { useTranslate } from "@/shared/i18n/i18n";
 import slugify from "slugify";
+import { LangBlock } from "../../LangBlock";
 
 export const PrematchSportsNavigation: FunctionComponent = () => {
   const { baseTheme } = getAppConfig();
@@ -114,7 +115,9 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                       className={`w-[24px] h-[24px] ${baseTheme === "light" ? "" : "brightness-0 invert"}`}
                     />
                   </div>
-                  <span className="flex-1 text-[14px] text-left">{sport}</span>
+                  <span className="flex-1 text-[14px] text-left">
+                    <LangBlock text={sport} />
+                  </span>
                 </div>
                 <img
                   className={`w-[24px] rounded-[4px] h-[24px] ${baseTheme === "light" ? "brightness-0" : ""} transition-all ${
@@ -198,7 +201,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                                     toggleRegion(mergedRegionKey);
                                   }}
                                 >
-                                  {region || ""}
+                                  <LangBlock text={region || ""} />
                                 </span>
                                 {/* <span className="pr-[10px]">
                                   {region.matchCount}
@@ -294,10 +297,10 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                                       className={`flex w-full flex-col text-left `}
                                     >
                                       <span className="flex-1 text-left">
-                                        {league}
+                                        <LangBlock text={league} />
                                       </span>
                                       <span className="text-[10px]">
-                                        {region}
+                                        <LangBlock text={region} />
                                       </span>
                                     </div>
                                   </button>

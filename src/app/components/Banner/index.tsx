@@ -12,6 +12,7 @@ import { tEventModel } from "@/types/typesForSocket.ts/tEventModel";
 import { loadedMatchesState } from "@/state/loadedMatchesState";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { useLocation } from "wouter-preact";
+import { LangBlock } from "../LangBlock";
 
 const slides = [
   {
@@ -186,8 +187,12 @@ export const EmblaBanner = () => {
                         );
                       }}
                     >
-                      <div class="banner-team">{homeTeam}</div>
-                      <div class="banner-team">{awayTeam}</div>
+                      <div class="banner-team">
+                        <LangBlock text={homeTeam} />
+                      </div>
+                      <div class="banner-team">
+                        <LangBlock text={awayTeam} />
+                      </div>
                     </div>
 
                     <div className="w-full flex items-center justify-center gap-1 mb-1">

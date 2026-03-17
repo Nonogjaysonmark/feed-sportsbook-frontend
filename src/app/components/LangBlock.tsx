@@ -9,7 +9,12 @@ export const LangBlock: FunctionComponent<{ text: string }> = ({ text }) => {
 
   const { data } = useQuery<any>({
     queryKey: ["translate", text, lang],
-    queryFn: () => apiGetTranslate(text, lang),
+    queryFn: () => {
+      if (lang === "en") {
+        return text;
+      }
+      return apiGetTranslate(text, lang);
+    },
     staleTime: Infinity,
   });
 

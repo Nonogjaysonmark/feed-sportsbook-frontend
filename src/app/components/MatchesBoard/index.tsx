@@ -14,6 +14,8 @@ import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { getAppConfig } from "@/shared/config/appConfig";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
+import { LangBlock } from "../LangBlock";
+import { HorizontalTabs } from "../HorizontalTabs";
 
 interface props {
   theme?: "light" | "dark";
@@ -247,7 +249,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
                       alt={region || region}
                       className="w-5 h-5 rounded-full"
                     />
-                    <span>{region || region}</span>
+                    <LangBlock text={region || ""} />
                   </SelectItem>
                   {Object.keys(sportRegions[region] ?? {}).map((l) => (
                     <SelectItem
@@ -255,7 +257,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
                       value={`${region}/${l}`}
                       className="pl-6 text-[12px] hover:bg-black/20 rounded-[4px]"
                     >
-                      {l}
+                      <LangBlock text={l} />
                     </SelectItem>
                   ))}
                 </>
@@ -265,9 +267,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
         </div>
         <div className="flex w-full rounded-[4px] px-2 gap-[2px] items-center mb-[10px]">
           {/* Styled Tablist for market types */}
-          <nav
-            role="tablist"
-            aria-label="Market types"
+          <HorizontalTabs
             className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
           >
             {selectedMarekts.map((m) => {
@@ -288,11 +288,20 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
                     setSelectedMarketSlug(m);
                   }}
                 >
-                  <span className="truncate">{m}</span>
+                  <span className="truncate">
+                    <LangBlock text={m} />
+                  </span>
                 </button>
               );
             })}
-          </nav>
+          </HorizontalTabs>
+          {/* <nav
+            role="tablist"
+            aria-label="Market types"
+            className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
+          >
+            
+          </nav> */}
         </div>
       </div>
 

@@ -8,6 +8,7 @@ import { SportsList } from "../SportsList";
 import { storeState } from "@/state/storeState";
 import { MarketComponent } from "../MarketsBoard/components/MarketComponent";
 import { UpcomingMatchesLoader } from "../Loading";
+import { LangBlock } from "@/app/components/LangBlock";
 
 export const OutrightMatches: FunctionComponent = () => {
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
@@ -173,7 +174,8 @@ export const OutrightMatches: FunctionComponent = () => {
                       >
                         <summary className="flex w-full justify-between items-center gap-2 py-2 px-3 rounded-lg bg-[var(--background-element)] cursor-pointer">
                           <span className="text-[16px] font-bold">
-                            {region} - {league}
+                            <LangBlock text={region} /> -{" "}
+                            <LangBlock text={league} />
                           </span>
                           <sl-icon
                             name="chevron-down"
@@ -202,7 +204,9 @@ export const OutrightMatches: FunctionComponent = () => {
                               >
                                 <summary className="flex w-full items-center gap-2 cursor-pointer justify-between">
                                   <span className="text-[14px]">
-                                    {match.participants?.[0].name}
+                                    <LangBlock
+                                      text={match.participants?.[0]?.name || ""}
+                                    />
                                   </span>
                                   <sl-icon
                                     name="chevron-down"

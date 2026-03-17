@@ -15,6 +15,7 @@ import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { computed } from "@preact/signals";
 import { MiniMatchLoader } from "../../Loading";
 import { liveScrollPos } from "@/state/liveScrollPos";
+import { LangBlock } from "../../LangBlock";
 
 interface LiveSportSectionProps {
   selectedSportName: string;
@@ -314,7 +315,8 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                                     <div className="w-[18px] h-[12px] shrink-0" />
                                   )}
                                   <span className="flex-1 text-left truncate min-w-0">
-                                    {region || ""} {league || ""}{" "}
+                                    <LangBlock text={region || ""} />{" "}
+                                    <LangBlock text={league || ""} />{" "}
                                     {/* {
                                     summarySportsLive.value.counts[
                                       selectedSportName
