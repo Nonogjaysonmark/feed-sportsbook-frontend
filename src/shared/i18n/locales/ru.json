@@ -42,7 +42,8 @@
     "retry": "Повторить",
     "today": "сегодня",
     "liveMatches": "Матчи в прямом эфире",
-    "top_matches": "Топ матчи"
+    "top_matches": "Топ матчи",
+    "popular": "Популярное"
   },
   "navigation": {
     "eventView": "События",
@@ -194,9 +195,12 @@
     "open": "Открытые",
     "settled": "Рассчитанные",
     "accept-of-odds-changes": "Принимать изменение коэффициентов",
+    "accept-of-odds-changes-info": "Когда включено, ваша ставка примет любое изменение коэффициента до исполнения.",
     "any-odds-change": "Любое изменение коэффициентов",
     "higher-odds": "Более высокие коэффициенты",
-    "higherOdds": "Более высокие коэффициенты"
+    "higherOdds": "Более высокие коэффициенты",
+    "doubleEqualsOne": "Двойной = 1",
+    "foldEqualsOne": "Экспресс = 1"
   },
   "bonus": {
     "accumulatorBonus": "БОНУС АККУМУЛЯТОРА",

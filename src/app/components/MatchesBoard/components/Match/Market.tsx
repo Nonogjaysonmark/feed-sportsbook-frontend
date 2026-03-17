@@ -285,7 +285,7 @@ export const Market: FunctionComponent<MarketProps> = ({
                     : `group-hover:text-white ${theme === "dark" ? "text-[var(--text-primary-color-dark)] " : ""}`
                 }`}
               >
-                {odd?.value || "-"}
+                {odd?.value?.toFixed(2) || "-"}
               </span>
               {odd?.mv === 1 && (
                 <span className="absolute odd-move-mark top-1 right-[2px] w-0 h-0 market-indicator-up border-solid border-t-0 border-r-[8px] border-b-[8px] border-l-0 border-t-transparent border-r-[#16C72E] border-b-[#000000] border-l-transparent bg-[linear-gradient(to_top_right,_#000000_0%,_#16C72E_100%)] [clip-path:polygon(0_0,_100%_0,_100%_100%)]" />

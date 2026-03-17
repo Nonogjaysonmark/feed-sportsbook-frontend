@@ -42,7 +42,8 @@
     "retry": "נסה שוב",
     "today": "היום",
     "liveMatches": "משחקים בשידור חי",
-    "top_matches": "משחקים מובילים"
+    "top_matches": "משחקים מובילים",
+    "popular": "פופולרי"
   },
   "navigation": {
     "eventView": "צפייה באירוע",
@@ -195,9 +196,12 @@
     "open": "פתוח",
     "settled": "הושלם",
     "accept-of-odds-changes": "קבל שינויי מקדמים",
+    "accept-of-odds-changes-info": "כשמופעל, ההימור שלך יקבל כל שינוי מקדמים לפני הביצוע.",
     "any-odds-change": "כל שינוי מקדם",
     "higher-odds": "מקדמים גבוהים יותר",
-    "higherOdds": "מקדמים גבוהים יותר"
+    "higherOdds": "מקדמים גבוהים יותר",
+    "doubleEqualsOne": "כפול = 1",
+    "foldEqualsOne": "מקפל = 1"
   },
   "bonus": {
     "accumulatorBonus": "בונוס מצבר",

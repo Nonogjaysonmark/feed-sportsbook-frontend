@@ -11,6 +11,7 @@ import {
 } from "@/state/betState";
 import "@shoelace-style/shoelace/dist/components/select/select.js";
 import "@shoelace-style/shoelace/dist/components/option/option.js";
+import "@shoelace-style/shoelace/dist/components/tooltip/tooltip.js";
 import "@shoelace-style/shoelace/dist/themes/dark.css"; // or light.css
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import {
@@ -59,20 +60,14 @@ export const BetSlip: FunctionComponent = () => {
   const isExpanded = betSlipExpanded.value && selectedOdds.value.length > 0;
   const showContent = isExpanded || isCollapsing;
   const { multiBetEnabled, systemBetEnabled } = useEnableBetType();
-  const [isOpenedSettings, setIsOpenedSettings] = useState(false);
   const [anyOddsChange, setAnyOddsChange] = useState(false);
-  const [higherOdds, setHigherOdds] = useState(false);
+  const [settedMulti, setSettedMulti] = useState(false);
 
   // bet type tabs definition (used for rendering tablist)
   const betTypeTabs = [
     { value: "single", label: t("single"), enabled: true },
     { value: "multi", label: t("multiple"), enabled: multiBetEnabled },
     { value: "system", label: t("system"), enabled: systemBetEnabled },
-  ];
-  const options = [
-    { value: "any-odds-change", label: t("acceptAnyOdds") },
-    { value: "higher-odds", label: t("higherOdds") },
-    // { value: "accept-higher-odds", label: t("acceptHigherOdds") },
   ];
 
   useEffect(() => {
@@ -98,9 +93,23 @@ export const BetSlip: FunctionComponent = () => {
   }, [isExpanded]);
 
   useEffect(() => {
-    setBuildingOdds(selectedOdds.value.filter((bet) => bet.isBuilding));
-    setNonBuildingOdds(selectedOdds.value.filter((bet) => !bet.isBuilding));
-  }, [selectedOdds.value]);
+    const building = selectedOdds.value.filter((bet) => bet.isBuilding);
+    const nonBuilding = selectedOdds.value.filter((bet) => !bet.isBuilding);
+    setBuildingOdds(building);
+    setNonBuildingOdds(nonBuilding);
+    if (
+      selectedBetType.value === "single" &&
+      !settedMulti &&
+      nonBuilding.length > 1
+    ) {
+      selectedBetType.value = "multi";
+      setSettedMulti(true);
+    }
+    if (settedMulti && nonBuilding.length < 2) {
+      selectedBetType.value = "single";
+      setSettedMulti(false);
+    }
+  }, [selectedOdds.value, settedMulti]);
 
   useEffect(() => {
     // Check basic conditions
@@ -716,11 +725,17 @@ export const BetSlip: FunctionComponent = () => {
                         <span className="text-[11px]">
                           {t("accept-of-odds-changes")}
                         </span>
-                        <img
-                          src={`${BASE_ASSET_PUBLIC_URL}/icons/info.png`}
-                          alt="info"
-                          className="w-3 h-3 brightness-0 invert"
-                        />
+                        <sl-tooltip
+                          content={t("accept-of-odds-changes-info")}
+                          placement="bottom"
+                          className="inline-block"
+                        >
+                          <img
+                            src={`${BASE_ASSET_PUBLIC_URL}/icons/info.png`}
+                            alt="info"
+                            className="w-3 h-3 brightness-0 invert cursor-help"
+                          />
+                        </sl-tooltip>
                       </div>
                       <Switch
                         checked={anyOddsChange}
@@ -864,7 +879,7 @@ export const BetSlip: FunctionComponent = () => {
                                 className="w-full px-2 py-1.5 bg-[var(--sub-element-secondary-dark)] text-[12px] border-[1px] border-[var(--border-color-dark)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
                               />
 
-                              <div className="flex items-center justify-between text-[12px]">
+                              <div className="flex items-center justify-between text-[13px] font-bold">
                                 <span className="">{t("possibleWin")}:</span>
                                 <span className="text-[var(--primary-color)]">
                                   {formatCurrency(
@@ -922,8 +937,14 @@ export const BetSlip: FunctionComponent = () => {
                                   className="w-full px-2 py-1.5 bg-[var(--sub-element-secondary-dark)] text-[12px] border-[1px] border-[var(--border-color-dark)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
                                 />
 
-                                <div className="flex items-center justify-between text-[12px]">
-                                  <span className="">{t("possibleWin")}:</span>
+                                <div className="flex items-center justify-between text-[13px] font-bold">
+                                  {/* <span className="">{t("possibleWin")}:</span> */}
+                                  <span className="">
+                                    {nonBuildingOdds.length === 2
+                                      ? t("doubleEqualsOne")
+                                      : `${nonBuildingOdds.length}-${t("foldEqualsOne")}`}
+                                    :
+                                  </span>
                                   <span className="text-[var(--primary-color)]">
                                     {formatCurrency(
                                       multipleBetAmount.value *

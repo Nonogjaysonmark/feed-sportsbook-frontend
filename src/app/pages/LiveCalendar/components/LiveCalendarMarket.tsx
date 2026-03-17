@@ -82,7 +82,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
               alt="lock"
             />
           ) : (
-            odd1?.value || "-"
+            odd1?.value?.toFixed(2) || "-"
           )}
         </span>
       </div>
@@ -96,14 +96,6 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
           <div
             className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color-dark)] justify-center group ${!isMobile.value && "hover:bg-[var(--primary-color)] transition-colors"} ${isSelected(odd2?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
             onClick={() => {
-              console.log(
-                "odd2",
-                odd2,
-                "value2",
-                value2,
-                "odd2 status",
-                odd2?.status,
-              );
               value2 !== -1 &&
                 value2 !== 0 &&
                 odd2 &&
@@ -131,7 +123,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
                   alt="lock"
                 />
               ) : (
-                odd2?.value || "-"
+                odd2?.value?.toFixed(2) || "-"
               )}
             </span>
           </div>
@@ -172,7 +164,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
                   alt="lock"
                 />
               ) : (
-                odd?.value || "-"
+                odd?.value?.toFixed(2) || "-"
               )}
             </span>
           </div>

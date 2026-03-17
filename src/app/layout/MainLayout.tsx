@@ -246,33 +246,31 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
   });
 
   useSocketEvent("o", (data) => {
-    const evSig = storeState.value[data.e];
-    if (!evSig) return;
-
-    const marketSig = evSig.value.markets?.[data.m];
-    if (!marketSig) return;
-
-    const oddSig = marketSig.value.odds?.[data.i] as Signal<tOdd> | undefined;
     const oddStoreSig = oddsStoreState.value[data.i];
+    const oddSig = storeState.value[data.e]?.value?.markets?.[data.m]?.value
+      ?.odds?.[data.i] as Signal<tOdd> | undefined;
+
     if (!oddSig && !oddStoreSig) return;
+
+    const patch = {
+      value: data.v,
+      status: data.s,
+      mv: data.mv,
+    };
+
     if (oddSig) {
       oddSig.value = {
         ...oddSig.value,
-        value: data.v,
-        status: data.s,
-        mv: data.mv,
-      };
-    }
-    if (oddStoreSig) {
-      oddStoreSig.value = {
-        ...oddStoreSig.value,
-        value: data.v,
-        status: data.s,
-        mv: data.mv,
+        ...patch,
       };
     }
 
-    return;
+    if (oddStoreSig) {
+      oddStoreSig.value = {
+        ...oddStoreSig.value,
+        ...patch,
+      };
+    }
   });
 
   useEffect(() => {

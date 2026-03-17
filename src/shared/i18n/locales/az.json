@@ -42,7 +42,8 @@
     "retry": "Yenidən cəhd et",
     "today": "bu gün",
     "liveMatches": "Canlı matçlar",
-    "top_matches": "Seçilmiş matçlar"
+    "top_matches": "Seçilmiş matçlar",
+    "popular": "Populyar"
   },
   "navigation": {
     "eventView": "Tədbir",
@@ -194,9 +195,12 @@
     "open": "Açıq",
     "settled": "Hesablanmış",
     "accept-of-odds-changes": "Əmsal dəyişikliklərini qəbul et",
+    "accept-of-odds-changes-info": "Aktivləşəndə mərciniz yerləşdirmədən əvvəl hər hansı əmsal dəyişikliyini qəbul edəcək.",
     "any-odds-change": "Hər hansı əmsal dəyişikliyi",
     "higher-odds": "Daha yüksək əmsallar",
-    "higherOdds": "Daha yüksək əmsallar"
+    "higherOdds": "Daha yüksək əmsallar",
+    "doubleEqualsOne": "İkiqat = 1",
+    "foldEqualsOne": "Qat = 1"
   },
   "bonus": {
     "accumulatorBonus": "AKKUMULYATOR BONUSU",

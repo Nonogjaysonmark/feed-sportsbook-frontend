@@ -42,7 +42,8 @@
     "retry": "إعادة المحاولة",
     "today": "اليوم",
     "liveMatches": "مباريات مباشرة",
-    "top_matches": "أهم المباريات"
+    "top_matches": "أهم المباريات",
+    "popular": "شائع"
   },
   "navigation": {
     "eventView": "عرض الحدث",
@@ -195,9 +196,12 @@
     "open": "مفتوح",
     "settled": "منتهي",
     "accept-of-odds-changes": "قبول تغييرات الاحتمالات",
+    "accept-of-odds-changes-info": "عند التفعيل، سيقبل رهانك أي تغيير في الاحتمالات قبل التنفيذ.",
     "any-odds-change": "أي تغيير في الاحتمالات",
     "higher-odds": "احتمالات أعلى",
-    "higherOdds": "احتمالات أعلى"
+    "higherOdds": "احتمالات أعلى",
+    "doubleEqualsOne": "مزدوج = 1",
+    "foldEqualsOne": "طية = 1"
   },
   "bonus": {
     "accumulatorBonus": "مكافأة التراكمي",

@@ -42,7 +42,8 @@
     "retry": "تلاش مجدد",
     "today": "امروز",
     "liveMatches": "مسابقات زنده",
-    "top_matches": "مسابقات برتر"
+    "top_matches": "مسابقات برتر",
+    "popular": "محبوب"
   },
   "navigation": {
     "eventView": "نمایش رویداد",
@@ -195,9 +196,12 @@
     "open": "باز",
     "settled": "تسویه شده",
     "accept-of-odds-changes": "پذیرش تغییر ضریب",
+    "accept-of-odds-changes-info": "با فعال بودن، شرط شما هر تغییر ضریب را قبل از ثبت می‌پذیرد.",
     "any-odds-change": "هر تغییر ضریب",
     "higher-odds": "ضریب بالاتر",
-    "higherOdds": "ضریب بالاتر"
+    "higherOdds": "ضریب بالاتر",
+    "doubleEqualsOne": "دوگانه = 1",
+    "foldEqualsOne": "برگ = 1"
   },
   "bonus": {
     "accumulatorBonus": "بونوس چندگانه",

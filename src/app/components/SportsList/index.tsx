@@ -30,7 +30,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
   isLive = false,
   showPopular = false,
 }) => {
-  const { t: tAlt } = useTranslate("alt");
+  const { t: tCommon } = useTranslate("common");
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -210,7 +210,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
               </div>
 
               <span className="text-[12px] truncate w-full block text-center">
-                Popular
+                {tCommon("popular")}
               </span>
             </div>
           )}

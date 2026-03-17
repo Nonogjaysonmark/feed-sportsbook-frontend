@@ -42,7 +42,8 @@
     "retry": "Réessayer",
     "today": "aujourd'hui",
     "liveMatches": "Matchs en direct",
-    "top_matches": "Matchs phares"
+    "top_matches": "Matchs phares",
+    "popular": "Populaire"
   },
   "navigation": {
     "eventView": "Événements",
@@ -195,9 +196,12 @@
     "open": "Ouvert",
     "settled": "Réglé",
     "accept-of-odds-changes": "Accepter les changements de cotes",
+    "accept-of-odds-changes-info": "Quand activé, votre pari acceptera tout changement de cotes avant validation.",
     "any-odds-change": "Tout changement de cotes",
     "higher-odds": "Cotes plus élevées",
-    "higherOdds": "Cotes plus élevées"
+    "higherOdds": "Cotes plus élevées",
+    "doubleEqualsOne": "Double = 1",
+    "foldEqualsOne": "Multi = 1"
   },
   "bonus": {
     "accumulatorBonus": "BONUS ACCUMULATEUR",

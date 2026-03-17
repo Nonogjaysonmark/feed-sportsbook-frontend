@@ -42,7 +42,8 @@
     "retry": "Δοκίμασε ξανά",
     "today": "σήμερα",
     "liveMatches": "Ζωντανά ματς",
-    "top_matches": "Κορυφαία ματς"
+    "top_matches": "Κορυφαία ματς",
+    "popular": "Δημοφιλή"
   },
   "navigation": {
     "eventView": "Εκδηλώσεις",
@@ -195,9 +196,12 @@
     "open": "Ανοιχτά",
     "settled": "Ολοκληρωμένα",
     "accept-of-odds-changes": "Αποδοχή αλλαγών αποδόσεων",
+    "accept-of-odds-changes-info": "Όταν ενεργό, το στοίχημά σας θα αποδέχεται οποιαδήποτε αλλαγή αποδόσεων πριν την εκτέλεση.",
     "any-odds-change": "Οποιαδήποτε αλλαγή αποδόσεων",
     "higher-odds": "Υψηλότερες αποδόσεις",
-    "higherOdds": "Υψηλότερες αποδόσεις"
+    "higherOdds": "Υψηλότερες αποδόσεις",
+    "doubleEqualsOne": "Διπλό = 1",
+    "foldEqualsOne": "Φορές = 1"
   },
   "bonus": {
     "accumulatorBonus": "ΜΠΟΝΟΥΣ ΑΚΟΥΜΟΥΛΑΤΟΡΑ",

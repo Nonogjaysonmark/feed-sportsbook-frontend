@@ -18,6 +18,7 @@ import { Match } from "../MatchesBoard/components/Match";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { popularMatchesState } from "@/state/popularMatchesState";
 import { apiGetFeaturedMatches } from "@/api/special-matches/apiGetFeaturedMatches";
+import { loadedMatchesState } from "@/state/loadedMatchesState";
 
 export const PreMatchPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -26,7 +27,6 @@ export const PreMatchPanel: FunctionComponent = () => {
 
   const [selectedSport, setSelectedSport] = useState<string>("Popular");
 
-  const pendingDeleteRef = useRef<number[]>([]);
   const [loadingMatches, setLoadingMatches] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedMarketSlug, setSelectedMarketSlug] =
@@ -39,6 +39,30 @@ export const PreMatchPanel: FunctionComponent = () => {
   const matchLimit = showMore ? undefined : 10;
 
   type Grouped = Record<string, Record<string, { id: number }[]>>;
+
+  const toFlat = (g: Grouped) => {
+    const flat: { event: { id: number }; region: string; league: string }[] =
+      [];
+    for (const region of Object.keys(g)) {
+      for (const league of Object.keys(g[region] ?? {})) {
+        for (const event of g[region][league] ?? []) {
+          flat.push({ event, region, league });
+        }
+      }
+    }
+    return flat;
+  };
+  const fromFlat = (
+    flat: { event: { id: number }; region: string; league: string }[],
+  ) => {
+    const out: Grouped = {};
+    for (const { event, region, league } of flat) {
+      if (!out[region]) out[region] = {};
+      if (!out[region][league]) out[region][league] = [];
+      out[region][league].push(event);
+    }
+    return out;
+  };
 
   const groupedLimited = useMemo((): Grouped => {
     if (selectedSport === "Popular") {
@@ -55,7 +79,10 @@ export const PreMatchPanel: FunctionComponent = () => {
           }
         }
       }
-      return grouped;
+      const popularFlat = toFlat(grouped);
+      const limited =
+        matchLimit != null ? popularFlat.slice(0, matchLimit) : popularFlat;
+      return fromFlat(limited);
     }
 
     const data = summarySports.value.data?.[selectedSport];
@@ -90,30 +117,6 @@ export const PreMatchPanel: FunctionComponent = () => {
         }
       }
     }
-
-    const toFlat = (g: Grouped) => {
-      const flat: { event: { id: number }; region: string; league: string }[] =
-        [];
-      for (const region of Object.keys(g)) {
-        for (const league of Object.keys(g[region] ?? {})) {
-          for (const event of g[region][league] ?? []) {
-            flat.push({ event, region, league });
-          }
-        }
-      }
-      return flat;
-    };
-    const fromFlat = (
-      flat: { event: { id: number }; region: string; league: string }[],
-    ) => {
-      const out: Grouped = {};
-      for (const { event, region, league } of flat) {
-        if (!out[region]) out[region] = {};
-        if (!out[region][league]) out[region][league] = [];
-        out[region][league].push(event);
-      }
-      return out;
-    };
 
     const popularFirst = toFlat(popular).concat(toFlat(others));
     const limited =
@@ -165,6 +168,7 @@ export const PreMatchPanel: FunctionComponent = () => {
           string,
           Record<string, Record<string, number[]>>
         >;
+        popularMatchesState.value = { ...popularMatchesState.value };
       } catch (e) {
         console.error("Error fetching featured/popular matches:", e);
       }
@@ -172,7 +176,6 @@ export const PreMatchPanel: FunctionComponent = () => {
   }, []);
 
   useEffect(() => {
-    pendingDeleteRef.current = [];
     if (!loadedSidebarState.value || !summarySports.value.data) {
       return;
     }
@@ -255,7 +258,6 @@ export const PreMatchPanel: FunctionComponent = () => {
 
     if (eventIds.length === 0) return;
 
-    pendingDeleteRef.current = [...eventIds];
     let cancelled = false;
 
     const CHUNK_SIZE = 20;
@@ -291,16 +293,13 @@ export const PreMatchPanel: FunctionComponent = () => {
         if (!cancelled) {
           setLoadingMatches(false);
           setLoading(false);
+          loadedMatchesState.value = true;
         }
       }
     })();
 
     return () => {
       cancelled = true;
-      pendingDeleteRef.current.forEach((id) => {
-        delete storeState.value[id];
-      });
-      pendingDeleteRef.current = [];
     };
   }, [selectedSport, loadedSidebarState.value, popularMatchesState.value]);
 

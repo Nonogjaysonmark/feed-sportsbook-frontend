@@ -62,8 +62,17 @@ export const SelectedOddComponent: FunctionComponent<
         className={`w-full rounded-[4px] flex flex-col gap-1 overflow-hidden relative ${bet.isBuilding ? "border-l-[2px] border-[var(--primary-color)]" : ""}`}
       >
         {/* Selection name */}
-        <div className="flex items-center justify-between w-full text-[12px] font-normal">
-          {bet.name}
+        <div className="flex items-center justify-between w-full text-[14px] font-bold">
+          <div className="flex items-center gap-2">
+            <img
+              src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${bet.sport}.png`}
+              onError={(e) => {
+                e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/sportsicons/default.png`;
+              }}
+              className="w-5 h-5 brightness-0 invert"
+            />
+            {bet.name}
+          </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => onRemove(bet.oddsId)}
@@ -153,8 +162,8 @@ export const SelectedOddComponent: FunctionComponent<
                 </button>
               )}
             </div>
-            <div className="flex items-center justify-between text-[12px]">
-              <span className="">{t("possibleWin")}:</span>
+            <div className="flex items-center font-bold justify-between text-[13px]">
+              <span>{t("possibleWin")}:</span>
               <span className="text-[var(--primary-color)]">
                 {possibleWin.toFixed(2)}₺
               </span>

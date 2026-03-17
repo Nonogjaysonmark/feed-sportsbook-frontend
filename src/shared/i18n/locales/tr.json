@@ -42,7 +42,8 @@
     "retry": "Tekrar dene",
     "today": "bugün",
     "liveMatches": "Canlı Maçlar",
-    "top_matches": "Öne Çıkan Maçlar"
+    "top_matches": "Öne Çıkan Maçlar",
+    "popular": "Popüler"
   },
   "navigation": {
     "eventView": "Etkinlik Görünümü",
@@ -195,9 +196,12 @@
     "open": "Açık",
     "settled": "Sonuçlanan",
     "accept-of-odds-changes": "Oran değişikliklerini kabul et",
+    "accept-of-odds-changes-info": "Açıkken, bahsiniz yerleştirmeden önce herhangi bir oran değişikliğini kabul eder.",
     "any-odds-change": "Herhangi bir oran değişikliği",
     "higher-odds": "Daha yüksek oranlar",
-    "higherOdds": "Daha yüksek oranlar"
+    "higherOdds": "Daha yüksek oranlar",
+    "doubleEqualsOne": "Double = 1",
+    "foldEqualsOne": "Kat = 1"
   },
   "bonus": {
     "accumulatorBonus": "AKÜMÜLATÖR BONUSU",

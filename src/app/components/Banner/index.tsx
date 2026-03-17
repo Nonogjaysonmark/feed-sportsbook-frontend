@@ -1,5 +1,5 @@
 /** @jsxImportSource preact */
-import { useCallback, useEffect, useRef } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import EmblaCarousel, { EmblaCarouselType } from "embla-carousel";
 import "./style.scss";
 import { popularMatchesState } from "@/state/popularMatchesState";
@@ -17,6 +17,9 @@ import {
   tEventModel,
   tMarketModel,
 } from "@/types/typesForSocket.ts/tEventModel";
+import { loadedMatchesState } from "@/state/loadedMatchesState";
+import { linkButtonOnClick } from "@/helpers/linkButtonClick";
+import { useLocation } from "wouter-preact";
 
 const slides = [
   {
@@ -72,6 +75,8 @@ const formatEventDate = (event: tEventModel | undefined): string => {
 export const EmblaBanner = () => {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const emblaApiRef = useRef<EmblaCarouselType | null>(null);
+  const [events, setEvents] = useState<number[]>([]);
+  const [, setLocation] = useLocation();
 
   useEffect(() => {
     if (!viewportRef.current) return;
@@ -111,20 +116,40 @@ export const EmblaBanner = () => {
 
   // Get winner market (usually the first market)
 
-  const state = popularMatchesState.value;
-  const allIds: number[] = [];
-  for (const sport of Object.keys(state)) {
-    for (const region of Object.keys(state[sport] ?? {})) {
-      for (const league of Object.keys(state[sport][region] ?? {})) {
-        allIds.push(...(state[sport][region][league] ?? []));
+  useEffect(() => {
+    const state = popularMatchesState.value;
+
+    const allIds: number[] = [];
+    for (const sport of Object.keys(state)) {
+      for (const region of Object.keys(state[sport] ?? {})) {
+        for (const league of Object.keys(state[sport][region] ?? {})) {
+          allIds.push(...(state[sport][region][league] ?? []));
+        }
       }
     }
-  }
-  const events = allIds.filter(
-    (id) =>
-      storeState.value[id]?.value &&
-      Object.keys(storeState.value[id]?.value?.markets || {}).length > 0,
-  );
+    console.log("allIds", allIds);
+    setEvents(
+      allIds.filter(
+        (id) =>
+          storeState.value[id]?.value &&
+          Object.keys(storeState.value[id]?.value?.markets || {}).length > 0,
+      ),
+    );
+    console.log(
+      "events",
+      allIds.filter(
+        (id) =>
+          storeState.value[id]?.value &&
+          Object.keys(storeState.value[id]?.value?.markets || {}).length > 0,
+      ),
+    );
+  }, [
+    Object.keys(popularMatchesState.value || {}).length,
+    Object.keys(storeState.value || {}).length,
+    popularMatchesState.value,
+    storeState.value,
+    loadedMatchesState.value,
+  ]);
 
   return (
     <div class="embla">
@@ -141,15 +166,24 @@ export const EmblaBanner = () => {
             const selectedMarket = getSelectedMarket(event?.value);
 
             return (
-              <div key={slide.id} class="embla__slide">
+              <div key={slide.id} className="embla__slide ">
                 <img src={slide.image} alt={slide.title || "Banner"} />
                 {slide.overImg && (
                   <img src={slide.overImg} class="banner-overlay-image" />
                 )}
 
                 {event && (
-                  <div class="banner-overlay">
-                    <div class="banner-top">
+                  <div className="banner-overlay cursor-pointer">
+                    <div
+                      class="banner-top"
+                      onClick={(e) => {
+                        linkButtonOnClick(
+                          e,
+                          `/event-view/${event.value.status === "Not started yet" ? "pre-match" : "live"}/${event.value.sport}/${event.value.region}/${event.value.league}/${event.value.id}`,
+                          setLocation,
+                        );
+                      }}
+                    >
                       <div className="flex items-center">
                         {/* <div class="banner-badge">SO</div> */}
 
@@ -159,7 +193,16 @@ export const EmblaBanner = () => {
                       </div>
                     </div>
 
-                    <div class="banner-teams">
+                    <div
+                      class="banner-teams"
+                      onClick={(e) => {
+                        linkButtonOnClick(
+                          e,
+                          `/event-view/${event.value.status === "Not started yet" ? "pre-match" : "live"}/${event.value.sport}/${event.value.region}/${event.value.league}/${event.value.id}`,
+                          setLocation,
+                        );
+                      }}
+                    >
                       <div class="banner-team">{homeTeam}</div>
                       <div class="banner-team">{awayTeam}</div>
                     </div>

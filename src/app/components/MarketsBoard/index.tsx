@@ -577,7 +577,7 @@ export const MarketsBoard: FunctionComponent = () => {
           </div>
 
           {/* Markets Section */}
-          <button
+          {/* <button
             onClick={() => setAllCollapsed(!allCollapsed)}
             className={`flex border ${theme === "dark" ? "bg-[var(--sub-element-color-dark)] border-[var(--border-color-dark)]" : "bg-[var(--sub-element-color)] border-[var(--border-color)]"} items-center min-h-9 px-[10px] py-3 mt-1 rounded-[4px]`}
           >
@@ -593,7 +593,7 @@ export const MarketsBoard: FunctionComponent = () => {
               }`}
               alt={tCommon("expandCollapse")}
             />
-          </button>
+          </button> */}
 
           <div className="flex flex-col w-full gap-2 pt-1 pb-4">
             {eventData?.status === "Coverage lost" || !eventData ? (

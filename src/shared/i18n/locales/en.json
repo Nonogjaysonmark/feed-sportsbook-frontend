@@ -42,7 +42,8 @@
     "today": "today",
     "liveMatches": "Live Matches",
     "sports": "Sports",
-    "top_matches": "Top Matches"
+    "top_matches": "Top Matches",
+    "popular": "Popular"
   },
   "navigation": {
     "sport": "Sport",
@@ -194,9 +195,12 @@
     "settled": "Settled",
     "noOpenBets": "You have no open bets at the moment",
     "accept-of-odds-changes": "Accept of odds' changes",
+    "accept-of-odds-changes-info": "When enabled, your bet will accept any odds change before placement.",
     "any-odds-change": "Any odds' change",
     "higher-odds": "Higher odds",
-    "higherOdds": "Higher odds"
+    "higherOdds": "Higher odds",
+    "doubleEqualsOne": "Double = 1",
+    "foldEqualsOne": "Fold = 1"
   },
   "bonus": {
     "accumulatorBonus": "ACCUMULATOR BONUS",

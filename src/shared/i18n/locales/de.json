@@ -42,7 +42,8 @@
     "today": "heute",
     "liveMatches": "Live-Spiele",
     "sports": "Sport",
-    "top_matches": "Top-Spiele"
+    "top_matches": "Top-Spiele",
+    "popular": "Beliebt"
   },
   "navigation": {
     "eventView": "Ereignis-Ansicht",
@@ -194,9 +195,12 @@
     "open": "Offen",
     "settled": "Abgeschlossen",
     "accept-of-odds-changes": "Quotenänderungen akzeptieren",
+    "accept-of-odds-changes-info": "Wenn aktiviert, akzeptiert dein Tipp vor der Ausführung jede Quotenänderung.",
     "any-odds-change": "Beliebige Quotenänderung",
     "higher-odds": "Höhere Quoten",
-    "higherOdds": "Höhere Quoten"
+    "higherOdds": "Höhere Quoten",
+    "doubleEqualsOne": "Doppel = 1",
+    "foldEqualsOne": "Fach = 1"
   },
   "bonus": {
     "accumulatorBonus": "AKKUMULATOR-BONUS",
