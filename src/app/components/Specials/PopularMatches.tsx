@@ -22,6 +22,8 @@ export const PopularMatches: FunctionComponent = () => {
   >([]);
   const { baseTheme } = getAppConfig();
 
+  // console.log("rendering PopularMatches");
+
   const getPopularMatches = async () => {
     setLoading(true);
     try {

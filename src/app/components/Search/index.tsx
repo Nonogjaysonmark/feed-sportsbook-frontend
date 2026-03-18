@@ -15,6 +15,7 @@ import "@shoelace-style/shoelace/dist/components/dialog/dialog.js";
 import "./style.css";
 import { isOpenedMyBet } from "@/state/betState";
 import { LangBlock } from "@/app/components/LangBlock";
+import { PopularMatches } from "../Specials/PopularMatches";
 
 const INITIAL_RESULTS_COUNT = 10;
 const STEP_VIEW_MORE = 10;
@@ -172,9 +173,11 @@ export const Search: FunctionComponent = () => {
 
           <div className="flex-1 overflow-y-auto min-h-0 scrollbar-none">
             {!hasSearched ? (
-              <div className="flex justify-center py-8 text-gray-500 text-[14px]">
-                Type to search matches, leagues, sports, region
-              </div>
+              // <div className="flex justify-center py-8 text-gray-500 text-[14px]">
+              //   {/* Type to search matches, leagues, sports, region */}
+              //   <PopularMatches />
+              // </div>
+              <PopularMatches />
             ) : listMatches.length === 0 ? (
               <div className="flex justify-center py-8 text-center text-gray-500">
                 <p className="text-[16px]">No results found</p>

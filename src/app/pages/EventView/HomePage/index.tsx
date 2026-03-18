@@ -58,7 +58,7 @@ export const HomePage: FunctionComponent = () => {
         className="h-1 w-full shrink-0"
         aria-hidden="true"
       />
-      {shouldRenderLive && loadedPrematchState.value && <LiveMatchesPanel />}
+      {loadedPrematchState.value && <LiveMatchesPanel />}
       {/* <PopularMatches /> */}
       {/* <StarPlayers /> */}
       {/* <UpcomingMatches /> */}
