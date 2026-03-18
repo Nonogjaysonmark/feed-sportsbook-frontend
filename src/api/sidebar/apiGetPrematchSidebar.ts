@@ -47,7 +47,7 @@ export type tConfigResponse = {
 
 type tSidebarResponse = {
   // config: tConfigResponse;
-  data: tSportResponse[];
+  data: tSportResponse;
 };
 
 export type tPrematchSidebarData = {
@@ -117,7 +117,7 @@ export const apiGetPrematchSidebar = async () => {
   //   }
   // }
 
-  const resData = response.data.data[0];
+  const resData = response.data.data;
   const outrights: any = {};
   const counts: tCounts = {};
 

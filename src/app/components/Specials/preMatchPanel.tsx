@@ -19,6 +19,7 @@ import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { popularMatchesState } from "@/state/popularMatchesState";
 import { apiGetFeaturedMatches } from "@/api/special-matches/apiGetFeaturedMatches";
 import { loadedMatchesState } from "@/state/loadedMatchesState";
+import { loadedPrematchState } from "@/state/loadedPrematch";
 
 export const PreMatchPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -36,7 +37,7 @@ export const PreMatchPanel: FunctionComponent = () => {
   >([]);
   const [loadedAll, setLoadedAll] = useState<boolean>(false);
   const [showMore, setShowMore] = useState<boolean>(false);
-  const matchLimit = showMore ? undefined : 10;
+  const matchLimit = showMore ? undefined : 15;
 
   type Grouped = Record<string, Record<string, { id: number }[]>>;
 
@@ -286,6 +287,7 @@ export const PreMatchPanel: FunctionComponent = () => {
           }
         }
         setLoadedAll(true);
+        loadedPrematchState.value = true;
         loadedAllMatches.value = true;
       } catch (err) {
         console.error("Error fetching live matches:", err);

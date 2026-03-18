@@ -320,7 +320,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                                     eventId={parseInt(event)}
                                     theme="dark"
                                     marketSlug={selectedMarketSlug}
-                                    isLive={true}
+                                    // isLive={true}
                                   />
                                 ))}
                               </div>

@@ -19,7 +19,7 @@ interface MatchProps {
   eventId: number;
   marketSlug?: string;
   theme?: "light" | "dark";
-  isLive?: boolean;
+  // isLive?: boolean;
   allowAutoSelect?: boolean; // If true, will auto-select the first market if no marketSlug match is found
 }
 
@@ -49,10 +49,11 @@ export const Match: FunctionComponent<MatchProps> = ({
   eventId,
   marketSlug,
   theme = "dark",
-  isLive = false,
+  // isLive = false,
   allowAutoSelect = false,
 }) => {
   const event = storeState.value[eventId]?.value;
+  const isLive = event?.status === "In progress";
 
   const [, setLocation] = useLocation();
   const live = event?.live;

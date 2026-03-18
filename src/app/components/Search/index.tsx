@@ -94,9 +94,8 @@ export const Search: FunctionComponent = () => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    // Update dialog open state when signal changes
-    if (isOpenedMyBet.value) {
-      // dialog.show();
+    if (showSearchState.value) {
+      dialog.show();
     } else {
       dialog.hide();
     }

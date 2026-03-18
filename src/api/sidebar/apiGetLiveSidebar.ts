@@ -41,7 +41,7 @@ export type tLiveConfigResponse = {
 
 type tLiveSidebarResponse = {
   config: tLiveConfigResponse;
-  data: tLiveSportResponse[];
+  data: tLiveSportResponse;
 };
 
 export type tLiveSidebarData = {
@@ -107,7 +107,7 @@ export const apiGetLiveSidebar = async () => {
   //   }
   // }
 
-  const resData = response.data.data[0];
+  const resData = response.data.data;
   const counts = {} as tCounts;
   const currentTime = Date.now();
   for (const sport in resData) {

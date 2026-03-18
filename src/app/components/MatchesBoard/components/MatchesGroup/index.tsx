@@ -34,7 +34,6 @@ export const MatchesGroup: FunctionComponent<DailyMatchesProps> = ({
           theme={theme || "light"}
           marketSlug={selectedMarketSlug}
           allowAutoSelect={allowAutoSelect}
-          isLive={isLive}
         />
       ))}
     </div>

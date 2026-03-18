@@ -49,7 +49,7 @@ export const TabList: FunctionComponent = () => {
   };
 
   return (
-    <nav className="relative flex md:hidden w-full min-h-[64px] items-center justify-center gap-10 px-4 bg-[var(--sub-element-secondary-dark)]">
+    <nav className="relative flex w-full min-h-[64px] items-center justify-center gap-10 px-4 bg-[var(--sub-element-secondary-dark)]">
       {/* <img
           className="h-full items-center object-cover"
           src={`${BASE_ASSET_PUBLIC_URL}/logo/stoiximan-logo.png`}
@@ -126,11 +126,14 @@ export const TabList: FunctionComponent = () => {
       </div>
       <button
         className={`flex items-center justify-end h-full pr-3 text-[12px] text-[#FFFFFF] uppercase ${isActive("search") ? "font-bold" : ""} transition-colors cursor-pointer`}
-        onClick={() => (showSearchState.value = !showSearchState.value)}
+        onClick={(e) => {
+          e.stopPropagation();
+          showSearchState.value = !showSearchState.value;
+        }}
       >
         <img
           src={`${BASE_ASSET_PUBLIC_URL}/icons/search.png`}
-          className="min-w-5 search-icon min-h-5 w-5 h-5 brightness-0 invert"
+          className="min-w-5 search-icon min-h-5 w-5 h-5 brightness-0 invert rounded-full"
         />
       </button>
     </nav>

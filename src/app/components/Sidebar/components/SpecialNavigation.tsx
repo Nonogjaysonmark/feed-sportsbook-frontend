@@ -9,7 +9,6 @@ import {
   useSpecialNavigationItems,
 } from "@/hooks/useSpecialNavigationItems";
 import { apiGetFeaturedLeagues } from "@/api/special-matches/apiGetFeaturedLeagues";
-import { tPopularLeague } from "@/types/tPopularLeagues";
 import { popularLeaguesState } from "@/state/popularLeaguesState";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { summarySports } from "@/state/summarySports";
@@ -109,7 +108,9 @@ export const SpecialNavigation: FunctionComponent<
                 />
               )}
 
-              <LangBlock text={item.name || ""} />
+              <span className="flex-1 text-left text-[14px]">
+                {item.name || ""}
+              </span>
             </div>
 
             {item.hasArrow && (

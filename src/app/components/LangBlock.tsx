@@ -25,6 +25,5 @@ export const LangBlock: FunctionComponent<{ text: string }> = ({ text }) => {
   //     setData(data);
   //   })();
   // }, []);
-  console.log(data?.translation);
   return <>{data?.translation || text}</>;
 };

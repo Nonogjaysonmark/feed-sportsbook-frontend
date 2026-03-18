@@ -296,13 +296,13 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
     >
       <div className="flex flex-col relative w-full h-full max-w-[1920px] mx-auto">
         <TabList />
-        <img
+        {/* <img
           src={`${BASE_ASSET_PUBLIC_URL}/icons/search.png`}
           className="w-6 h-6 hidden md:block brightness-0 invert absolute z-[100] right-5 top-4 cursor-pointer"
           onClick={() => {
             showSearchState.value = !showSearchState.value;
           }}
-        />
+        /> */}
         {children}
         <BonusInfoDialog />
         <MyBet />
