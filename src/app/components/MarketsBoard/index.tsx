@@ -247,8 +247,8 @@ export const MarketsBoard: FunctionComponent = () => {
     const groups = marketGroups;
     if (!groups?.length) return;
     const sourceTexts = groups
-      .map((g) => g.name)
-      .filter((n): n is string => !!n);
+      .map((g: any) => g.name)
+      .filter((n: any): n is string => !!n);
     if (sourceTexts.length) getTranslate(sourceTexts);
   }, [marketGroups]);
 

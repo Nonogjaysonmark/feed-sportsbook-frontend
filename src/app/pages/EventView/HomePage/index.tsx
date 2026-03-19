@@ -53,12 +53,12 @@ export const HomePage: FunctionComponent = () => {
     <div className="flex w-full flex-col gap-4">
       {isMobile.value && <TopLeagueMenu />}
       <PreMatchPanel />
-      <div
+      {/* <div
         ref={sentinelRef}
         className="h-1 w-full shrink-0"
         aria-hidden="true"
-      />
-      {loadedPrematchState.value && <LiveMatchesPanel />}
+      /> */}
+      {/* {loadedPrematchState.value && <LiveMatchesPanel />} */}
       {/* <PopularMatches /> */}
       {/* <StarPlayers /> */}
       {/* <UpcomingMatches /> */}

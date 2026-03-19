@@ -4,10 +4,19 @@ import { liveMarkets } from "@/state/liveMarkets";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { summarySportsLive } from "@/state/summarySports";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "preact/hooks";
 import { isMobile } from "@/state/isMobile";
 import { SportsList } from "../SportsList";
-import { LiveMatchesPanelLoader } from "@/app/components/Loading";
+import {
+  LiveMatchesPanelLoader,
+  UpcomingMatchSkeleton,
+} from "@/app/components/Loading";
 import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { storeEvent } from "@/helpers/storeEvent";
@@ -18,6 +27,10 @@ import { loadedAllMatches } from "@/state/loadedAllMatches";
 import { Match } from "../MatchesBoard/components/Match";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
+import InfiniteScroll from "react-infinite-scroll-component";
+
+/** React lib used under Preact; cast for JSX compatibility */
+const InfiniteScrollComponent = InfiniteScroll as any;
 
 export const LiveMatchesPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -35,8 +48,8 @@ export const LiveMatchesPanel: FunctionComponent = () => {
   >([]);
   const [loadedAll, setLoadedAll] = useState<boolean>(false);
   const { pageName } = useRouteParams();
-  const [showAllMatches, setShowAllMatches] = useState<boolean>(false);
-  const matchLimit = showAllMatches ? undefined : 10;
+  const [loadedCount, setLoadedCount] = useState<number>(0);
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
   useEffect(() => {
     (async () => {
@@ -55,12 +68,10 @@ export const LiveMatchesPanel: FunctionComponent = () => {
     })();
   }, [summarySportsLive.value]);
 
-  const groupedLimited = useMemo(() => {
+  const flatList = useMemo(() => {
     const data = summarySportsLive.value.data?.[selectedSport];
-    if (!data) return {} as Record<string, Record<string, { id: number }[]>>;
-    const regions = showAllMatches
-      ? Object.keys(data)
-      : Object.keys(data).filter((r) => r !== "Esoccer");
+    if (!data) return [];
+    const regions = Object.keys(data).filter((r) => r !== "Esoccer");
     const flat: { event: { id: number }; region: string; league: string }[] =
       [];
     for (const region of regions) {
@@ -70,7 +81,11 @@ export const LiveMatchesPanel: FunctionComponent = () => {
         for (const event of events) flat.push({ event, region, league });
       }
     }
-    const limited = matchLimit != null ? flat.slice(0, matchLimit) : flat;
+    return flat;
+  }, [selectedSport, summarySportsLive.value.data]);
+
+  const groupedLimited = useMemo(() => {
+    const limited = flatList.slice(0, loadedCount);
     const grouped: Record<string, Record<string, { id: number }[]>> = {};
     for (const { event, region, league } of limited) {
       if (!grouped[region]) grouped[region] = {};
@@ -78,7 +93,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
       grouped[region][league].push(event);
     }
     return grouped;
-  }, [selectedSport, showAllMatches, matchLimit, summarySportsLive.value.data]);
+  }, [flatList, loadedCount]);
 
   const selectedMarekts = [
     "Winner",
@@ -110,18 +125,14 @@ export const LiveMatchesPanel: FunctionComponent = () => {
   //   );
   // }, [selectedMarkets.length]);
 
-  // Fetch live matches: 10 per request. When showAllMatches false, one request (10 ids); when true, all in chunks of 10.
+  // Fetch first 10 live matches when sport/data is ready.
   useEffect(() => {
     pendingDeleteRef.current = [];
-    if (!loadedSidebarState.value || !summarySportsLive.value.data) {
-      return;
-    }
+    if (!loadedSidebarState.value || !summarySportsLive.value.data) return;
     const data = summarySportsLive.value.data[selectedSport];
     if (!data) return;
 
-    const regions = showAllMatches
-      ? Object.keys(data)
-      : Object.keys(data).filter((r) => r !== "Esoccer");
+    const regions = Object.keys(data).filter((r) => r !== "Esoccer");
     const flat: { event: { id: number }; region: string; league: string }[] =
       [];
     for (const region of regions) {
@@ -132,47 +143,42 @@ export const LiveMatchesPanel: FunctionComponent = () => {
       }
     }
 
-    const toFetch = showAllMatches ? flat : flat.slice(0, 10);
-    const eventIds = toFetch.map((x) => x.event.id);
+    const firstBatch = flat.slice(0, 10);
+    const eventIds = firstBatch.map((x) => x.event.id);
     const eventsTemp: Record<number, { region: string; league: string }> =
       Object.fromEntries(
-        toFetch.map(({ event, region, league }) => [
+        firstBatch.map(({ event, region, league }) => [
           event.id,
           { region, league },
         ]),
       );
 
-    if (eventIds.length === 0) return;
+    setLoadedCount(0);
+    if (eventIds.length === 0) {
+      setLoadingMatches(false);
+      setLoading(false);
+      return;
+    }
 
     pendingDeleteRef.current = [...eventIds];
     let cancelled = false;
 
-    const BATCH_SIZE = 10;
-    const chunks: number[][] = [];
-    for (let i = 0; i < eventIds.length; i += BATCH_SIZE) {
-      chunks.push(eventIds.slice(i, i + BATCH_SIZE));
-    }
-
     (async () => {
       setLoading(true);
       try {
-        const results = await Promise.all(
-          chunks.map((ids) => apiGetMatches(ids)),
-        );
+        const res = await apiGetMatches(eventIds);
         if (cancelled) return;
-        for (const res of results) {
-          if (!res) continue;
-          for (const event of res) {
-            const meta = eventsTemp[event.id];
-            if (meta) {
-              storeEvent({
-                ...event,
-                ...meta,
-                sport: selectedSport,
-              });
-            }
+        for (const event of res || []) {
+          const meta = eventsTemp[event.id];
+          if (meta) {
+            storeEvent({
+              ...event,
+              ...meta,
+              sport: selectedSport,
+            });
           }
         }
+        setLoadedCount(10);
         setLoadedAll(true);
         loadedAllMatches.value = true;
       } catch (err) {
@@ -192,7 +198,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
       });
       pendingDeleteRef.current = [];
     };
-  }, [selectedSport, pageName, showAllMatches, loadedSidebarState.value]);
+  }, [selectedSport, pageName, loadedSidebarState.value]);
 
   useEffect(() => {
     setSportsData(
@@ -212,159 +218,196 @@ export const LiveMatchesPanel: FunctionComponent = () => {
     );
   }, [summarySportsLive.value]);
 
+  const loadMore = useCallback(() => {
+    if (loadingMore || loadedCount >= flatList.length) return;
+    const nextBatch = flatList.slice(loadedCount, loadedCount + 10);
+    if (nextBatch.length === 0) return;
+    const eventIds = nextBatch.map((x) => x.event.id);
+    const eventsTemp: Record<number, { region: string; league: string }> =
+      Object.fromEntries(
+        nextBatch.map(({ event, region, league }) => [
+          event.id,
+          { region, league },
+        ]),
+      );
+    setLoadingMore(true);
+    apiGetMatches(eventIds)
+      .then((res) => {
+        for (const event of res || []) {
+          const meta = eventsTemp[event.id];
+          if (meta) {
+            storeEvent({
+              ...event,
+              ...meta,
+              sport: selectedSport,
+            });
+          }
+        }
+        setLoadedCount((prev) => prev + nextBatch.length);
+      })
+      .catch((err) => console.error("Error fetching more live matches:", err))
+      .finally(() => setLoadingMore(false));
+  }, [loadingMore, loadedCount, flatList, selectedSport]);
+
+  const infiniteLoader = (
+    <div className="flex flex-col gap-[2px] py-[2px]">
+      <UpcomingMatchSkeleton />
+      <UpcomingMatchSkeleton />
+      <UpcomingMatchSkeleton />
+    </div>
+  ) as any;
+
   return (
     <div
       className={`overflow-hidden flex w-full flex-col gap-2 md:p-2 rounded-[16px] bg-[var(--background-element-dark)] transition-all duration-300 ease-in-out text-[var(--text-basic-color-dark)]`}
     >
-      <div className="flex flex-col w-full sticky top-0">
-        <div className="flex w-full pt-4 pb-2 px-2 items-center">
-          <div className="flex flex-1 items-center gap-2">
-            <img
-              src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/live.png`}
-              className="w-[24px] h-[24px] object-contain"
-            />
-            <span className="text-[20px] font-bold">
-              {tCommon("liveMatches")}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[12px] text-[var(--text-secondary-color-dark)] rounded-full cursor-default bg-[var(--sub-element-secondary-dark)] px-2 py-1">
-              {summarySportsLive.value.liveTotalCount} {tCommon("liveMatches")}
-            </span>
-            <img
-              src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/arrow.png`}
-              className={`w-[12px] h-[12px] object-contain cursor-pointer ${pageName === "live" && "hidden"}`}
-              alt="arrow"
-              onClick={() => {
-                if (pageName !== "live") {
-                  setLocation("/event-view/live");
-                }
-              }}
-            />
-          </div>
-        </div>
-        <SportsList
-          sportsData={sportsData}
-          selectedSport={selectedSport}
-          onSelectSport={(sport) => setSelectedSport(sport)}
-          theme="dark"
-          loading={loadingMatches}
-          isLive={true}
-        />
-      </div>
-      {loading ? (
-        <LiveMatchesPanelLoader showMarketTabs={pageName === "live"} />
-      ) : (
-        <>
-          {
-            <div className="flex w-full rounded-[4px] px-2 gap-[2px] items-center mb-[10px]">
-              {/* Styled Tablist for market types */}
-              <nav
-                role="tablist"
-                aria-label="Market types"
-                className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
-              >
-                {selectedMarekts.map((m) => {
-                  const isSelected = selectedMarketSlug === m;
-                  return (
-                    <button
-                      role="tab"
-                      aria-selected={isSelected}
-                      tabIndex={isSelected ? 0 : -1}
-                      title={m}
-                      key={m}
-                      className={`snap-start flex items-center ${!isMobile && "overflow-x-auto"} justify-center whitespace-nowrap transition-colors text-sm ${
-                        isSelected
-                          ? "border-b-[2px] border-[var(--primary-border-color)] font-bold"
-                          : "hover:pb-[2px]"
-                      } focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
-                      onClick={() => {
-                        setSelectedMarketSlug(m);
-                      }}
-                    >
-                      <span className="truncate">{m}</span>
-                    </button>
-                  );
-                })}
-              </nav>
+      <InfiniteScrollComponent
+        dataLength={loadedCount}
+        next={loadMore}
+        hasMore={loadedCount < flatList.length}
+        loader={infiniteLoader}
+      >
+        <div className="flex flex-col w-full sticky top-0">
+          <div className="flex w-full pt-4 pb-2 px-2 items-center">
+            <div className="flex flex-1 items-center gap-2">
+              <img
+                src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/live.png`}
+                className="w-[24px] h-[24px] object-contain"
+              />
+              <span className="text-[20px] font-bold">
+                {tCommon("liveMatches")}(
+                {summarySportsLive.value.liveTotalCount})
+              </span>
             </div>
-          }
-          <div className="flex flex-col mt-1 rounded-[4px]">
-            <>
-              {Object.keys(summarySportsLive.value.data?.[selectedSport] ?? {})
-                ?.length === 0 ? (
-                <div className="px-2 py-2">{tCommon("noDataAvailable")}</div>
-              ) : (
-                Object.keys(groupedLimited)
-                  .map((region) =>
-                    Object.keys(groupedLimited[region]).map((league) => {
-                      const eventIds = Object.values(
-                        groupedLimited[region][league],
-                      ).map((event) => event.id);
-                      const existEvents = Object.keys(storeState.value).filter(
-                        (id) => eventIds.includes(parseInt(id)),
-                      );
-                      if (existEvents.length === 0) return null;
-                      return (
-                        <div
-                          key={`${region}-${league}`}
-                          className={`flex flex-col md:px-[5px]`}
-                        >
-                          <button
-                            className={`flex items-center h-[34px] justify-start py-2 transition-colors w-full`}
+            {pageName !== "live" && (
+              <div className="flex items-center gap-2">
+                <span className="text-[12px] text-[var(--text-secondary-color-dark)] font-bold rounded-full cursor-default bg-[var(--sub-element-secondary-dark)] px-2 py-1">
+                  {summarySportsLive.value.liveTotalCount}{" "}
+                  {tCommon("liveMatches")}
+                </span>
+                <img
+                  src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/arrow.png`}
+                  className={`w-[12px] h-[12px] object-contain cursor-pointer ${pageName === "live" && "hidden"}`}
+                  alt="arrow"
+                  onClick={() => {
+                    if (pageName !== "live") {
+                      setLocation("/event-view/live");
+                    }
+                  }}
+                />
+              </div>
+            )}
+          </div>
+          <SportsList
+            sportsData={sportsData}
+            selectedSport={selectedSport}
+            onSelectSport={(sport) => setSelectedSport(sport)}
+            theme="dark"
+            loading={loadingMatches}
+            isLive={true}
+          />
+        </div>
+        {loading ? (
+          <LiveMatchesPanelLoader showMarketTabs={pageName === "live"} />
+        ) : (
+          <>
+            {
+              <div className="flex w-full rounded-[4px] px-2 gap-[2px] items-center mb-[10px]">
+                {/* Styled Tablist for market types */}
+                <nav
+                  role="tablist"
+                  aria-label="Market types"
+                  className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
+                >
+                  {selectedMarekts.map((m) => {
+                    const isSelected = selectedMarketSlug === m;
+                    return (
+                      <button
+                        role="tab"
+                        aria-selected={isSelected}
+                        tabIndex={isSelected ? 0 : -1}
+                        title={m}
+                        key={m}
+                        className={`snap-start flex items-center ${!isMobile && "overflow-x-auto"} justify-center whitespace-nowrap transition-colors text-sm ${
+                          isSelected
+                            ? "border-b-[2px] border-[var(--primary-border-color)] font-bold"
+                            : "hover:pb-[2px]"
+                        } focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
+                        onClick={() => {
+                          setSelectedMarketSlug(m);
+                        }}
+                      >
+                        <span className="truncate">{m}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
+            }
+            <div className="flex flex-col mt-1 rounded-[4px]">
+              <>
+                {flatList.length === 0 ? (
+                  <div className="px-2 py-2">{tCommon("noDataAvailable")}</div>
+                ) : (
+                  Object.keys(groupedLimited)
+                    .map((region) =>
+                      Object.keys(groupedLimited[region]).map((league) => {
+                        const eventIds = Object.values(
+                          groupedLimited[region][league],
+                        ).map((event) => event.id);
+                        const existEvents = Object.keys(
+                          storeState.value,
+                        ).filter((id) => eventIds.includes(parseInt(id)));
+                        if (existEvents.length === 0) return null;
+                        return (
+                          <div
+                            key={`${region}-${league}`}
+                            className={`flex flex-col md:px-[5px]`}
                           >
-                            <div className="flex items-center text-[12px] md:px-2 pb-1 pt-2 gap-2 flex-1 min-w-0">
-                              <img
-                                src={`${BASE_ASSET_PUBLIC_URL}/icons/star.png`}
-                                className="w-[16px] h-[16px] object-contain"
-                              />
-                              <span className="flex-1 text-left truncate min-w-0">
-                                {getTranslatedText(region || "")}
-                                {" - "}
-                                {getTranslatedText(league || "")}
-                              </span>
-                            </div>
-                          </button>
+                            <button
+                              className={`flex items-center h-[34px] justify-start py-2 transition-colors w-full`}
+                            >
+                              <div className="flex items-center text-[12px] md:px-2 pb-1 pt-2 gap-2 flex-1 min-w-0">
+                                <img
+                                  src={`${BASE_ASSET_PUBLIC_URL}/icons/star.png`}
+                                  className="w-[16px] h-[16px] object-contain"
+                                />
+                                <span className="flex-1 text-left truncate min-w-0">
+                                  {getTranslatedText(region || "")}
+                                  {" - "}
+                                  {getTranslatedText(league || "")}
+                                </span>
+                              </div>
+                            </button>
 
-                          <div className="overflow-hidden transition-all duration-300 ease-in-out">
-                            <div className="flex flex-col w-full h-full gap-[2px] py-[2px]">
-                              <div
-                                className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color-dark)] bg-[var(--background-element-dark)]`}
-                              >
-                                {existEvents.map((event) => (
-                                  <Match
-                                    key={event}
-                                    eventId={parseInt(event)}
-                                    theme="dark"
-                                    marketSlug={selectedMarketSlug}
-                                    // isLive={true}
-                                  />
-                                ))}
+                            <div className="overflow-hidden transition-all duration-300 ease-in-out">
+                              <div className="flex flex-col w-full h-full gap-[2px] py-[2px]">
+                                <div
+                                  className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color-dark)] bg-[var(--background-element-dark)]`}
+                                >
+                                  {existEvents.map((event) => (
+                                    <Match
+                                      key={event}
+                                      eventId={parseInt(event)}
+                                      theme="dark"
+                                      marketSlug={selectedMarketSlug}
+                                      // isLive={true}
+                                    />
+                                  ))}
+                                </div>
                               </div>
                             </div>
                           </div>
-                        </div>
-                      );
-                    }),
-                  )
-                  .flat()
-              )}
-              <button
-                className="text-[12px] md:mx-[5px] md:py-2 text-[var(--text-secondary-color-dark)] rounded-full cursor-pointer bg-[var(--sub-element-secondary-dark)] px-2 py-1"
-                onClick={(e) => {
-                  if (pageName === "live") {
-                    setShowAllMatches(!showAllMatches);
-                  } else {
-                    linkButtonOnClick(e, "/event-view/live", setLocation);
-                  }
-                }}
-              >
-                {showAllMatches ? "Show Less" : "Show All"}
-              </button>
-            </>
-          </div>
-        </>
-      )}
+                        );
+                      }),
+                    )
+                    .flat()
+                )}
+              </>
+            </div>
+          </>
+        )}
+      </InfiniteScrollComponent>
     </div>
   );
 };
