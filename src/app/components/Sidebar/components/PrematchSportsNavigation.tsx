@@ -9,7 +9,7 @@ import { useRouteParams } from "@/hooks/useRotueParams";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { useTranslate } from "@/shared/i18n/i18n";
 import slugify from "slugify";
-import { LangBlock } from "../../LangBlock";
+import { translationState } from "@/state/translationState";
 
 export const PrematchSportsNavigation: FunctionComponent = () => {
   const { baseTheme } = getAppConfig();
@@ -116,7 +116,9 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                     />
                   </div>
                   <span className="flex-1 text-[14px] text-left">
-                    <LangBlock text={sport} />
+                    {/* <LangBlock text={sport} /> */}
+                    {translationState.value.translations[sport] || sport}
+                    {/* {console.log(translationState.value.translations[sport])} */}
                   </span>
                 </div>
                 <img
@@ -201,7 +203,10 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                                     toggleRegion(mergedRegionKey);
                                   }}
                                 >
-                                  <LangBlock text={region || ""} />
+                                  {/* <LangBlock text={region || ""} /> */}
+                                  {translationState.value.translations[
+                                    region
+                                  ] || region}
                                 </span>
                                 {/* <span className="pr-[10px]">
                                   {region.matchCount}
@@ -297,10 +302,16 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                                       className={`flex w-full flex-col text-left `}
                                     >
                                       <span className="flex-1 text-left">
-                                        <LangBlock text={league} />
+                                        {/* <LangBlock text={league} /> */}
+                                        {translationState.value.translations[
+                                          league
+                                        ] || league}
                                       </span>
                                       <span className="text-[10px]">
-                                        <LangBlock text={region} />
+                                        {/* <LangBlock text={region} /> */}
+                                        {translationState.value.translations[
+                                          region
+                                        ] || region}
                                       </span>
                                     </div>
                                   </button>

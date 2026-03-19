@@ -8,7 +8,7 @@ import { SportsList } from "../SportsList";
 import { storeState } from "@/state/storeState";
 import { MarketComponent } from "../MarketsBoard/components/MarketComponent";
 import { UpcomingMatchesLoader } from "../Loading";
-import { LangBlock } from "@/app/components/LangBlock";
+import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 
 export const OutrightMatches: FunctionComponent = () => {
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
@@ -44,6 +44,26 @@ export const OutrightMatches: FunctionComponent = () => {
       });
     });
     return result;
+  }, [outRightSummarySports.value]);
+
+  useEffect(() => {
+    (async () => {
+      const lang = getAppConfig().lang;
+      if (lang === "en") return;
+      const data = outRightSummarySports.value;
+      if (!data || !Object.keys(data).length) return;
+      const sourceTexts: string[] = [];
+      for (const sport of Object.keys(data)) {
+        sourceTexts.push(sport);
+        for (const region of Object.keys(data[sport] ?? {})) {
+          sourceTexts.push(region);
+          for (const league of Object.keys(data[sport][region] ?? {})) {
+            sourceTexts.push(league);
+          }
+        }
+      }
+      await getTranslate([...new Set(sourceTexts)]);
+    })();
   }, [outRightSummarySports.value]);
 
   useEffect(() => {
@@ -174,8 +194,8 @@ export const OutrightMatches: FunctionComponent = () => {
                       >
                         <summary className="flex w-full justify-between items-center gap-2 py-2 px-3 rounded-lg bg-[var(--background-element)] cursor-pointer">
                           <span className="text-[16px] font-bold">
-                            <LangBlock text={region} /> -{" "}
-                            <LangBlock text={league} />
+                            {getTranslatedText(region)} -{" "}
+                            {getTranslatedText(league)}
                           </span>
                           <sl-icon
                             name="chevron-down"
@@ -204,9 +224,9 @@ export const OutrightMatches: FunctionComponent = () => {
                               >
                                 <summary className="flex w-full items-center gap-2 cursor-pointer justify-between">
                                   <span className="text-[14px]">
-                                    <LangBlock
-                                      text={match.participants?.[0]?.name || ""}
-                                    />
+                                    {getTranslatedText(
+                                      match.participants?.[0]?.name || "",
+                                    )}
                                   </span>
                                   <sl-icon
                                     name="chevron-down"

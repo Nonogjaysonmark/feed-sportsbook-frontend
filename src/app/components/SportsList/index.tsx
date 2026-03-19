@@ -10,7 +10,7 @@ import {
   summarySportsLive,
 } from "@/state/summarySports";
 import { HorizontalTabs } from "../HorizontalTabs";
-import { LangBlock } from "../LangBlock";
+import { getTranslatedText } from "@/helpers/getTranslate";
 
 interface SportsListProps {
   sportsData: { count: number; name: string; slug: string }[];
@@ -274,7 +274,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
                 </div>
 
                 <span className="text-[12px] truncate w-full block text-center">
-                  <LangBlock text={sport.name} />
+                  {getTranslatedText(sport.name)}
                 </span>
               </div>
             );

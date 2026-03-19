@@ -5,7 +5,7 @@ import { summarySports } from "@/state/summarySports";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { useLocation } from "wouter-preact";
 import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
-import { LangBlock } from "@/app/components/LangBlock";
+import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 
 type LeagueItem = { sport: string; region: string; league: string };
 
@@ -28,6 +28,19 @@ export const TopLeagueMenu = () => {
         setLoading(true);
         const response = await apiGetFeaturedLeagues();
         popularLeaguesState.value = response;
+        if (getAppConfig().lang !== "en") {
+          const sourceTexts: string[] = [];
+          for (const sport of Object.keys(response)) {
+            sourceTexts.push(sport);
+            for (const region of Object.keys(response[sport] ?? {})) {
+              sourceTexts.push(region);
+              for (const league of response[sport][region] ?? []) {
+                sourceTexts.push(league);
+              }
+            }
+          }
+          getTranslate([...new Set(sourceTexts)]);
+        }
       } catch (error) {
         console.error("Error fetching popular competitions:", error);
         popularLeaguesState.value = {};
@@ -99,7 +112,7 @@ export const TopLeagueMenu = () => {
   if (leagueItems.length === 0) return null;
 
   return (
-    <div className="w-full overflow-x-auto mt-3 scrollbar-none">
+    <div className="w-full overflow-x-auto mt-3 font-bold scrollbar-none">
       <div
         className="grid gap-2 py-2 pr-3"
         style={{
@@ -132,10 +145,10 @@ export const TopLeagueMenu = () => {
             </div>
             <div className="min-w-0 flex-1 truncate">
               <span className="block text-[var(--text-primary-color)]">
-                <LangBlock text={league} />
+                {getTranslatedText(league)}
               </span>
               <span className="text-[var(--text-basic-color-dark)]">
-                <LangBlock text={region} />
+                {getTranslatedText(region)}
               </span>
             </div>
           </button>

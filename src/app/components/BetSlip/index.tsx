@@ -33,6 +33,7 @@ import { useEnableBetType } from "@/hooks/useEnableBetType";
 import { Switch } from "../Switch";
 import { oddsStoreState, storeState } from "@/state/storeState";
 import { getOddsValue } from "@/helpers/getOddsValue";
+import { getTranslate } from "@/helpers/getTranslate";
 import { computed } from "@preact/signals";
 import SystemBetLineComponent from "./SystembetSection";
 
@@ -110,6 +111,21 @@ export const BetSlip: FunctionComponent = () => {
       setSettedMulti(false);
     }
   }, [selectedOdds.value, settedMulti]);
+
+  useEffect(() => {
+    if (config.lang === "en") return;
+    const odds = selectedOdds.value;
+    if (!odds.length) return;
+    const sourceTexts = new Set<string>();
+    odds.forEach((bet) => {
+      if (bet.name) sourceTexts.add(bet.name);
+      if (bet.marketName) sourceTexts.add(bet.marketName);
+      bet.participants?.forEach((p) => {
+        if (p?.name) sourceTexts.add(p.name);
+      });
+    });
+    if (sourceTexts.size) getTranslate([...sourceTexts]);
+  }, [selectedOdds.value, config.lang]);
 
   useEffect(() => {
     // Check basic conditions

@@ -14,7 +14,7 @@ import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { getAppConfig } from "@/shared/config/appConfig";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
-import { LangBlock } from "../LangBlock";
+import { getTranslatedText } from "@/helpers/getTranslate";
 import { HorizontalTabs } from "../HorizontalTabs";
 
 interface props {
@@ -249,7 +249,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
                       alt={region || region}
                       className="w-5 h-5 rounded-full"
                     />
-                    <LangBlock text={region || ""} />
+                    {getTranslatedText(region || "")}
                   </SelectItem>
                   {Object.keys(sportRegions[region] ?? {}).map((l) => (
                     <SelectItem
@@ -257,7 +257,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
                       value={`${region}/${l}`}
                       className="pl-6 text-[12px] hover:bg-black/20 rounded-[4px]"
                     >
-                      <LangBlock text={l} />
+                      {getTranslatedText(l)}
                     </SelectItem>
                   ))}
                 </>
@@ -288,9 +288,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
                     setSelectedMarketSlug(m);
                   }}
                 >
-                  <span className="truncate">
-                    <LangBlock text={m} />
-                  </span>
+                  <span className="truncate">{getTranslatedText(m)}</span>
                 </button>
               );
             })}

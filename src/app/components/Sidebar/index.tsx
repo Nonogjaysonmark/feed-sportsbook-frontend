@@ -15,6 +15,10 @@ import { isOpenedSidebar } from "@/state/isOpenedSidebar";
 import { apiGetOrderConfigration } from "@/api/sidebar/apiGetOrderConfigration";
 import { configState } from "@/state/summarySports";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
+import { apiGetTranslationByArray } from "@/api/apiGetTranslationByArray";
+import { translationState } from "@/state/translationState";
+import { getAppConfig } from "@/shared/config/appConfig";
+import { getTranslate } from "@/helpers/getTranslate";
 
 export const Sidebar: FunctionComponent = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -80,6 +84,39 @@ export const Sidebar: FunctionComponent = () => {
       }
     })();
   }, []);
+
+  useEffect(() => {
+    (async () => {
+      const lang = getAppConfig().lang;
+      if (lang === "en") return;
+      const sourceTexts = [
+        ...Object.keys(summarySports.value.data),
+        ...Object.values(summarySports.value.data).flatMap((sport) =>
+          Object.keys(sport),
+        ),
+        ...Object.values(summarySports.value.data).flatMap((sport) =>
+          Object.values(sport).flatMap((region) => Object.keys(region)),
+        ),
+      ];
+      await getTranslate(sourceTexts);
+    })();
+  }, [summarySports.value]);
+  useEffect(() => {
+    (async () => {
+      const lang = getAppConfig().lang;
+      if (lang === "en") return;
+      const sourceTexts = [
+        ...Object.keys(summarySportsLive.value.data),
+        ...Object.values(summarySportsLive.value.data).flatMap((sport) =>
+          Object.keys(sport),
+        ),
+        ...Object.values(summarySportsLive.value.data).flatMap((sport) =>
+          Object.values(sport).flatMap((region) => Object.keys(region)),
+        ),
+      ];
+      await getTranslate(sourceTexts);
+    })();
+  }, [summarySportsLive.value]);
 
   const fetchSidebar = useCallback(async () => {
     if (loading) return;

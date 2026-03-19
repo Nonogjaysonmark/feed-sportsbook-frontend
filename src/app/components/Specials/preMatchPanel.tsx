@@ -20,6 +20,8 @@ import { popularMatchesState } from "@/state/popularMatchesState";
 import { apiGetFeaturedMatches } from "@/api/special-matches/apiGetFeaturedMatches";
 import { loadedMatchesState } from "@/state/loadedMatchesState";
 import { loadedPrematchState } from "@/state/loadedPrematch";
+import { getTranslate } from "@/helpers/getTranslate";
+import { getAppConfig } from "@/shared/config/appConfig";
 
 export const PreMatchPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -273,7 +275,9 @@ export const PreMatchPanel: FunctionComponent = () => {
         const results = await Promise.all(
           chunks.map((ids) => apiGetMatches(ids)),
         );
+        setLoading(false);
         if (cancelled) return;
+        const participantNames = new Set<string>();
         for (const res of results) {
           if (!res) continue;
           for (const event of res) {
@@ -284,11 +288,18 @@ export const PreMatchPanel: FunctionComponent = () => {
                 ...meta,
               });
             }
+            (event.participants ?? []).forEach((p) => {
+              if (p?.name) participantNames.add(p.name);
+            });
           }
         }
         setLoadedAll(true);
         loadedPrematchState.value = true;
         loadedAllMatches.value = true;
+        const lang = getAppConfig().lang;
+        if (lang !== "en" && participantNames.size > 0) {
+          getTranslate([...participantNames]);
+        }
       } catch (err) {
         console.error("Error fetching live matches:", err);
       } finally {

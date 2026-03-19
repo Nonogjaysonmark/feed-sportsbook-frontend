@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { isMobile } from "@/state/isMobile";
 import { SportsList } from "../SportsList";
 import { LiveMatchesPanelLoader } from "@/app/components/Loading";
-import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { storeEvent } from "@/helpers/storeEvent";
 import { useLocation } from "wouter-preact";
@@ -17,7 +17,7 @@ import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
 import { Match } from "../MatchesBoard/components/Match";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
-import { LangBlock } from "@/app/components/LangBlock";
+import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 
 export const LiveMatchesPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -37,6 +37,23 @@ export const LiveMatchesPanel: FunctionComponent = () => {
   const { pageName } = useRouteParams();
   const [showAllMatches, setShowAllMatches] = useState<boolean>(false);
   const matchLimit = showAllMatches ? undefined : 10;
+
+  useEffect(() => {
+    (async () => {
+      const lang = getAppConfig().lang;
+      if (lang === "en") return;
+      const data = summarySportsLive.value.data;
+      if (!data) return;
+      const sourceTexts = [
+        ...Object.keys(data),
+        ...Object.values(data).flatMap((sport) => Object.keys(sport)),
+        ...Object.values(data).flatMap((sport) =>
+          Object.values(sport).flatMap((region) => Object.keys(region)),
+        ),
+      ];
+      await getTranslate(sourceTexts);
+    })();
+  }, [summarySportsLive.value]);
 
   const groupedLimited = useMemo(() => {
     const data = summarySportsLive.value.data?.[selectedSport];
@@ -302,9 +319,9 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                                 className="w-[16px] h-[16px] object-contain"
                               />
                               <span className="flex-1 text-left truncate min-w-0">
-                                <LangBlock text={region || ""} />
+                                {getTranslatedText(region || "")}
                                 {" - "}
-                                <LangBlock text={league || ""} />
+                                {getTranslatedText(league || "")}
                               </span>
                             </div>
                           </button>

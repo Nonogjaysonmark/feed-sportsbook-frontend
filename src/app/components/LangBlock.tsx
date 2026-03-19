@@ -13,7 +13,8 @@ export const LangBlock: FunctionComponent<{ text: string }> = ({ text }) => {
       if (lang === "en") {
         return text;
       }
-      return apiGetTranslate(text, lang);
+      return text;
+      // return apiGetTranslate(text, lang);
     },
     staleTime: Infinity,
   });

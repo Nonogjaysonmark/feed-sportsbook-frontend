@@ -7,7 +7,7 @@ import {
   useMemo,
 } from "preact/hooks";
 import { MarketComponent } from "@/app/components/MarketsBoard/components/MarketComponent";
-import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { MarketBoardLoader } from "@/app/components/Loading/MarketBoardLoader";
 import { stateScoreBoardId, summarySports } from "@/state/summarySports";
 import { isMobile } from "@/state/isMobile";
@@ -31,7 +31,7 @@ import {
 import { useImperativeLiveClock } from "@/hooks/useLiveClock";
 import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 import { HorizontalTabs } from "../HorizontalTabs";
-import { LangBlock } from "@/app/components/LangBlock";
+import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 
 interface markteGroupType {
   id: number;
@@ -241,6 +241,16 @@ export const MarketsBoard: FunctionComponent = () => {
     sortMarketsByGroup(newMarketsByGroup);
     setMarketsByGroup(newMarketsByGroup);
   }, [markets.length, marketGroups]);
+
+  useEffect(() => {
+    if (getAppConfig().lang === "en") return;
+    const groups = marketGroups;
+    if (!groups?.length) return;
+    const sourceTexts = groups
+      .map((g) => g.name)
+      .filter((n): n is string => !!n);
+    if (sourceTexts.length) getTranslate(sourceTexts);
+  }, [marketGroups]);
 
   const checkScrollPosition = () => {
     if (!tabListRef.current) return;
@@ -541,7 +551,7 @@ export const MarketsBoard: FunctionComponent = () => {
                           }`}
                         >
                           <span className="text-[14px] leading-[36px]">
-                            <LangBlock text={tab.name || ""} />
+                            {getTranslatedText(tab.name || "")}
                           </span>
                           {marketsByGroup[tab.id]?.length > 0 && (
                             <sup className="text-[9px] text-white/60 ml-0.5 leading-none">

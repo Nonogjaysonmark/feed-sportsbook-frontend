@@ -14,7 +14,7 @@ import { useRouteParams } from "@/hooks/useRotueParams";
 import { summarySports } from "@/state/summarySports";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { isOpenedSidebar } from "@/state/isOpenedSidebar";
-import { LangBlock } from "@/app/components/LangBlock";
+import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 
 interface SpecialNavigationProps {}
 
@@ -56,6 +56,19 @@ export const SpecialNavigation: FunctionComponent<
         setLoading(true);
         const response = await apiGetFeaturedLeagues();
         popularLeaguesState.value = response;
+        if (getAppConfig().lang !== "en") {
+          const sourceTexts: string[] = [];
+          for (const sport of Object.keys(response)) {
+            sourceTexts.push(sport);
+            for (const region of Object.keys(response[sport] ?? {})) {
+              sourceTexts.push(region);
+              for (const league of response[sport][region] ?? []) {
+                sourceTexts.push(league);
+              }
+            }
+          }
+          getTranslate([...new Set(sourceTexts)]);
+        }
       } catch (error) {
         console.error("Error fetching popular competitions:", error);
         popularLeaguesState.value = {};
@@ -207,9 +220,9 @@ export const SpecialNavigation: FunctionComponent<
                                   />
                                   <div className="flex flex-1 flex-col">
                                     <span className="flex-1 text-left text-[var(--text-primary-color)]">
-                                      <LangBlock text={league} />
+                                      {getTranslatedText(league)}
                                     </span>
-                                    <LangBlock text={region} />
+                                    {getTranslatedText(region)}
                                   </div>
                                   {/* <input
                         type="checkbox"

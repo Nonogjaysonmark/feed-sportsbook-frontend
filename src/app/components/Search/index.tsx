@@ -8,13 +8,17 @@ import {
   SearchMatchItem,
   SearchSummaryResult,
 } from "@/helpers/searchSummarySports";
-import { baseUrl, BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import {
+  baseUrl,
+  BASE_ASSET_PUBLIC_URL,
+  getAppConfig,
+} from "@/shared/config/appConfig";
 import { isMobile } from "@/state/isMobile";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import "@shoelace-style/shoelace/dist/components/dialog/dialog.js";
 import "./style.css";
 import { isOpenedMyBet } from "@/state/betState";
-import { LangBlock } from "@/app/components/LangBlock";
+import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { PopularMatches } from "../Specials/PopularMatches";
 
 const INITIAL_RESULTS_COUNT = 10;
@@ -118,6 +122,21 @@ export const Search: FunctionComponent = () => {
     };
   }, [showSearchState.value]);
 
+  useEffect(() => {
+    if (getAppConfig().lang === "en") return;
+    if (!listMatches.length && !searchResults?.sports?.length) return;
+    const sourceTexts = new Set<string>();
+    if (searchResults?.sports?.length) {
+      searchResults.sports.forEach((s) => sourceTexts.add(s));
+    }
+    listMatches.forEach((m) => {
+      if (m.sport) sourceTexts.add(m.sport);
+      if (m.league) sourceTexts.add(m.league);
+      if (m.participantNames) sourceTexts.add(m.participantNames);
+    });
+    if (sourceTexts.size) getTranslate([...sourceTexts]);
+  }, [listMatches, searchResults]);
+
   return (
     <>
       <sl-dialog
@@ -165,7 +184,7 @@ export const Search: FunctionComponent = () => {
                       : "bg-[var(--background-element)] text-[var(--text-basic-color-dark)] hover:bg-[var(--highlight-background-dark)]"
                   }`}
                 >
-                  <LangBlock text={sport} />
+                  {getTranslatedText(sport)}
                 </button>
               ))}
             </div>
@@ -217,11 +236,11 @@ export const Search: FunctionComponent = () => {
                         <span className="text-[14px] font-medium text-[var(--text-basic-color-dark)] truncate">
                           {m.participantNames ? (
                             <>
-                              <LangBlock text={m.participantNames} /> |{" "}
-                              <LangBlock text={m.league || ""} />
+                              {getTranslatedText(m.participantNames)} |{" "}
+                              {getTranslatedText(m.league || "")}
                             </>
                           ) : (
-                            <LangBlock text={m.league || ""} />
+                            getTranslatedText(m.league || "")
                           )}
                         </span>
                         {m.startDate != null && (

@@ -1,7 +1,7 @@
 import { FunctionComponent } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { BetItemType } from "@/shared/utils/bet";
-import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import {
   formatCurrency,
   formatDate,
@@ -21,7 +21,7 @@ import Loader from "../Loading/Loader";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { cashOutOfferState } from "@/state/betHistoryState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
-import { LangBlock } from "@/app/components/LangBlock";
+import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 
 interface BetComponentProps {
   bet: BetItemType;
@@ -72,6 +72,23 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
     if (!loadedAllMatches.value) return;
     fetchCashoutOffer();
   }, [bet.betId, loadedAllMatches.value]);
+
+  useEffect(() => {
+    if (getAppConfig().lang === "en") return;
+    const sourceTexts = new Set<string>();
+    bet.legs?.forEach((leg) => {
+      if (leg.league?.name) sourceTexts.add(leg.league.name);
+      if (leg.market?.name) sourceTexts.add(leg.market.name);
+      leg.participants?.forEach((p) => {
+        const n = p?.name || p?.providerName;
+        if (n) sourceTexts.add(n);
+      });
+    });
+    selectedOddsByLeg.forEach((o) => {
+      if (o?.name) sourceTexts.add(o.name);
+    });
+    if (sourceTexts.size) getTranslate([...sourceTexts]);
+  }, [bet]);
 
   const handleCashoutClick = () => {
     if (bet.status === "pending" || bet.status === "partially_cashed_out") {
@@ -560,7 +577,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
                   {formatTime(new Date(bet.placedAt).getTime())}
                 </span>
                 <span className="flex items-center">
-                  <LangBlock text={leg.league.name || ""} />
+                  {getTranslatedText(leg.league.name || "")}
                 </span>
                 <div className="flex items-center gap-1">
                   <img
@@ -569,21 +586,17 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
                     className="w-4 h-4 brightness-0 invert"
                   />
                   <span className="flex items-center">
-                    <LangBlock
-                      text={
-                        leg.participants[0]?.name ||
+                    {getTranslatedText(
+                      leg.participants[0]?.name ||
                         leg.participants[0]?.providerName ||
-                        ""
-                      }
-                    />{" "}
+                        "",
+                    )}{" "}
                     -{" "}
-                    <LangBlock
-                      text={
-                        leg.participants[1]?.name ||
+                    {getTranslatedText(
+                      leg.participants[1]?.name ||
                         leg.participants[1]?.providerName ||
-                        ""
-                      }
-                    />
+                        "",
+                    )}
                   </span>
                 </div>
 
@@ -593,7 +606,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
               </div>
               <div className="flex flex-col items-end">
                 <span className="flex ietms-cneter truncate">
-                  <LangBlock text={leg.market.name || ""} />
+                  {getTranslatedText(leg.market.name || "")}
                 </span>
                 <span className="flex items-center">
                   {selectedOddsByLeg[i]?.name}

@@ -1,13 +1,13 @@
 import { FunctionComponent } from "preact";
 import { useRef, useEffect, useState, useMemo } from "preact/hooks";
 import { useLocation } from "wouter-preact";
-import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { sidebarItemsCybet } from "@/shared/utils/Sports";
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { tSearchEvent } from "@/api/apiSearchEvents";
-import { LangBlock } from "@/app/components/LangBlock";
+import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 
 interface SearchResultPanelProps {
   results: tSearchEvent[];
@@ -45,6 +45,19 @@ export const SearchResultPanel: FunctionComponent<SearchResultPanelProps> = ({
     window.addEventListener("resize", calculateHeight);
     return () => window.removeEventListener("resize", calculateHeight);
   }, [results, panelRefToUse]);
+
+  useEffect(() => {
+    if (getAppConfig().lang === "en") return;
+    if (!results?.length) return;
+    const sourceTexts = new Set<string>();
+    results.forEach((r) => {
+      if (r.league?.name) sourceTexts.add(r.league.name);
+      r.participants?.forEach((p) => {
+        if (p?.name) sourceTexts.add(p.name);
+      });
+    });
+    if (sourceTexts.size) getTranslate([...sourceTexts]);
+  }, [results]);
 
   const formatDate = (timestamp: number): string => {
     const date = new Date(timestamp);
@@ -104,12 +117,12 @@ export const SearchResultPanel: FunctionComponent<SearchResultPanelProps> = ({
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-semibold text-left text-[11px] truncate">
-                    <LangBlock text={result.league.name || ""} />
+                    {getTranslatedText(result.league.name || "")}
                   </span>
                 </div>
                 <div className="text-[11px] truncate text-left mb-1">
-                  <LangBlock text={result.participants[0].name || ""} /> -{" "}
-                  <LangBlock text={result.participants[1].name || ""} />
+                  {getTranslatedText(result.participants[0].name || "")} -{" "}
+                  {getTranslatedText(result.participants[1].name || "")}
                 </div>
                 <div className="text-[11px] truncate text-left">
                   {formatDate(result.startDate)}, {formatTime(result.startDate)}

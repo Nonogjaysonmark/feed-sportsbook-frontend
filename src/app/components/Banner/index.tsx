@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import EmblaCarousel, { EmblaCarouselType } from "embla-carousel";
 import "./style.scss";
 import { popularMatchesState } from "@/state/popularMatchesState";
-import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import "@shoelace-style/shoelace/dist/components/icon/icon.js";
 import "@shoelace-style/shoelace/dist/themes/light.css";
 import { Market } from "../MatchesBoard/components/Match/Market";
@@ -12,7 +12,7 @@ import { tEventModel } from "@/types/typesForSocket.ts/tEventModel";
 import { loadedMatchesState } from "@/state/loadedMatchesState";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { useLocation } from "wouter-preact";
-import { LangBlock } from "../LangBlock";
+import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 
 const slides = [
   {
@@ -135,6 +135,19 @@ export const EmblaBanner = () => {
     loadedMatchesState.value,
   ]);
 
+  useEffect(() => {
+    if (getAppConfig().lang === "en") return;
+    const ids = events.length ? events : [];
+    const names = new Set<string>();
+    for (const id of ids) {
+      const ev = storeState.value[id]?.value;
+      ev?.participants?.forEach((p) => {
+        if (p?.name) names.add(p.name);
+      });
+    }
+    if (names.size) getTranslate([...names]);
+  }, [events, storeState.value]);
+
   return (
     <div class="embla">
       <div class="embla__viewport" ref={viewportRef}>
@@ -188,10 +201,10 @@ export const EmblaBanner = () => {
                       }}
                     >
                       <div class="banner-team">
-                        <LangBlock text={homeTeam} />
+                        {getTranslatedText(homeTeam)}
                       </div>
                       <div class="banner-team">
-                        <LangBlock text={awayTeam} />
+                        {getTranslatedText(awayTeam)}
                       </div>
                     </div>
 
