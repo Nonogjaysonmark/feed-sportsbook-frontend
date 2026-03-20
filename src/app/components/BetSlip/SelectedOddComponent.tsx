@@ -60,7 +60,7 @@ export const SelectedOddComponent: FunctionComponent<
       className={`flex flex-col w-full bg-[var(--sub-element-secondary-dark)] ${oddsValue.value === 0 && "opacity-50"} border-[1px] p-2 border-[var(--border-color-dark)] rounded-[12px] animate-[fade-in_0.3s_ease-out]`}
     >
       <div
-        className={`w-full rounded-[4px] flex flex-col gap-1 overflow-hidden relative ${bet.isBuilding ? "border-l-[2px] border-[var(--primary-color)]" : ""}`}
+        className={`w-full rounded-[4px] flex flex-col gap-1 overflow-hidden relative ${bet.isBuilding ? "border-l-[2px] border-[var(--primary-color)] pl-2" : ""}`}
       >
         {/* Selection name */}
         <div className="flex items-center justify-between w-full text-[14px] font-bold">

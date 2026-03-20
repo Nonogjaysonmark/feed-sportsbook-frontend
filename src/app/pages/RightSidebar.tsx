@@ -1,8 +1,6 @@
 import { FavoritesBox } from "@/app/components/FavoritesBox";
 import { BetSlip } from "@/app/components/BetSlip";
 import { StateScoreBoard } from "@/app/components/StateScoreBoard";
-import { HandleCashout } from "@/app/components/BetSlip/HandleCashout";
-import { selectedCashoutBetId, selectedCashoutOffer } from "@/state/betState";
 import { FunctionComponent } from "preact";
 import { useRoute } from "wouter-preact";
 import { OpenBets } from "../components/BetSlip/OpenBets";
@@ -51,22 +49,7 @@ export const RightSidebar: FunctionComponent = () => {
           <StateScoreBoard />
           // </div>
         )}
-        {selectedCashoutBetId.value ? (
-          <div className="w-full mb-2">
-            <HandleCashout
-              betId={selectedCashoutBetId.value}
-              onClose={() => {
-                selectedCashoutBetId.value = null;
-              }}
-              onSuccess={() => {
-                selectedCashoutBetId.value = null;
-              }}
-              cashoutOffer={selectedCashoutOffer.value ?? null}
-            />
-          </div>
-        ) : (
-          <OpenBets />
-        )}
+        <OpenBets />
       </div>
       <div
         className="absolute left-0 z-[100] right-0"

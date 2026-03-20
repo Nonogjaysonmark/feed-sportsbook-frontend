@@ -260,7 +260,7 @@ export const BetSlip: FunctionComponent = () => {
           const response = await sendBetRequestCybet(placeBetRequest);
           // Check if response has error property
           if (response && (response as any).error) {
-            notify((response as any).error.message, "error", "x-circle", 2500);
+            notify((response as any).message, "error", "x-circle", 2500);
             buildingOdds.forEach((odd) => failedBets.add(odd));
           } else if (response && (response as BetItemType).betId) {
             // Add successful multi bet to myBetsState
@@ -297,7 +297,12 @@ export const BetSlip: FunctionComponent = () => {
               2500,
             );
           } else {
-            notify((error as Error).message, "error", "x-circle", 2500);
+            notify(
+              (error as any).response.data.message,
+              "error",
+              "x-circle",
+              2500,
+            );
           }
           buildingOdds.forEach((odd) => failedBets.add(odd));
         }
@@ -336,12 +341,7 @@ export const BetSlip: FunctionComponent = () => {
               );
             } else {
               console.error("Unexpected response structure:", response);
-              notify(
-                (response as any).error.message,
-                "error",
-                "x-circle",
-                2500,
-              );
+              notify((response as any).data.message, "error", "x-circle", 2500);
               failedBets.add(odd);
             }
           } catch (error) {
@@ -396,7 +396,7 @@ export const BetSlip: FunctionComponent = () => {
           const response = await sendBetRequestCybet(placeBetRequest);
           // Check if response has error property
           if (response && (response as any).error) {
-            notify((response as any).error.message, "error", "x-circle", 2500);
+            notify((response as any).data.message, "error", "x-circle", 2500);
             nonBuildingOdds.forEach((odd) => failedBets.add(odd));
           } else if (response && (response as BetItemType).betId) {
             // Add successful multi bet to myBetsState
@@ -411,7 +411,7 @@ export const BetSlip: FunctionComponent = () => {
             );
           } else {
             console.error("Unexpected response structure:", response);
-            notify((response as any).error.message, "error", "x-circle", 2500);
+            notify((response as any).data.message, "error", "x-circle", 2500);
             nonBuildingOdds.forEach((odd) => failedBets.add(odd));
           }
         } catch (error) {
@@ -428,7 +428,12 @@ export const BetSlip: FunctionComponent = () => {
               2500,
             );
           } else {
-            notify((error as Error).message, "error", "x-circle", 2500);
+            notify(
+              (error as any).response.data.message,
+              "error",
+              "x-circle",
+              2500,
+            );
           }
           nonBuildingOdds.forEach((odd) => failedBets.add(odd));
         }
@@ -463,7 +468,7 @@ export const BetSlip: FunctionComponent = () => {
                   // Check if response has error property
                   if (response && (response as any).error) {
                     notify(
-                      (response as any).error.message,
+                      (response as any).data.message,
                       "error",
                       "x-circle",
                       2500,
@@ -483,7 +488,7 @@ export const BetSlip: FunctionComponent = () => {
                   } else {
                     console.error("Unexpected response structure:", response);
                     notify(
-                      (response as any).error.message,
+                      (response as any).data.message,
                       "error",
                       "x-circle",
                       2500,
@@ -506,7 +511,12 @@ export const BetSlip: FunctionComponent = () => {
                       2500,
                     );
                   } else {
-                    notify((error as Error).message, "error", "x-circle", 2500);
+                    notify(
+                      (error as any).response.data.message,
+                      "error",
+                      "x-circle",
+                      2500,
+                    );
                   }
                   nonBuildingOdds.forEach((odd) => failedBets.add(odd));
                 }

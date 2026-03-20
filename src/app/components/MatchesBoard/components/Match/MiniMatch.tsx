@@ -54,9 +54,9 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
   const normalizeScoreboard = normalizeScoreboardFast(match?.live?.scoreBoard);
 
   const rawTime =
-    match?.live?.status?.time ??
-    match?.live?.clock?.clock_seconds ??
-    normalizeScoreboard?.clock?.seconds ??
+    match?.live?.status?.time ||
+    match?.live?.clock?.clock_seconds ||
+    normalizeScoreboard?.clock?.seconds ||
     null;
 
   const showClock =
@@ -67,6 +67,7 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
     match?.live?.clock?.clock_status !== "stopped";
 
   useImperativeLiveClock(clockRef, rawTime, showClock);
+  if (match?.id === Number(eventId)) console.log("rawTime", rawTime, showClock);
 
   const getTeamNames = useCallback(
     (m: tEventModel): { homeTeam: string; awayTeam: string } => {

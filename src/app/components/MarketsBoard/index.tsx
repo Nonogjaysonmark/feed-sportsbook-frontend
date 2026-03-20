@@ -114,27 +114,26 @@ export const MarketsBoard: FunctionComponent = () => {
     }
   }, [marketGroups]);
 
-  const rawTime = useMemo(
-    () =>
-      (live as any)?.status?.time ??
-      (live as any)?.clock?.clock_seconds ??
-      (live as any)?.scoreBoard?.time ??
-      null,
-    [
-      (live as any)?.status?.time,
-      (live as any)?.clock?.clock_seconds,
-      (live as any)?.scoreBoard?.time,
-    ],
+  const normalizeScoreboard = normalizeScoreboardFast(
+    eventData?.live?.scoreBoard,
   );
 
+  const rawTime =
+    eventData?.live?.status?.time ||
+    eventData?.live?.clock?.clock_seconds ||
+    normalizeScoreboard?.clock?.seconds ||
+    null;
+
   const showClock =
-    pageName === "live" &&
-    eventData?.status === "In progress" &&
+    eventData?.status !== "Finished" &&
+    eventData?.status !== "Coverage lost" &&
     !!eventData &&
     rawTime !== null &&
-    live?.clock?.clock_status !== "stopped";
+    eventData?.live?.clock?.clock_status !== "stopped";
 
   useImperativeLiveClock(clockRef, rawTime, showClock);
+  console.log("111111111marketsBoard rawTime", rawTime, showClock);
+
   const sortMarketsBySort = (
     markets: tMarketModel[] | undefined,
   ): tMarketModel[] =>

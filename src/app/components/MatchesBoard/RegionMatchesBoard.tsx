@@ -13,6 +13,8 @@ import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
+import { MarketNavigation } from "../marketNavigation";
+import { MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
 
 interface props {
   theme?: "light" | "dark";
@@ -23,7 +25,7 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
 }) => {
   const { sportName, regionName } = useRouteParams();
   const [selectedMarketSlug, setSelectedMarketSlug] =
-    useState<string>("winner");
+    useState<string>("Winner");
   const [loading, setLoading] = useState(true);
 
   const regionData =
@@ -44,15 +46,7 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
     }
   }, [regionLeagues, selectedLeague]);
 
-  const selectedMarketLabels = [
-    "Winner",
-    "Total",
-    "Double Chance",
-    "Both Teams to Score",
-    "Half Time Over/Under",
-    "Corners",
-    "Handicap",
-  ];
+  const selectedMarketLabels = MARKET_NAV_OPTIONS;
 
   const eventIdsForSelectedLeague = useMemo((): number[] => {
     if (!sportName || !regionName || !selectedLeague) return [];
@@ -175,37 +169,11 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
           </HorizontalTabs>
         </nav>
 
-        <div className="flex w-full rounded-[4px] px-2 gap-[2px] items-center mb-[10px]">
-          {/* Styled Tablist for market types */}
-          <nav
-            role="tablist"
-            aria-label="Market types"
-            className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
-          >
-            {selectedMarketLabels.map((m) => {
-              const isSelected = selectedMarketSlug === m;
-              return (
-                <button
-                  role="tab"
-                  aria-selected={isSelected}
-                  tabIndex={isSelected ? 0 : -1}
-                  title={m}
-                  key={m}
-                  className={`snap-start flex items-center ${!isMobile && "overflow-x-auto"} justify-center whitespace-nowrap transition-colors text-sm ${
-                    isSelected
-                      ? "border-b-[2px] border-[var(--primary-border-color)] font-bold"
-                      : "hover:pb-[2px]"
-                  } focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
-                  onClick={() => {
-                    setSelectedMarketSlug(m);
-                  }}
-                >
-                  <span className="truncate">{m}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
+        <MarketNavigation
+          options={selectedMarketLabels}
+          selectedValue={selectedMarketSlug}
+          onSelect={setSelectedMarketSlug}
+        />
       </div>
 
       <div className="flex flex-col w-full">

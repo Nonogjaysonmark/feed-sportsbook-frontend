@@ -10,7 +10,8 @@ import { SportsList } from "../SportsList";
 import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { popularMatchesState } from "@/state/popularMatchesState";
-const marketSelectOptions = ["winner", "total", "handicap"];
+import { MarketNavigation } from "../marketNavigation";
+import { POPULAR_MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
 
 export const PopularMatches: FunctionComponent = () => {
   const { t } = useTranslate("liveCalendar");
@@ -121,30 +122,11 @@ export const PopularMatches: FunctionComponent = () => {
           onSelectSport={(slug) => setSelectedSport(slug)}
         />
       </div>
-      <div className="flex w-full rounded-[4px] h-[48px] gap-[2px] items-center mb-[10px]">
-        {/* Styled Tablist for market types */}
-        <nav
-          role="tablist"
-          aria-label="Market types"
-          className="flex gap-2 overflow-x-auto no-scrollbar w-full md:px-2 border-b border-white/10"
-        >
-          {marketSelectOptions.map((market) => (
-            <button
-              key={market}
-              role="tab"
-              aria-selected={selectedMarket === market}
-              onClick={() => setSelectedMarket(market)}
-              className={`mx-2 text-[12px] pb-1 focus:outline-none transition-colors ${
-                selectedMarket === market
-                  ? "border-b-[2px] border-[var(--primary-color)] text-[var(--text-primary-color)] font-semibold"
-                  : "hover:text-[var(--text-basic-color)]"
-              }`}
-            >
-              {t(market)}
-            </button>
-          ))}
-        </nav>
-      </div>
+      <MarketNavigation
+        options={POPULAR_MARKET_NAV_OPTIONS}
+        selectedValue={selectedMarket}
+        onSelect={setSelectedMarket}
+      />
 
       {loading ? (
         <div className="flex flex-col w-full gap-[2px] mt-1">

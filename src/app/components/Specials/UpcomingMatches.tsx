@@ -378,7 +378,7 @@ export const UpcomingMatches: FunctionComponent = () => {
                 } rounded-r-[4px] overflow-hidden h-full gap-[2px] items-center justify-end`}
               >
                 <div
-                  className={`flex py-1 ${isMobile.value ? "w-full" : "w-full"} h-full gap-[1px]`}
+                  className={`flex py-1 ${isMobile.value ? "w-full" : "w-full"} h-full gap-2`}
                 >
                   {marketLabels[
                     selectedMarket as keyof typeof marketLabels

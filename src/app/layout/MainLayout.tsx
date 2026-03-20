@@ -36,6 +36,7 @@ import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { showSearchState } from "@/state/showSearchState";
 import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 import { QueryClient, useQuery } from "@tanstack/preact-query";
+import { CashoutDialog } from "../components/BetSlip/CashoutDialog";
 
 interface MainLayoutProps {
   children: JSX.Element | JSX.Element[];
@@ -309,6 +310,7 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
         <BonusInfoDialog />
         <MyBet />
         <Search />
+        <CashoutDialog />
         {/* <RepeatConfirmDialog /> */}
       </div>
     </div>

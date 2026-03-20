@@ -17,6 +17,8 @@ import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { HorizontalTabs } from "../HorizontalTabs";
 import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
+import { MarketNavigation } from "../marketNavigation";
+import { MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
 
 interface props {
   theme?: "light" | "dark";
@@ -51,15 +53,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
   //   );
   // }, [sportName, summarySports.value.config.length]);
 
-  const selectedMarekts = [
-    "Winner",
-    "Total",
-    "Double Chance",
-    "Both Teams to Score",
-    "Half Time Over/Under",
-    "Corners",
-    "Handicap",
-  ];
+  const selectedMarekts = MARKET_NAV_OPTIONS;
   const marketLabels = {
     winner: ["W1", "X", "W2"],
     total: ["OVER", "UNDER"],
@@ -276,42 +270,11 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
             )}
           </Select>
         </div>
-        <div className="flex w-full rounded-[4px] px-2 gap-[2px] items-center mb-[10px]">
-          {/* Styled Tablist for market types */}
-          <HorizontalTabs
-            className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
-          >
-            {selectedMarekts.map((m) => {
-              const isSelected = selectedMarketSlug === m;
-              return (
-                <button
-                  role="tab"
-                  aria-selected={isSelected}
-                  tabIndex={isSelected ? 0 : -1}
-                  title={m}
-                  key={m}
-                  className={`snap-start flex items-center ${!isMobile && "overflow-x-auto"} justify-center whitespace-nowrap transition-colors text-sm ${
-                    isSelected
-                      ? "border-b-[2px] border-[var(--primary-border-color)] font-bold"
-                      : "hover:pb-[2px]"
-                  } focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
-                  onClick={() => {
-                    setSelectedMarketSlug(m);
-                  }}
-                >
-                  <span className="truncate">{getTranslatedText(m)}</span>
-                </button>
-              );
-            })}
-          </HorizontalTabs>
-          {/* <nav
-            role="tablist"
-            aria-label="Market types"
-            className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
-          >
-            
-          </nav> */}
-        </div>
+        <MarketNavigation
+          options={selectedMarekts}
+          selectedValue={selectedMarketSlug}
+          onSelect={setSelectedMarketSlug}
+        />
       </div>
 
       <div className="flex flex-col w-full">

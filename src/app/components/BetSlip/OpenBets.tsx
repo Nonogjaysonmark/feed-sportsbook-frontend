@@ -59,6 +59,36 @@ export const OpenBets: FunctionComponent = () => {
     }
   }, [xUserId, selectedTab, page]);
 
+  const fetchAfterCashout = useCallback(async () => {
+    if (!xUserId || !page || !selectedTab) return;
+
+    const status =
+      selectedTab === "open"
+        ? ["pending", "partially_cashed_out"].join(",")
+        : ["cashed_out"].join(",");
+
+    try {
+      setLoading(true);
+      setError(null);
+
+      const response = await apiGetBetHistory({
+        page,
+        limit: 10,
+        status,
+        userId: xUserId,
+      });
+
+      betHistoryState.value = response?.bets || [];
+      totalPagesState.value = response?.totalPages || 1;
+    } catch (err) {
+      console.error("Error fetching pending bets:", err);
+      setError("An error occurred while fetching pending bets");
+      betHistoryState.value = [];
+    } finally {
+      setLoading(false);
+    }
+  }, [xUserId, selectedTab, page]);
+
   useEffect(() => {
     fetchPendingBets();
   }, [fetchPendingBets]);
@@ -87,7 +117,7 @@ export const OpenBets: FunctionComponent = () => {
 
   const handleCashoutSuccess = () => {
     // Refresh the list after successful cashout
-    fetchPendingBets();
+    fetchAfterCashout();
   };
 
   return (

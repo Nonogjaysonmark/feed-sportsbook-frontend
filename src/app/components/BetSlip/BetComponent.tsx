@@ -13,7 +13,6 @@ import {
   selectedCashoutOffer,
   selectedRepeatBet,
 } from "@/state/betState";
-import { HandleCashout } from "./HandleCashout";
 import { isMobile } from "@/state/isMobile";
 import { notify } from "@/shared/toast";
 import { getCashoutOffer, CashoutOfferResponse } from "@/api/bet/cashout";
@@ -22,6 +21,10 @@ import { useTranslate } from "@/shared/i18n/i18n";
 import { cashOutOfferState } from "@/state/betHistoryState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
+import {
+  cashoutDialogOnSuccess,
+  isOpenedCashoutDialog,
+} from "@/state/isOpenedCashoutDialog";
 
 interface BetComponentProps {
   bet: BetItemType;
@@ -36,7 +39,6 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
 }) => {
   const { BASE_THEME } = import.meta.env;
   const { t } = useTranslate("betslip");
-  const [showCashoutModal, setShowCashoutModal] = useState(false);
   // const [cashoutOffer, setCashoutOffer] = useState<CashoutOfferResponse | null>(
   //   null,
   // );
@@ -92,20 +94,12 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
 
   const handleCashoutClick = () => {
     if (bet.status === "pending" || bet.status === "partially_cashed_out") {
-      // Set the selected bet ID in global state to show HandleCashout in sidebar
+      // Open global cash-out dialog (MainLayout `CashoutDialog`)
       selectedCashoutBetId.value = bet.betId;
       selectedCashoutOffer.value = cashOutOfferState.value[bet.betId] ?? null;
-      setShowCashoutModal(true);
+      cashoutDialogOnSuccess.value = onCashoutSuccess ?? null;
+      isOpenedCashoutDialog.value = true;
     }
-  };
-
-  const handleCashoutClose = () => {
-    setShowCashoutModal(false);
-  };
-
-  const handleCashoutSuccess = () => {
-    setShowCashoutModal(false);
-    onCashoutSuccess?.();
   };
 
   const handleRepeatBet = async () => {
@@ -644,30 +638,6 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
           </span>
         </div> */}
       </div>
-      {/* Cashout Modal */}
-      {showCashoutModal && (
-        <div
-          className="fixed inset-0 z-[100000] flex items-center justify-center bg-black/50 backdrop-blur-sm"
-          onClick={(e) => {
-            // Close modal when clicking on backdrop
-            if (e.target === e.currentTarget) {
-              handleCashoutClose();
-            }
-          }}
-        >
-          <div
-            className={`relative ${isMobile.value ? "w-[100vw] h-[100vh] scrollbar-none" : "max-h-[90vh]"} overflow-y-auto`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <HandleCashout
-              betId={bet.betId}
-              onClose={handleCashoutClose}
-              onSuccess={handleCashoutSuccess}
-              cashoutOffer={cashOutOfferState.value[bet.betId]}
-            />
-          </div>
-        </div>
-      )}
     </>
   );
 };
