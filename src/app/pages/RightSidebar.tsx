@@ -44,13 +44,12 @@ export const RightSidebar: FunctionComponent = () => {
     <div ref={sidebarRef} className="relative flex flex-col w-full h-full">
       <div className="flex flex-col w-full h-full overflow-y-auto">
         {pageName === "live" && !isMobile.value && (
-          <div
-            className="relative flex flex-col w-full h-[480px]"
-            style={{ scrollbarWidth: "none" }}
-          >
-            <div className="absolute inset-0 w-full h-full bg-black/40" />
-            <StateScoreBoard />
-          </div>
+          //   className="relative flex flex-col w-full h-[480px]"
+          //   style={{ scrollbarWidth: "none" }}
+          // >
+          // <div className="absolute inset-0 w-full h-full bg-black/40" />
+          <StateScoreBoard />
+          // </div>
         )}
         {selectedCashoutBetId.value ? (
           <div className="w-full mb-2">

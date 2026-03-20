@@ -12,6 +12,7 @@ import { isMobile } from "@/state/isMobile";
 import { storeState } from "@/state/storeState";
 import { tOdd } from "@/types/tEvent";
 import { Signal } from "@preact/signals";
+import { getTranslatedText } from "@/helpers/getTranslate";
 
 // type MarketWithTick = MarketType & { __tick?: number };
 
@@ -33,8 +34,6 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
   useEffect(() => {
     setIsCollapsed(Collapsed);
   }, [Collapsed]);
-
-  // console.log("Rendering MarketComponent", { eventId, marketId, isCollapsed });
 
   const event = storeState.value[eventId]?.value;
   const market = event?.markets?.[marketId]?.value;
@@ -68,7 +67,7 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
           >
             <div className="flex items-center gap-2">
               {/* <img src={`${BASE_ASSET_PUBLIC_URL}/icons/png`} className="w-[14px] h-[14px]" alt="Favorite" /> */}
-              <span className="text-[12px]">{name}</span>
+              <span className="text-[12px]">{getTranslatedText(name)}</span>
             </div>
             <div className="flex items-center gap-2">
               <img

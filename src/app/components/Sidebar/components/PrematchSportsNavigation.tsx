@@ -116,9 +116,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                     />
                   </div>
                   <span className="flex-1 text-[14px] text-left">
-                    {/* <LangBlock text={sport} /> */}
                     {translationState.value.translations[sport] || sport}
-                    {/* {console.log(translationState.value.translations[sport])} */}
                   </span>
                 </div>
                 <img

@@ -46,9 +46,9 @@ export type tMarket = {
 
 export type tEvent = {
   id: number;
-  sport?: string;
-  region?: string;
-  league?: string;
+  sport: string;
+  region: string;
+  league: string;
   providerId: number;
   type: 1 | 2;
   startDate: number;

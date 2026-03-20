@@ -241,7 +241,7 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
 
       {/* Manual Tab Content */}
       {selectedTab === "Manual" && (
-        <div className="flex flex-col gap-4 mt-4">
+        <div className="flex flex-col gap-4 mt-4 my-10">
           {/* Price Change Policy */}
           {/* <div className="flex flex-col gap-2">
             <label className="text-[12px]">{t("autoAcceptPriceChanges")}</label>
@@ -339,7 +339,7 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
           )} */}
 
           {/* Action Buttons */}
-          <div className="flex flex-col gap-2 mt-2">
+          <div className="flex gap-2 mt-2">
             <button
               onClick={handleManualCashout}
               disabled={

@@ -298,7 +298,7 @@ export const Match: FunctionComponent<MatchProps> = ({
                   className="w-[14px] h-[14px] object-contain shrink-0"
                   alt=""
                 />
-                {getTranslatedText(homeTeam)}
+                {getTranslatedText(homeTeam) || homeTeam}
               </div>
               <div className="flex gap-2 h-full items-center justify-start truncate text-ellipsis overflow-hidden">
                 <img
@@ -313,7 +313,7 @@ export const Match: FunctionComponent<MatchProps> = ({
                   className="w-[14px] h-[14px] object-contain shrink-0"
                   alt=""
                 />
-                {getTranslatedText(awayTeam)}
+                {getTranslatedText(awayTeam) || awayTeam}
               </div>
               <div className="flex gap-[2px] h-full text-[11px] items-center justify-start truncate text-ellipsis overflow-hidden">
                 <div className="flex relative items-center w-[14px] h-[14px] justify-center rounded-full border border-white/30 p-[1px]">
@@ -340,7 +340,8 @@ export const Match: FunctionComponent<MatchProps> = ({
                   {/* {translationState.value.translations?.[event.league || ""] ||
                     event.league ||
                     ""} */}
-                  {getTranslatedText(event?.league)}
+                  {/* {JSON.stringify(event.sport)} */}
+                  {getTranslatedText(event?.league) || event?.league}
                 </span>
               </div>
             </div>

@@ -10,8 +10,8 @@ export const getTeamlogosByArray = async (
   sport: string,
   teams: string[],
 ): Promise<void> => {
-  const teamArray = teams.filter(
-    (team) => !teamlogosState.value[sport]?.[team],
+  const teamArray = teams?.filter(
+    (team) => team && !teamlogosState.value[sport]?.[team],
   );
   if (teamArray.length === 0) return;
 

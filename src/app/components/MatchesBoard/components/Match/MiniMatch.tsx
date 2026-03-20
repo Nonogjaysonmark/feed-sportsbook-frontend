@@ -25,6 +25,8 @@ import { MiniMatchLoader } from "@/app/components/Loading";
 import { computed } from "@preact/signals-core";
 import { useImperativeLiveClock } from "@/hooks/useLiveClock";
 import { normalizeScoreboardFast } from "@/helpers/normalizeScoreboard";
+import { getTeamlogo } from "@/helpers/getTeamlogos";
+import { getTranslatedText } from "@/helpers/getTranslate";
 
 interface MiniMatchProps {
   selectedEventId: number;
@@ -80,34 +82,6 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
   );
 
   const { homeTeam, awayTeam } = getTeamNames(match);
-
-  const [homeTeamLogo, setHomeTeamLogo] = useState<string | null>(null);
-  const [awayTeamLogo, setAwayTeamLogo] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!match?.sport) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const [home, away] = await Promise.all([
-          apiGetTeamLogo(match.sport, homeTeam || ""),
-          apiGetTeamLogo(match.sport, awayTeam || ""),
-        ]);
-        if (!cancelled) {
-          setHomeTeamLogo(home ?? null);
-          setAwayTeamLogo(away ?? null);
-        }
-      } catch {
-        if (!cancelled) {
-          setHomeTeamLogo(null);
-          setAwayTeamLogo(null);
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [match?.sport, match?.id, homeTeam, awayTeam]);
 
   // const homeGoals =
   //   live?.scoreBoard && "goals" in live.scoreBoard
@@ -197,24 +171,24 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
             <div className="flex items-center gap-2 text-[12px] text-white/90 min-w-0 truncate text-ellipsis overflow-hidden">
               <img
                 src={
-                  homeTeamLogo ||
+                  getTeamlogo(match.sport, homeTeam) ||
                   `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`
                 }
                 className="w-[14px] h-[14px] object-contain shrink-0"
                 alt=""
               />
-              {homeTeam}
+              {getTranslatedText(homeTeam)}
             </div>
             <div className="flex items-center gap-2 text-[12px] text-white/90 min-w-0 truncate text-ellipsis overflow-hidden">
               <img
                 src={
-                  awayTeamLogo ||
+                  getTeamlogo(match.sport, awayTeam) ||
                   `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-away.png`
                 }
                 className="w-[14px] h-[14px] object-contain shrink-0"
                 alt=""
               />
-              {awayTeam}
+              {getTranslatedText(awayTeam)}
             </div>
           </div>
 

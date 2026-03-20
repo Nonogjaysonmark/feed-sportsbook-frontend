@@ -29,17 +29,17 @@ export const storeEvent = (event: tEvent) => {
         properties: odd.properties ?? { uuid: odd.id },
       }) as tOddSignal;
     }
-    odds.oddIdList.sort((a, b) => {
-      const oddA = odds[a];
-      const oddB = odds[b];
-      const hA = Array.isArray(oddA)
-        ? "0"
-        : (oddA?.value?.properties?.h ?? "0");
-      const hB = Array.isArray(oddB)
-        ? "0"
-        : (oddB?.value?.properties?.h ?? "0");
-      return parseFloat(hA) - parseFloat(hB);
-    });
+    // odds.oddIdList.sort((a, b) => {
+    //   const oddA = odds[a];
+    //   const oddB = odds[b];
+    //   const hA = Array.isArray(oddA)
+    //     ? "0"
+    //     : (oddA?.value?.properties?.h ?? "0");
+    //   const hB = Array.isArray(oddB)
+    //     ? "0"
+    //     : (oddB?.value?.properties?.h ?? "0");
+    //   return parseFloat(hA) - parseFloat(hB);
+    // });
     const marketData: tMarketModel = {
       id: market.id,
       status: market.status,
@@ -50,12 +50,12 @@ export const storeEvent = (event: tEvent) => {
     marketsRecord[market.id] = signal(marketData);
   }
   const evSig = storeState.value[event.id];
+
   evSig.value = {
-    ...evSig.value,
     id: event.id,
-    sport: event.sport || "",
-    region: event.region || "",
-    league: event.league || "",
+    sport: evSig.value.sport || event.sport || "",
+    region: evSig.value.region || event.region || "",
+    league: evSig.value.league || event.league || "",
     participants: event.participants ?? [],
     type: event.type ?? 2,
     startDate: event.startDate ?? 0,
@@ -74,8 +74,6 @@ export const storeEvent = (event: tEvent) => {
 
 export const storeOdd = (eventId: number, marketId: string, oddId: string) => {
   if (!eventId || !marketId || !oddId) return;
-  // if (!oddsStoreState.value[oddId]) {
-  // oddsStoreState.value[oddId] =
   const oddSig =
     storeState.value[eventId]?.value.markets?.[marketId]?.value.odds?.[oddId];
   oddsStoreState.value = {

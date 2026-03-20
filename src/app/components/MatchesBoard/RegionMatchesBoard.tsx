@@ -11,7 +11,8 @@ import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { HorizontalTabs } from "../HorizontalTabs";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
-import { getTranslatedText } from "@/helpers/getTranslate";
+import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
+import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 
 interface props {
   theme?: "light" | "dark";
@@ -78,6 +79,7 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
         return apiGetMatches(ids);
       });
       const results = await Promise.all(promises);
+      const participantNames: string[] = [];
       results.forEach((events, index) => {
         const league = regionLeagues[index];
         events
@@ -90,7 +92,16 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
               league,
             }),
           );
+        events.forEach((event) => {
+          (event.participants ?? []).forEach((p) => {
+            if (p?.name) {
+              participantNames.push(p.name);
+            }
+          });
+        });
       });
+      getTeamlogosByArray(sportName, participantNames);
+      getTranslate(participantNames as string[]);
     } catch (error) {
       console.error("Error fetching region matches board:", error);
     } finally {

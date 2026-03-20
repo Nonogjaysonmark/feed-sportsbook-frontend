@@ -16,10 +16,6 @@ export const AppProviders: FunctionComponent<AppProvidersProps> = ({
   disallowUrlChange,
 }) => {
   const queryClient = new QueryClient();
-  const allQuerys = queryClient.getQueryCache().getAll();
-  useEffect(() => {
-    console.log("allQuerys", allQuerys);
-  }, [allQuerys]);
 
   return (
     <I18nContext.Provider value={i18n}>

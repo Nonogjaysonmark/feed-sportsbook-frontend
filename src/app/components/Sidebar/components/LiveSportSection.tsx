@@ -15,7 +15,8 @@ import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { computed } from "@preact/signals";
 import { MiniMatchLoader } from "../../Loading";
 import { liveScrollPos } from "@/state/liveScrollPos";
-import { getTranslatedText } from "@/helpers/getTranslate";
+import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
+import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 
 interface LiveSportSectionProps {
   selectedSportName: string;
@@ -119,6 +120,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
       });
 
       try {
+        const participantNames: string[] = [];
         setLoadingMatches(true);
         const res = await Promise.all(promises);
         res.forEach((result) =>
@@ -129,9 +131,17 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                 ...eventsTemp[event.id],
                 sport: selectedSportName,
               });
+              (event.participants ?? []).forEach((p) => {
+                if (p?.name) {
+                  participantNames.push(p.name);
+                }
+              });
             }
           }),
         );
+        setLoadingMatches(false);
+        getTeamlogosByArray(selectedSportName, participantNames);
+        getTranslate(participantNames);
       } catch (error) {
         console.error("Error fetching live matches:", error);
       } finally {

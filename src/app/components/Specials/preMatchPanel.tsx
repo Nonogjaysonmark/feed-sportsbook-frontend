@@ -79,7 +79,12 @@ export const PreMatchPanel: FunctionComponent = () => {
           for (const league of Object.keys(state[sport][region] ?? {})) {
             const ids = state[sport][region][league] ?? [];
             for (const id of ids) {
-              list.push({ id, region: region, league, sport });
+              list.push({
+                id: id,
+                region: region as string,
+                league: league as string,
+                sport: sport as string,
+              });
             }
           }
         }
@@ -97,7 +102,12 @@ export const PreMatchPanel: FunctionComponent = () => {
         for (const league of leagues) {
           const events = Object.values(data[region]?.[league] ?? {});
           for (const e of events) {
-            list.push({ id: e.id, region, league, sport: selectedSport });
+            list.push({
+              id: e.id,
+              region: region as string,
+              league: league as string,
+              sport: selectedSport as string,
+            });
           }
         }
       }
@@ -106,7 +116,7 @@ export const PreMatchPanel: FunctionComponent = () => {
   }, [selectedSport, summarySports.value.data, popularMatchesState.value]);
 
   const groupedLimited = useMemo(
-    () => fromFlat(flatList.slice(0, loadedCount[selectedSport])),
+    () => fromFlat(flatList.slice(0, loadedCount[selectedSport] ?? 0)),
     [flatList, loadedCount, selectedSport],
   );
 
@@ -134,7 +144,7 @@ export const PreMatchPanel: FunctionComponent = () => {
           string,
           Record<string, Record<string, number[]>>
         >;
-        popularMatchesState.value = { ...popularMatchesState.value };
+        // popularMatchesState.value = { ...popularMatchesState.value };
       } catch (e) {
         console.error("Error fetching featured/popular matches:", e);
       }
@@ -146,21 +156,16 @@ export const PreMatchPanel: FunctionComponent = () => {
   useEffect(() => {
     if (
       !loadedSidebarState.value ||
-      !summarySports.value.data ||
-      loadedSports.has(selectedSport)
+      !summarySports.value.data
+      // loadedSports.has(selectedSport)
     )
       return;
-    if (
-      Object.keys(popularMatchesState.value).length === 0 &&
-      selectedSport === "Popular"
-    )
-      return;
+    if (!popularMatchesState.value && selectedSport === "Popular") return;
 
     if (selectedSport !== "Popular" && !summarySports.value.data[selectedSport])
       return;
 
     const list = flatList;
-    // console.log("flatList", list);
     const firstBatch = list.slice(0, 10);
     if (firstBatch.length === 0) {
       setLoadingMatches(false);
@@ -183,7 +188,6 @@ export const PreMatchPanel: FunctionComponent = () => {
       ]),
     );
     let cancelled = false;
-    // console.log("eventsTemp", eventsTemp);
 
     (async () => {
       try {
@@ -191,15 +195,23 @@ export const PreMatchPanel: FunctionComponent = () => {
         if (cancelled) return;
         const participantNames: Record<string, string[]> = {};
         for (const event of res ?? []) {
-          storeEvent({ ...event, ...eventsTemp[event.id] });
-          (event.participants ?? []).forEach((p) => {
-            if (p?.name) {
-              if (!participantNames[eventsTemp[event.id].sport]) {
-                participantNames[eventsTemp[event.id].sport] = [];
+          const meta = eventsTemp[event.id];
+          if (meta) {
+            storeEvent({
+              ...event,
+              sport: meta.sport,
+              region: meta.region,
+              league: meta.league,
+            });
+            (event.participants ?? []).forEach((p) => {
+              if (p?.name) {
+                if (!participantNames[meta.sport]) {
+                  participantNames[eventsTemp[event.id].sport] = [];
+                }
+                participantNames[eventsTemp[event.id].sport].push(p.name);
               }
-              participantNames[eventsTemp[event.id].sport].push(p.name);
-            }
-          });
+            });
+          }
         }
         setLoadedCount({ [selectedSport]: 10 });
         loadedPrematchState.value = true;
@@ -234,11 +246,9 @@ export const PreMatchPanel: FunctionComponent = () => {
 
   const handleShowMore = useCallback(() => {
     (async () => {
-      if (loadingMore || loadedCount[selectedSport] >= flatList.length) return;
-      const nextBatch = flatList.slice(
-        loadedCount[selectedSport],
-        loadedCount[selectedSport] + 10,
-      );
+      const current = loadedCount[selectedSport] ?? 0;
+      if (loadingMore || current >= flatList.length) return;
+      const nextBatch = flatList.slice(current, current + 10);
       if (nextBatch.length === 0) return;
 
       const eventsTemp: Record<
@@ -291,7 +301,7 @@ export const PreMatchPanel: FunctionComponent = () => {
         setLoadingMore(false);
       }
     })();
-  }, [loadingMore, loadedCount, flatList]);
+  }, [loadingMore, loadedCount, flatList, selectedSport]);
 
   useEffect(() => {
     setSportsData(
@@ -348,13 +358,12 @@ export const PreMatchPanel: FunctionComponent = () => {
           showPopular={true}
         />
       </div>
-      {loadingMatches && loadedCount[selectedSport] === 0 ? (
+      {loadingMatches && (loadedCount[selectedSport] ?? 0) === 0 ? (
         <LiveMatchesPanelLoader showMarketTabs={false} />
       ) : (
         <>
-          {
+          {/* {
             <div className="flex w-full rounded-[4px] px-2 gap-[2px] items-center mb-[10px]">
-              {/* Styled Tablist for market types */}
               <nav
                 role="tablist"
                 aria-label="Market types"
@@ -384,7 +393,7 @@ export const PreMatchPanel: FunctionComponent = () => {
                 })}
               </nav>
             </div>
-          }
+          } */}
           <div className="flex flex-col mt-1 rounded-[4px]">
             <>
               {flatList.length === 0 ? (
@@ -406,7 +415,7 @@ export const PreMatchPanel: FunctionComponent = () => {
                             if (!storeState.value[event.id]) return null;
                             return (
                               <div
-                                key={event.id}
+                                // key={event.id}
                                 className="flex rounded-[8px] mt-1 overflow-hidden border border-white/10"
                                 style={{
                                   order:
@@ -416,6 +425,7 @@ export const PreMatchPanel: FunctionComponent = () => {
                                     999,
                                 }}
                               >
+                                {(() => {})()}
                                 <Match
                                   key={`${event.id}-${region}-${league}`}
                                   eventId={event.id}
@@ -445,24 +455,17 @@ export const PreMatchPanel: FunctionComponent = () => {
               )}
             </>
           </div>
-          {loadedCount[selectedSport] > 0 && (
-            <button
-              className="text-[12px] md:mx-[5px] md:py-2 text-[var(--text-secondary-color-dark)] rounded-full cursor-pointer bg-[var(--sub-element-secondary-dark)] px-2 py-1 disabled:opacity-50"
-              onClick={() => {
-                if (loadedCount[selectedSport] < flatList.length)
-                  handleShowMore();
-                else if (loadedCount[selectedSport] > 10)
-                  setLoadedCount({ [selectedSport]: 10 });
-              }}
-              disabled={loadingMore}
-            >
-              {loadedCount[selectedSport] < flatList.length
-                ? "Show More"
-                : loadedCount[selectedSport] > 10
-                  ? "Show Less"
-                  : "Show More"}
-            </button>
-          )}
+          {(loadedCount[selectedSport] ?? 0) > 0 &&
+            (loadedCount[selectedSport] ?? 0) < flatList.length && (
+              <button
+                className="text-[12px] md:mx-[5px] md:py-2 text-[var(--text-secondary-color-dark)] rounded-full cursor-pointer bg-[var(--sub-element-secondary-dark)] px-2 py-1 disabled:opacity-50"
+                type="button"
+                onClick={() => handleShowMore()}
+                disabled={loadingMore}
+              >
+                Show More
+              </button>
+            )}
         </>
       )}
     </div>

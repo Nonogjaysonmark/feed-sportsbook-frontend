@@ -56,9 +56,17 @@ export const UpcomingMatches: FunctionComponent = () => {
 
   const flatListByTime = useMemo((): FlatItem[] => {
     if (!selectedSport || !data[selectedSport]) return [];
-
     const now = Date.now();
     const filterTo = now + selectedTimeFilter * 60 * 60 * 1000;
+
+    // console.log(
+    //   "2222222UpcomingDebug",
+    //   now,
+    //   filterTo,
+    //   selectedTimeFilter,
+    //   selectedSport,
+    //   data[selectedSport],
+    // );
     const result: FlatItem[] = [];
     const sport = data[selectedSport];
 
@@ -69,12 +77,14 @@ export const UpcomingMatches: FunctionComponent = () => {
           string,
           { id?: number; startDate?: number }
         >;
+        // console.log("333333leagueObj", leagueObj);
         for (const eventIdStr of Object.keys(leagueObj)) {
           const match = leagueObj[eventIdStr];
+          // console.log("444444match", match);
           const startDate = match?.startDate;
           if (startDate != null && startDate >= now && startDate <= filterTo) {
             result.push({
-              eventId: parseInt(eventIdStr, 10),
+              eventId: parseInt(eventIdStr),
               region,
               league,
             });
@@ -82,6 +92,7 @@ export const UpcomingMatches: FunctionComponent = () => {
         }
       }
     }
+    // console.log("555555result", result);
     return result;
   }, [selectedTimeFilter, selectedSport, data]);
 
@@ -345,7 +356,7 @@ export const UpcomingMatches: FunctionComponent = () => {
                   classNames={{
                     panel:
                       "rounded-[8px] min-w-[200px] border border-[var(--primary-border-color)] overflow-y-auto gap-[2px] bg-[var(--sub-element-secondary-dark)] shadow-xl shadow-[4px_4px_8px_rgba(0,0,0,0.1)]",
-                    item: "text-[12px] py-1 bg-transparent hover:bg-[var(--highlight-background)]",
+                    item: "text-[12px] py-1 bg-transparent text-[var(--text-basic-color-dark)] hover:bg-[var(--highlight-background)]",
                     trigger:
                       "bg-[var(--background-element-dark)] border border-[var(--primary-border-color)] h-[28px] text-[12px] rounded-[8px] pr-1 gap-2 py-[2px]",
                   }}
@@ -390,9 +401,9 @@ export const UpcomingMatches: FunctionComponent = () => {
               ) : (
                 visibleList.map((item) => (
                   <div
-                    key={item.eventId}
-                    className="flex w-full h-full"
-                    style={{ height: "-webkit-fill-available" }}
+                    key={`${item.eventId}-upcoming-match`}
+                    className="flex w-full"
+                    // style={{ height: "-webkit-fill-available" }}
                   >
                     <UpcomingMatchComponent
                       eventId={item.eventId}

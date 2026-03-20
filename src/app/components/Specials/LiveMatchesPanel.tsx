@@ -281,7 +281,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
         }
         for (const sport of Object.keys(participantNames)) {
           if (participantNames[sport].length > 0) {
-            void getTeamlogosByArray(sport, participantNames[sport]);
+            getTeamlogosByArray(sport, participantNames[sport]);
           }
         }
         setLoadedCount((prev) => prev + nextBatch.length);

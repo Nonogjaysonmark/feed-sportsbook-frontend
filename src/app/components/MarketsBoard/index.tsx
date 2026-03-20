@@ -32,6 +32,7 @@ import { useImperativeLiveClock } from "@/hooks/useLiveClock";
 import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 import { HorizontalTabs } from "../HorizontalTabs";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
+import { getTeamlogo, getTeamlogosByArray } from "@/helpers/getTeamlogos";
 
 interface markteGroupType {
   id: number;
@@ -53,9 +54,6 @@ export const MarketsBoard: FunctionComponent = () => {
   const { pageName, sportName, regionName, leagueName, eventId, sportName2 } =
     useRouteParams();
   const [marketGroups, setMarketGroups] = useState<any>(null);
-  // const [selectedGroupMarkets, setSelectedGroupMarkets] = useState<
-  //   tMarketModel[]
-  // >([]); //markets to display
   const [marketsByGroup, setMarketsByGroup] = useState<
     Record<number, tMarketModel[]>
   >({});
@@ -75,43 +73,46 @@ export const MarketsBoard: FunctionComponent = () => {
 
   const markets =
     Object.values(eventData?.markets ?? {}).map((sig) => sig.value) || [];
-  const [homeTeamLogo, setHomeTeamLogo] = useState<string | null>(null);
-  const [awayTeamLogo, setAwayTeamLogo] = useState<string | null>(null);
+
+  // useEffect(() => {
+  //   if (eventData?.sport) {
+  //     void getTeamlogosByArray(eventData?.sport, [homeTeam, awayTeam]);
+  //   }
+  // }, [eventData?.sport, homeTeam, awayTeam]);
 
   useEffect(() => {
-    if (!eventData?.sport) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const [home, away] = await Promise.all([
-          apiGetTeamLogo(
-            eventData?.sport,
-            eventData?.participants?.[0]?.name || "",
-          ),
-          apiGetTeamLogo(
-            eventData?.sport,
-            eventData?.participants?.[1]?.name || "",
+    if (getAppConfig().lang !== "en") {
+      console.log("translateList", [
+        ...(eventData?.participants?.map((p: any) => p.name) ?? []),
+        eventData?.region ?? "",
+        eventData?.league ?? "",
+        ...(markets?.map((m: any) => m.name) ?? []),
+        ...(marketGroups?.map((g: any) => g.name) ?? []),
+      ]);
+      (async () => {
+        await Promise.all([
+          getTranslate([
+            ...(eventData?.participants?.map((p: any) => p.name) ?? []),
+            eventData?.region ?? "",
+            eventData?.league ?? "",
+            ...(markets?.map((m: any) => m.name) ?? []),
+          ]),
+          getTeamlogosByArray(
+            eventData?.sport || "",
+            eventData?.participants?.map((p: any) => p.name) ?? [],
           ),
         ]);
-        if (!cancelled) {
-          setHomeTeamLogo(home ?? null);
-          setAwayTeamLogo(away ?? null);
-        }
-      } catch {
-        if (!cancelled) {
-          setHomeTeamLogo(null);
-          setAwayTeamLogo(null);
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    eventData?.sport,
-    eventData?.participants?.[0]?.name,
-    eventData?.participants?.[1]?.name,
-  ]);
+      })();
+    }
+  }, [eventData]);
+
+  useEffect(() => {
+    if (getAppConfig().lang !== "en") {
+      (async () => {
+        await getTranslate(marketGroups?.map((g: any) => g.name) ?? []);
+      })();
+    }
+  }, [marketGroups]);
 
   const rawTime = useMemo(
     () =>
@@ -163,30 +164,13 @@ export const MarketsBoard: FunctionComponent = () => {
     try {
       if (!eventId) return;
       const res = await apiGetMatchData(parseInt(eventId));
-      // const markets =
-      //   res.markets?.map((m: any) => {
-      //     return {
-      //       ...m.market,
-      //       isBettable: m.isBettable,
-      //     };
-      //   }) ?? [];
-      // console.log("========Fetched event data:", res);
+
       storeEvent({
-        sport: sportName,
-        region: regionName,
-        league: leagueName,
         ...res,
+        sport: sportName as string,
+        region: regionName as string,
+        league: leagueName as string,
       });
-      // setEventData(res.match);
-      // let newMarkets: tMarketModel[] = [];
-      // newMarkets = sortMarketsBySort(
-      //   res.markets.map((market: any) => {
-      //     return {
-      //       ...market.market,
-      //     } as tMarketModel;
-      //   }),
-      // );
-      // setMarkets(newMarkets);
 
       if (pageName === "live") {
         stateScoreBoardId.value = res.sportRadarId?.toString() || "";
@@ -324,7 +308,9 @@ export const MarketsBoard: FunctionComponent = () => {
                 className={`w-[20px] h-[20px] ${theme === "dark" ? "invert" : ""}`}
               />
               <span className="text-[12px] font-normal">
-                {eventData?.region ?? ""} - {eventData?.league || ""}
+                {/* {eventData?.region ?? ""} - {eventData?.league || ""} */}
+                {getTranslatedText(eventData?.region ?? "")} -{" "}
+                {getTranslatedText(eventData?.league || "")}
               </span>
             </div>
           </div>
@@ -345,11 +331,16 @@ export const MarketsBoard: FunctionComponent = () => {
               )}
               <div className="flex w-full justify-center items-center gap-1">
                 <span className="flex flex-1 h-full items-center justify-end text-center">
-                  {eventData?.participants?.[0]?.name}{" "}
+                  {getTranslatedText(
+                    eventData?.participants?.[0]?.name || "",
+                  )}{" "}
                 </span>
                 <img
                   src={
-                    homeTeamLogo ||
+                    getTeamlogo(
+                      eventData?.sport,
+                      eventData?.participants?.[0]?.name || "",
+                    ) ||
                     `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`
                   }
                   className="w-6 h-6"
@@ -366,13 +357,18 @@ export const MarketsBoard: FunctionComponent = () => {
                 )}
                 <img
                   src={
-                    awayTeamLogo ||
+                    getTeamlogo(
+                      eventData?.sport,
+                      eventData?.participants?.[1]?.name || "",
+                    ) ||
                     `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-away.png`
                   }
                   className="w-6 h-6"
                 />
                 <span className="flex h-full flex-1 items-center justify-start text-center">
-                  {eventData?.participants?.[1]?.name}{" "}
+                  {getTranslatedText(
+                    eventData?.participants?.[1]?.name || "",
+                  )}{" "}
                 </span>
               </div>
             </div>
@@ -454,52 +450,7 @@ export const MarketsBoard: FunctionComponent = () => {
               <div
                 className={`flex items-center gap-0 w-full rounded-[4px] ${theme === "dark" ? "bg-[var(--sub-element-color-dark)]" : "bg-[var(--background-element)]"} overflow-hidden rounded-lg`}
               >
-                {/* Search Icon - Outside tablist */}
-                {/* <button
-                  onClick={() => setShowSearch(!showSearch)}
-                  className={`flex items-center justify-center w-9 h-9 rounded-[4px]  transition-colors shrink-0 ${
-                    !isMobile.value ? "hover:bg-white/30" : ""
-                  }`}
-                >
-                  <img
-                    src={`${BASE_ASSET_PUBLIC_URL}/icons/search.png`}
-                    className={`w-4 h-4 ${theme === "dark" ? "" : "invert"}`}
-                    alt={tAlt("search")}
-                  />
-                </button> */}
-
-                {/* Left Arrow */}
-                {/* {showLeftArrow && (
-                  <button
-                    onClick={() => scrollTabs("left")}
-                    className="flex items-center justify-center w-8 h-9 shrink-0"
-                    style={{
-                      background:
-                        theme === "dark"
-                          ? `linear-gradient(to right, var(--background-color-dark), #00000000)`
-                          : ``,
-                    }}
-                  >
-                    <img
-                      src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-                      className={`w-4 h-4 ${theme === "dark" ? "" : "invert"} rotate-180`}
-                      alt={tCommon("scrollLeft")}
-                    />
-                  </button>
-                )} */}
-
-                {/* Tablist */}
                 <HorizontalTabs>
-                  {/* <div
-                    ref={tabListRef}
-                    className="flex items-center gap-2 overflow-x-auto flex-1 min-w-0 py-2 tablist-scroll"
-                    style={{
-                      scrollbarWidth: "none",
-                      msOverflowStyle: "none",
-                    }}
-                    onScroll={checkScrollPosition}
-                  > */}
-                  {/* Tabs */}
                   <button
                     onClick={() => {
                       isBuilding.value = !isBuilding.value;
@@ -563,48 +514,9 @@ export const MarketsBoard: FunctionComponent = () => {
                   )}
                   {/* </div> */}
                 </HorizontalTabs>
-
-                {/* Right Arrow */}
-                {/* {showRightArrow && (
-                  <button
-                    onClick={() => scrollTabs("right")}
-                    className="flex items-center justify-center w-8 h-9 shrink-0"
-                    style={{
-                      background:
-                        theme === "dark"
-                          ? `linear-gradient(to right, #00000000, var(--background-color-dark))`
-                          : ``,
-                    }}
-                  >
-                    <img
-                      src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-                      className={`w-4 h-4 ${theme === "dark" ? "" : "brightness-0"} `}
-                      alt={tCommon("scrollRight")}
-                    />
-                  </button>
-                )} */}
               </div>
             )}
           </div>
-
-          {/* Markets Section */}
-          {/* <button
-            onClick={() => setAllCollapsed(!allCollapsed)}
-            className={`flex border ${theme === "dark" ? "bg-[var(--sub-element-color-dark)] border-[var(--border-color-dark)]" : "bg-[var(--sub-element-color)] border-[var(--border-color)]"} items-center min-h-9 px-[10px] py-3 mt-1 rounded-[4px]`}
-          >
-            <span
-              className={`flex flex-1 text-[12px] ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`}
-            >
-              {tMarkets("markets")}
-            </span>
-            <img
-              src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-              className={`w-4 h-4 transition-transform duration-200 ${theme === "dark" ? "" : "invert"} ${
-                allCollapsed ? "rotate-90" : "-rotate-90"
-              }`}
-              alt={tCommon("expandCollapse")}
-            />
-          </button> */}
 
           <div className="flex flex-col w-full gap-2 pt-1 pb-4">
             {eventData?.status === "Coverage lost" || !eventData ? (

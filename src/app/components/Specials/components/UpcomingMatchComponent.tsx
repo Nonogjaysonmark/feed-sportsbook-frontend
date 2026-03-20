@@ -43,7 +43,6 @@ export const UpcomingMatchComponent: FunctionComponent<
   UpcomingMatchComponentProps
 > = ({ eventId, selectedMarket }) => {
   const [, setLocation] = useLocation();
-  const [selectedMarketData, setSelectedMarketData] = useState<Market>();
   const { pageName, sportName, regionName, leagueName } = useRouteParams();
   const event = storeState.value?.[eventId]?.value;
 
@@ -139,7 +138,7 @@ export const UpcomingMatchComponent: FunctionComponent<
 
   return (
     <div
-      className={`flex flex-col md:flex-row w-full h-full overflow-hidden border-[1px] items-center pl-3 pr-[6px] py-3 text-[var(--text-basic-color-dark)] bg-[var(--sub-element-color-dark)] border-[var(--border-color-dark)]`}
+      className={`flex flex-col md:flex-row w-full h-full p-[1px] overflow-hidden border-[1px] items-center pl-3 pr-[6px] py-3 text-[var(--text-basic-color-dark)] bg-[var(--sub-element-color-dark)] border-[var(--border-color-dark)]`}
     >
       <div className="flex flex-col items-start md:items-center gap-2 w-full md:w-[60px] p-[5px] h-full">
         <div className="flex flex-row md:flex-col gap-1 items-center justify-center h-full">
@@ -166,6 +165,7 @@ export const UpcomingMatchComponent: FunctionComponent<
           <div className="flex flex-col flex-1 min-w-0 pr-2">
             <div className="flex items-center gap-2 text-[13px] truncate text-ellipsis overflow-hidden">
               <img
+                key={homeTeam}
                 src={
                   getTeamlogo(event.sport, homeTeam) ||
                   `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`
@@ -173,10 +173,11 @@ export const UpcomingMatchComponent: FunctionComponent<
                 className="w-[14px] h-[14px] object-contain shrink-0"
                 alt=""
               />
-              {getTranslatedText(homeTeam)}
+              {getTranslatedText(homeTeam) || homeTeam}
             </div>
             <div className="flex items-center gap-2 text-[13px] truncate text-ellipsis overflow-hidden">
               <img
+                key={awayTeam}
                 src={
                   getTeamlogo(event.sport, awayTeam) ||
                   `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-away.png`
@@ -184,7 +185,7 @@ export const UpcomingMatchComponent: FunctionComponent<
                 className="w-[14px] h-[14px] object-contain shrink-0"
                 alt=""
               />
-              {getTranslatedText(awayTeam)}
+              {getTranslatedText(awayTeam) || awayTeam}
             </div>
             <div className="flex gap-[2px] h-full mt-1 text-[11px] items-center justify-start truncate text-ellipsis overflow-hidden">
               <div className="flex relative items-center w-[14px] h-[14px] justify-center rounded-full border border-white/30 p-[1px]">
@@ -211,7 +212,7 @@ export const UpcomingMatchComponent: FunctionComponent<
                 {/* {translationState.value.translations?.[event.league || ""] ||
                     event.league ||
                     ""} */}
-                {getTranslatedText(event?.league)}
+                {getTranslatedText(event?.league) || event?.league}
               </span>
             </div>
           </div>

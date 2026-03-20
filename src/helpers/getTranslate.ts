@@ -6,7 +6,7 @@ import { translationState } from "@/state/translationState";
 export const getTranslatedText = (text: string): string => {
   if (!text) return text;
   if (getAppConfig().lang === "en") return text;
-  return translationState.value.translations[text] ?? text;
+  return translationState.value.translations[text] || text;
 };
 
 export const getTranslate = async (texts: string[]) => {

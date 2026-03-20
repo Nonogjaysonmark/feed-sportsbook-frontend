@@ -14,8 +14,9 @@ import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { getAppConfig } from "@/shared/config/appConfig";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
-import { getTranslatedText } from "@/helpers/getTranslate";
+import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { HorizontalTabs } from "../HorizontalTabs";
+import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 
 interface props {
   theme?: "light" | "dark";
@@ -143,6 +144,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
         (a, b) => (a.startDate ?? 0) - (b.startDate ?? 0),
       );
 
+      const participantNames: string[] = [];
       newEvents.forEach((event) =>
         storeEvent({
           ...event,
@@ -151,6 +153,15 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
           league: leagueName,
         }),
       );
+      res.forEach((event) => {
+        (event.participants ?? []).forEach((p) => {
+          if (p?.name) {
+            participantNames.push(p.name);
+          }
+        });
+      });
+      getTeamlogosByArray(sportName || "", participantNames);
+      getTranslate(participantNames);
     } catch (error) {
       console.error("Error fetching matches board:", error);
     }
