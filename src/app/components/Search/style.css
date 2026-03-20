@@ -11,6 +11,11 @@ sl-dialog.searchDialog::part(panel) {
   max-height: min(600px, 80vh);
   border-radius: 24px;
   background-color: var(--background-element);
+  @media (max-width: 768px) {
+    width: 100%;
+    max-width: 100%;
+  }
+  padding: 10px 0px;
 }
 
 /* Ensure the dialog content area can scroll */

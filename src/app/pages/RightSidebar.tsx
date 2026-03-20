@@ -17,6 +17,7 @@ export const RightSidebar: FunctionComponent = () => {
   const [bottom, setBottom] = useState<number>(BOTTOM_OFFSET_PX);
 
   useEffect(() => {
+    if (isMobile.value) return;
     const recalculateBottom = () => {
       if (!sidebarRef.current) return;
       const rect = sidebarRef.current.getBoundingClientRect();
@@ -36,7 +37,7 @@ export const RightSidebar: FunctionComponent = () => {
       window.removeEventListener("resize", recalculateBottom);
       el?.removeEventListener("scroll", recalculateBottom);
     };
-  }, []);
+  }, [isMobile.value]);
 
   return (
     <div ref={sidebarRef} className="relative flex flex-col w-full h-full">
@@ -52,7 +53,7 @@ export const RightSidebar: FunctionComponent = () => {
         <OpenBets />
       </div>
       <div
-        className="absolute left-0 z-[100] right-0"
+        className="absolute hidden md:block left-0 z-[100] right-0"
         style={{
           bottom: `${bottom}px`,
         }}

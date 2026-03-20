@@ -1,9 +1,10 @@
 import { instance } from "../instance";
 import { getAppConfig } from "@/shared/config/appConfig";
 import { BetHistoryResponseDto } from "./betHistory";
+import { BetItemType } from "@/shared/utils/bet";
 
 export interface CashoutOfferResponse {
-  betHistory: BetHistoryResponseDto;
+  betHistory: BetItemType;
   availableCashout: number;
   canCashout: boolean;
 }
@@ -37,7 +38,9 @@ export interface AutoCashoutResponse {
   } | null;
 }
 
-export const getCashoutOffer = async (betId: string): Promise<CashoutOfferResponse | null> => {
+export const getCashoutOffer = async (
+  betId: string,
+): Promise<CashoutOfferResponse | null> => {
   try {
     const response = await instance.get<CashoutOfferResponse>(
       `/cybet/cashout/${betId}/cashout-offer`,
@@ -49,7 +52,9 @@ export const getCashoutOffer = async (betId: string): Promise<CashoutOfferRespon
   }
 };
 
-export const fullCashout = async (betId: string): Promise<CashoutResponse | null> => {
+export const fullCashout = async (
+  betId: string,
+): Promise<CashoutResponse | null> => {
   try {
     const response = await instance.post<CashoutResponse>(
       `/cybet/cashout/${betId}/cashout`,
@@ -64,7 +69,7 @@ export const fullCashout = async (betId: string): Promise<CashoutResponse | null
 
 export const partialCashout = async (
   betId: string,
-  percentage: number
+  percentage: number,
 ): Promise<CashoutResponse | null> => {
   try {
     const response = await instance.post<CashoutResponse>(
@@ -79,7 +84,7 @@ export const partialCashout = async (
 };
 
 export const setAutoCashout = async (
-  request: AutoCashoutRequest
+  request: AutoCashoutRequest,
 ): Promise<AutoCashoutResponse | null> => {
   try {
     const response = await instance.post<AutoCashoutResponse>(

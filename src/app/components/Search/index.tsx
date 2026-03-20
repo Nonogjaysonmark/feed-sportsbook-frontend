@@ -20,6 +20,7 @@ import "./style.css";
 import { isOpenedMyBet } from "@/state/betState";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { PopularMatches } from "../Specials/PopularMatches";
+import { isOpenedSidebar } from "@/state/isOpenedSidebar";
 
 const INITIAL_RESULTS_COUNT = 10;
 const STEP_VIEW_MORE = 10;
@@ -203,7 +204,7 @@ export const Search: FunctionComponent = () => {
                 <p className="text-[14px] mt-2">Try a different search term</p>
               </div>
             ) : (
-              <div className="flex flex-col gap-1">
+              <div className="flex w-full flex-col gap-1">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-[16px] font-semibold">
                     Results: {listMatches.length}
@@ -220,7 +221,10 @@ export const Search: FunctionComponent = () => {
                           `/event-view/pre-match/${m.sport}/${m.region}/${m.league}/${m.eventId}`,
                           setLocation,
                         );
-                        if (isMobile.value) showSearchState.value = false;
+                        showSearchState.value = false;
+                        dialogRef.current?.hide();
+                        isOpenedMyBet.value = false;
+                        isOpenedSidebar.value = false;
                       }}
                       className="flex items-start gap-2 w-full text-left rounded-lg p-3 hover:bg-[var(--highlight-background-dark)] border border-[var(--border-color-dark)] bg-[var(--sub-element-secondary-dark)] transition-colors"
                     >

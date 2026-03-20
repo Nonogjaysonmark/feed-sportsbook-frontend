@@ -67,7 +67,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
 
   return (
     <div
-      className={`flex flex-col w-full gap-[2px] ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}  rounded-[4px]`}
+      className={`flex flex-col w-full gap-2 md:gap-[2px] ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}  rounded-[4px]`}
     >
       <div className="w-full h-px bg-[#DBE5F5]" />
       <button
@@ -136,7 +136,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                     : "max-h-0 opacity-0"
                 }`}
               >
-                <div className="flex flex-col rounded-md bg-white/5">
+                <div className="flex flex-col rounded-md bg-white/5 gap-2 md:gap-0">
                   {Object.keys(summarySports.value.data[sport]).length === 0 ? (
                     <div className="py-2">{tCommon("noDataAvailable")}</div>
                   ) : (

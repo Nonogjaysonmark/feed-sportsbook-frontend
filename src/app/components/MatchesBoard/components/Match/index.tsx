@@ -354,7 +354,7 @@ export const Match: FunctionComponent<MatchProps> = ({
           )}
         </div>
 
-        <div className="flex gap-2 flex-1 w-full md:min-w-[calc(50%)] md:max-w-[calc(50%)] items-center justify-center">
+        <div className="flex gap-2 flex-1 w-full my-[5px] md:my-0 md:min-w-[calc(50%)] md:max-w-[calc(50%)] items-center justify-center">
           <Market
             marketId={selectedMarket}
             single={true}

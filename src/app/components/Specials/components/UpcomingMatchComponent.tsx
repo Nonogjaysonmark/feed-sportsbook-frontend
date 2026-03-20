@@ -220,7 +220,7 @@ export const UpcomingMatchComponent: FunctionComponent<
       </div>
 
       {/* Third div: Market section (odds) */}
-      <div className="flex w-full px-[5px] md:px-0 md:flex-1 h-full items-center">
+      <div className="flex w-full p-[5px] md:p-0 md:flex-1 h-full items-center">
         <LiveCalendarMarket market={selectedMarket || ""} eventId={eventId} />
       </div>
     </div>

@@ -149,9 +149,9 @@ export const Sidebar: FunctionComponent = () => {
 
   return (
     <div
-      className={`flex flex-col min-h-0 m-2 mr-1 z-[25] absolute right-0 left-0 h-full md:sticky md:top-0 text-[var(--text-basic-color)] ${pageName === "live" && !isMobile.value ? "bg-[var(--background-element-dark)]" : "bg-[var(--background-element)]"}  self-start md:h-screen ${
+      className={`flex flex-col min-h-0 px-1 md:px-0 m-1 md:m-2 md:mr-1 z-[25] absolute right-0 left-0 h-full md:sticky md:top-0 text-[var(--text-basic-color)] ${pageName === "live" && !isMobile.value ? "bg-[var(--background-element-dark)]" : "bg-[var(--background-element)]"}  self-start md:h-screen ${
         isMobile.value
-          ? "text-[14px] w-full"
+          ? "text-[14px]"
           : `text-[12px] shrink-0 ${pageName === "live" ? "w-[320px]" : "w-[210px]"}`
       }`}
     >

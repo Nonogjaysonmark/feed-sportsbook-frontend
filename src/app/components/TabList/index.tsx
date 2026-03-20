@@ -69,7 +69,7 @@ export const TabList: FunctionComponent = () => {
                   isOpenedMyBet.value = false;
                 }
               }}
-              className={`relative h-full text-[12px] text-[#FFFFFF] uppercase font-medium transition-colors cursor-pointer
+              className={`relative h-full text-center text-[12px] text-[#FFFFFF] uppercase font-medium transition-colors cursor-pointer
                 ${active ? "font-bold" : ""}
               `}
             >
@@ -84,7 +84,7 @@ export const TabList: FunctionComponent = () => {
         {/* </div> */}
         {/* <div className="flex items-center gap-4 justify-end"> */}
         <button
-          className={`relative flex md:hidden h-full text-[12px] text-[#FFFFFF] uppercase ${isActive("my-bets") ? "font-bold" : ""} transition-colors cursor-pointer`}
+          className={`relative flex md:hidden h-full text-center text-[12px] text-[#FFFFFF] uppercase ${isActive("my-bets") ? "font-bold" : ""} transition-colors cursor-pointer`}
           onClick={(e) => {
             e.stopPropagation();
             if (isMobile.value) {
@@ -104,7 +104,7 @@ export const TabList: FunctionComponent = () => {
           )}
         </button>
         <button
-          className={`relative flex md:hidden h-full text-[12px] text-[#FFFFFF] uppercase ${isActive("menu") ? "font-bold" : ""} transition-colors cursor-pointer`}
+          className={`relative flex md:hidden h-full text-center text-[12px] text-[#FFFFFF] uppercase ${isActive("menu") ? "font-bold" : ""} transition-colors cursor-pointer`}
           onClick={(e) => {
             e.stopPropagation();
             if (isMobile.value) {
