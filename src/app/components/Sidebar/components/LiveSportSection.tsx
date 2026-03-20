@@ -156,7 +156,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
       });
       pendingDeleteRef.current = [];
     };
-  }, [isExpanded, sportName, loadedSidebarState.value]);
+  }, [isExpanded, loadedSidebarState.value]);
 
   useEffect(() => {
     if (groupByRegions) {
