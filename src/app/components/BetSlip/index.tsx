@@ -101,16 +101,16 @@ export const BetSlip: FunctionComponent = () => {
     if (
       selectedBetType.value === "single" &&
       !settedMulti &&
-      nonBuilding.length > 1
+      nonBuilding.length > 1 &&
+      multiBetEnabled
     ) {
       selectedBetType.value = "multi";
       setSettedMulti(true);
-    }
-    if (settedMulti && nonBuilding.length < 2) {
+    } else if (settedMulti && nonBuilding.length < 2) {
       selectedBetType.value = "single";
       setSettedMulti(false);
     }
-  }, [selectedOdds.value, settedMulti]);
+  }, [selectedOdds.value, settedMulti, multipleBetAmount.value]);
 
   useEffect(() => {
     if (config.lang === "en") return;

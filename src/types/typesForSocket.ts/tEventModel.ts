@@ -31,6 +31,8 @@ export type tOddsModel = {
     | string[]; // oddId to Odd model mapping, plus the oddIdList
 };
 
+export type tOddSignal = Exclude<tOddsModel[string], string[]>;
+
 export type tMarketModel = {
   id: string;
   status: string;

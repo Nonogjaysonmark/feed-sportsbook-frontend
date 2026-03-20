@@ -68,13 +68,15 @@ export const Sidebar: FunctionComponent = () => {
           apiGetOrderConfigration(),
         ]);
         summarySports.value = res1;
+        summarySports.value = { ...summarySports.value };
         summarySportsLive.value = res2;
+        summarySportsLive.value = { ...summarySportsLive.value };
         configState.value = configRes;
         setLoading(false);
-        const timeOut = setTimeout(() => {
-          loadedAllMatches.value = true;
-        }, 1 * 1000);
-        return () => clearTimeout(timeOut);
+        // const timeOut = setTimeout(() => {
+        //   loadedAllMatches.value = true;
+        // }, 1 * 1000);
+        // return () => clearTimeout(timeOut);
       } catch (error) {
         console.error("Error fetching summary or oders:", error);
         setLoading(false);

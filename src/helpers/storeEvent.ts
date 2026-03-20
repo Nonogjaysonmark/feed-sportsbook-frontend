@@ -5,6 +5,7 @@ import {
   tBetOddsModel,
   tEventModel,
   tMarketModel,
+  tOddSignal,
   tOddsModel,
 } from "@/types/typesForSocket.ts/tEventModel";
 import { signal, Signal } from "@preact/signals";
@@ -19,15 +20,26 @@ export const storeEvent = (event: tEvent) => {
     const odds: tOddsModel = { oddIdList: [] };
     for (const odd of market.odds ?? []) {
       odds.oddIdList.push(odd.id);
-      (odds as Record<string, unknown>)[odd.id] = signal({
+      odds[odd.id] = signal({
         id: odd.id,
         value: odd.value,
         status: odd.status,
         mv: odd.mv,
         name: odd.name,
         properties: odd.properties ?? { uuid: odd.id },
-      });
+      }) as tOddSignal;
     }
+    odds.oddIdList.sort((a, b) => {
+      const oddA = odds[a];
+      const oddB = odds[b];
+      const hA = Array.isArray(oddA)
+        ? "0"
+        : (oddA?.value?.properties?.h ?? "0");
+      const hB = Array.isArray(oddB)
+        ? "0"
+        : (oddB?.value?.properties?.h ?? "0");
+      return parseFloat(hA) - parseFloat(hB);
+    });
     const marketData: tMarketModel = {
       id: market.id,
       status: market.status,

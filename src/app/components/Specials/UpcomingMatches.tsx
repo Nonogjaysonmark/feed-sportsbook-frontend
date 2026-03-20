@@ -3,14 +3,19 @@ import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
 import { Select, SelectItem } from "@/app/components/Select";
 import { SportsList } from "@/app/components/SportsList";
 import { UpcomingMatchComponent } from "@/app/components/Specials/components/UpcomingMatchComponent";
-import { UpcomingMatchesLoader } from "@/app/components/Loading";
+import {
+  UpcomingMatchesLoader,
+  UpcomingMatchSkeleton,
+} from "@/app/components/Loading";
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { apiGetUpcomingMatches } from "@/api/special-matches/apiGetUpcomingMatches";
 import { storeEvent } from "@/helpers/storeEvent";
 import { tSportResponse } from "@/api/sidebar/apiGetPrematchSidebar";
 import { apiGetMatches } from "@/api/apiGetMatches";
-import { set } from "date-fns";
+import { getTranslate } from "@/helpers/getTranslate";
+import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
+import { getAppConfig } from "@/shared/config/appConfig";
 
 const marketSelectOptions = ["winner", "total", "handicap"];
 const marketLabels = {
@@ -21,6 +26,7 @@ const marketLabels = {
 
 export const UpcomingMatches: FunctionComponent = () => {
   const { t } = useTranslate("liveCalendar");
+  const { t: tCommon } = useTranslate("common");
 
   const timeFilterOptions: Record<
     number,
@@ -43,27 +49,46 @@ export const UpcomingMatches: FunctionComponent = () => {
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
   const [loadedSports, setLoadedSports] = useState<string[]>([]);
   const [loadingSumary, setLoadingSummary] = useState<boolean>(false);
+  const [loadedCount, setLoadedCount] = useState<number>(0);
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
-  const filteredMatchesByTime = useMemo(() => {
+  type FlatItem = { eventId: number; region: string; league: string };
+
+  const flatListByTime = useMemo((): FlatItem[] => {
     if (!selectedSport || !data[selectedSport]) return [];
 
     const now = Date.now();
     const filterTo = now + selectedTimeFilter * 60 * 60 * 1000;
-
-    const result: any[] = [];
+    const result: FlatItem[] = [];
     const sport = data[selectedSport];
 
-    for (const region of Object.values(sport)) {
-      for (const league of Object.values(region)) {
-        for (const match of Object.values(league)) {
-          if (match.startDate >= now && match.startDate <= filterTo) {
-            result.push(match.id);
+    for (const region of Object.keys(sport)) {
+      for (const league of Object.keys(sport[region] ?? {})) {
+        const leagueData = (sport[region] ?? {})[league] ?? {};
+        const leagueObj = leagueData as Record<
+          string,
+          { id?: number; startDate?: number }
+        >;
+        for (const eventIdStr of Object.keys(leagueObj)) {
+          const match = leagueObj[eventIdStr];
+          const startDate = match?.startDate;
+          if (startDate != null && startDate >= now && startDate <= filterTo) {
+            result.push({
+              eventId: parseInt(eventIdStr, 10),
+              region,
+              league,
+            });
           }
         }
       }
     }
     return result;
   }, [selectedTimeFilter, selectedSport, data]);
+
+  const visibleList = useMemo(
+    () => flatListByTime.slice(0, loadedCount),
+    [flatListByTime, loadedCount],
+  );
 
   const handleTimeFilterClick = (option: number) => {
     setSelectedTimeFilter(option);
@@ -110,56 +135,135 @@ export const UpcomingMatches: FunctionComponent = () => {
     })();
   }, []);
 
+  // Initial load: fetch first 10 only (infinite scroll loads more on scroll)
   useEffect(() => {
-    if (loadingSumary) {
+    if (loadingSumary || !selectedSport || !data[selectedSport]) {
+      return;
+    }
+    const list = flatListByTime;
+    const firstBatch = list.slice(0, 10);
+    if (firstBatch.length === 0) {
+      setLoadedCount(0);
       setLoadingMatches(false);
       return;
     }
+
+    setLoadedCount(0);
+    setLoadingMatches(true);
+    const eventsTemp = Object.fromEntries(
+      firstBatch.map((x) => [
+        x.eventId,
+        { region: x.region, league: x.league },
+      ]),
+    );
+    let cancelled = false;
+
     (async () => {
-      if (
-        selectedSport &&
-        data[selectedSport] &&
-        !loadedSports.includes(selectedSport)
-      ) {
-        const promises = Object.keys(data[selectedSport]).map(async (r) => {
-          const eventsTemp: Record<number, { l: string }> = {};
-          const eventIds = Object.keys(data[selectedSport][r]).flatMap((l) =>
-            Object.keys(data[selectedSport][r][l]).map((m) => {
-              eventsTemp[parseInt(m)] = {
-                l: l,
-              };
-              return parseInt(m);
-            }),
-          );
-          if (eventIds.length === 0) return null;
-          const res = await apiGetMatches(eventIds);
-          res.forEach((element) => {
+      try {
+        const res = await apiGetMatches(firstBatch.map((x) => x.eventId));
+        if (cancelled) return;
+        const participantNames: Record<string, string[]> = {};
+        for (const element of res ?? []) {
+          const meta = eventsTemp[element.id];
+          if (meta) {
             storeEvent({
               ...element,
               sport: selectedSport,
-              region: r,
-              league: eventsTemp[element.id]?.l ?? "",
+              region: meta.region,
+              league: meta.league,
             });
-          });
-        });
-        try {
-          setLoadingMatches(true);
-          await Promise.all(promises);
-        } catch (error) {
-          console.error("Error fetching matches:", error);
-          setLoadingMatches(false);
-        } finally {
-          setLoadingMatches(false);
-          setLoadedSports([...loadedSports, selectedSport]);
+            (element.participants ?? []).forEach((p) => {
+              if (p?.name) {
+                if (!participantNames[selectedSport]) {
+                  participantNames[selectedSport] = [];
+                }
+                participantNames[selectedSport].push(p.name);
+              }
+            });
+          }
         }
-        // const results = await Promise.all(pro);
+        setLoadedCount(10);
+        if (
+          getAppConfig().lang !== "en" &&
+          Object.values(participantNames).flat().length > 0
+        ) {
+          getTranslate(Object.values(participantNames).flat());
+        }
+        for (const sport of Object.keys(participantNames)) {
+          if (participantNames[sport].length > 0) {
+            void getTeamlogosByArray(sport, participantNames[sport]);
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching upcoming matches:", error);
+      } finally {
+        if (!cancelled) {
+          setLoadingMatches(false);
+          setLoadedSports((prev) =>
+            prev.includes(selectedSport) ? prev : [...prev, selectedSport],
+          );
+        }
       }
     })();
-  }, [selectedSport, upcomingSummaryCount, loadingSumary]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedSport, selectedTimeFilter, loadingSumary]);
+
+  const loadMore = useCallback(() => {
+    if (loadingMore || loadedCount >= flatListByTime.length) return;
+    const nextBatch = flatListByTime.slice(loadedCount, loadedCount + 10);
+    if (nextBatch.length === 0) return;
+
+    const eventsTemp = Object.fromEntries(
+      nextBatch.map((x) => [x.eventId, { region: x.region, league: x.league }]),
+    );
+    setLoadingMore(true);
+    apiGetMatches(nextBatch.map((x) => x.eventId))
+      .then((res) => {
+        const participantNames: Record<string, string[]> = {};
+        for (const element of res ?? []) {
+          const meta = eventsTemp[element.id];
+          if (meta) {
+            storeEvent({
+              ...element,
+              sport: selectedSport,
+              region: meta.region,
+              league: meta.league,
+            });
+            (element.participants ?? []).forEach((p) => {
+              if (p?.name) {
+                if (!participantNames[selectedSport]) {
+                  participantNames[selectedSport] = [];
+                }
+                participantNames[selectedSport].push(p.name);
+              }
+            });
+          }
+        }
+        if (
+          getAppConfig().lang !== "en" &&
+          Object.values(participantNames).flat().length > 0
+        ) {
+          getTranslate(Object.values(participantNames).flat());
+        }
+        for (const sport of Object.keys(participantNames)) {
+          if (participantNames[sport].length > 0) {
+            void getTeamlogosByArray(sport, participantNames[sport]);
+          }
+        }
+        setLoadedCount((prev) => prev + nextBatch.length);
+      })
+      .catch((err) =>
+        console.error("Error fetching more upcoming matches:", err),
+      )
+      .finally(() => setLoadingMore(false));
+  }, [loadingMore, loadedCount, flatListByTime, selectedSport]);
 
   return (
     <div
-      className={`flex flex-col text-[var(--text-basic-color-dark)] w-full ${isMobile ? "" : "p-2"} min-h-0`}
+      className={`flex flex-col text-[var(--text-basic-color-dark)] w-full ${isMobile ? "" : "p-2"} pb-5 min-h-0`}
     >
       <div className="flex flex-col w-full gap-[10px]">
         <div className="flex w-full items-center gap-2 p-3 rounded-[4px]">
@@ -278,37 +382,42 @@ export const UpcomingMatches: FunctionComponent = () => {
                 </div>
               </div>
             </div>
-            <div className="w-full rounded-lg overflow-hidden">
-              {filteredMatchesByTime?.map((match) => {
-                // const selectedMarketId =
-                //   match.markets[selectedMarket].marketId;
-                return (
+            <div className="w-full rounded-lg overflow-hidden flex-1 min-h-0">
+              {visibleList.length === 0 && !loadingMatches ? (
+                <div className="px-2 py-2 text-[var(--text-secondary-color-dark)]">
+                  {tCommon("noDataAvailable")}
+                </div>
+              ) : (
+                visibleList.map((item) => (
                   <div
+                    key={item.eventId}
                     className="flex w-full h-full"
                     style={{ height: "-webkit-fill-available" }}
                   >
                     <UpcomingMatchComponent
-                      key={match}
-                      eventId={match}
-                      // event={{
-                      //   eventId: match.eventId,
-                      //   sportSlug: selectedSportData?.sportSlug,
-                      //   sportName: selectedSportData?.sport.name,
-                      //   regionSlug: region.regionSlug,
-                      //   regionName: region.region?.name,
-                      //   leagueSlug: league.leagueSlug,
-                      //   leagueName: league.league?.name,
-                      //   marketCount: match.marketTotalCount,
-                      //   participants: match.participants,
-                      //   startDateTimestamp: match.startDate,
-                      //   status: match.status,
-                      //   markets: match.markets,
-                      // }}
+                      eventId={item.eventId}
                       selectedMarket={selectedMarket}
                     />
                   </div>
-                );
-              })}
+                ))
+              )}
+              {loadingMore && (
+                <div className="flex flex-col gap-[2px] py-[2px]">
+                  <UpcomingMatchSkeleton />
+                  <UpcomingMatchSkeleton />
+                  <UpcomingMatchSkeleton />
+                </div>
+              )}
+              {visibleList.length > 0 &&
+                loadedCount < flatListByTime.length && (
+                  <button
+                    className="text-[14px] mt-2 w-full text-[var(--text-secondary-color-dark)] rounded-full cursor-pointer bg-[var(--sub-element-secondary-dark)] px-2 py-2 disabled:opacity-50"
+                    onClick={loadMore}
+                    disabled={loadingMore}
+                  >
+                    Show More
+                  </button>
+                )}
             </div>
           </div>
         </div>

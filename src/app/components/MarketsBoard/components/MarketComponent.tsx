@@ -49,6 +49,10 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
     )
     .map((sig) => sig.value);
 
+  if (market?.status === "deleted") {
+    return null;
+  }
+
   return (
     <div
       key={`market-component-${marketId}-${eventId}`}
@@ -137,13 +141,12 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
               }
 
               if (odd.status === "deleted") {
-                return (
-                  <span
-                    className={`flex items-center border ${theme === "dark" ? "bg-[var(--sub-element-secondary-dark)] border-[var(--border-color-dark)]" : "bg-[var(--sub-element-secondary)] border-[var(--border-color)]"} justify-center px-[10px] py-2  text-[12px] rounded-[8px] text-[var(--text-primary-color-dark)] min-w-0`}
-                  >
-                    -
-                  </span>
-                );
+                return null;
+                // <span
+                //   className={`flex items-center border ${theme === "dark" ? "bg-[var(--sub-element-secondary-dark)] border-[var(--border-color-dark)]" : "bg-[var(--sub-element-secondary)] border-[var(--border-color)]"} justify-center px-[10px] py-2  text-[12px] rounded-[8px] text-[var(--text-primary-color-dark)] min-w-0`}
+                // >
+                //   -
+                // </span>
               }
 
               return (

@@ -15,6 +15,8 @@ import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 import { popularMatchesState } from "@/state/popularMatchesState";
 import { getTranslatedText } from "@/helpers/getTranslate";
 import { translationState } from "@/state/translationState";
+import { useQuery } from "@tanstack/preact-query";
+import { getTeamlogo } from "@/helpers/getTeamlogos";
 
 interface MatchProps {
   eventId: number;
@@ -55,6 +57,7 @@ export const Match: FunctionComponent<MatchProps> = ({
 }) => {
   const event = storeState.value[eventId]?.value;
   const isLive = event?.status === "In progress";
+  // console.log("match event", event);
 
   const [, setLocation] = useLocation();
   const live = event?.live;
@@ -63,33 +66,23 @@ export const Match: FunctionComponent<MatchProps> = ({
   const homeTeam = participants[0]?.name || "Team 1";
   const awayTeam = participants[1]?.name || "Team 2";
 
-  const [homeTeamLogo, setHomeTeamLogo] = useState<string | null>(null);
-  const [awayTeamLogo, setAwayTeamLogo] = useState<string | null>(null);
+  // const { data: homeTeamLogo } = useQuery<any>({
+  //   queryKey: ["logo", homeTeam],
+  //   queryFn: () => {
+  //     return apiGetTeamLogo(event.sport, homeTeam) ?? null;
+  //     // return apiGetTranslate(text, lang);
+  //   },
+  //   staleTime: Infinity,
+  // });
 
-  useEffect(() => {
-    if (!event?.sport) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const [home, away] = await Promise.all([
-          apiGetTeamLogo(event.sport, homeTeam),
-          apiGetTeamLogo(event.sport, awayTeam),
-        ]);
-        if (!cancelled) {
-          setHomeTeamLogo(home ?? null);
-          setAwayTeamLogo(away ?? null);
-        }
-      } catch {
-        if (!cancelled) {
-          setHomeTeamLogo(null);
-          setAwayTeamLogo(null);
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [event?.sport, homeTeam, awayTeam]);
+  // const { data: awayTeamLogo } = useQuery<any>({
+  //   queryKey: ["logo", awayTeam],
+  //   queryFn: () => {
+  //     return apiGetTeamLogo(event.sport, awayTeam) ?? null;
+  //     // return apiGetTranslate(text, lang);
+  //   },
+  //   staleTime: Infinity,
+  // });
 
   const markets = event?.markets
     ? Object.values(event.markets).map((sig) => sig.value)
@@ -192,6 +185,7 @@ export const Match: FunctionComponent<MatchProps> = ({
   };
 
   useEffect(() => {
+    if (!isLive) return;
     let timer: number | undefined;
     const raw = (live as any)?.status?.time ?? (live as any)?.scoreBoard?.time;
     const initial = parseLiveTime(raw);
@@ -204,7 +198,7 @@ export const Match: FunctionComponent<MatchProps> = ({
     return () => {
       if (timer) clearInterval(timer);
     };
-  }, [live?.status?.time, (live as any)?.scoreBoard?.time, event?.id]);
+  }, [live?.status?.time, (live as any)?.scoreBoard?.time, event?.id, isLive]);
 
   useEffect(() => {
     if (panelCompactState.value === 1) {
@@ -293,13 +287,14 @@ export const Match: FunctionComponent<MatchProps> = ({
             <div className="flex flex-col min-w-0 h-full flex-1">
               <div className="flex gap-2 h-full items-center justify-start truncate text-ellipsis overflow-hidden">
                 <img
+                  key={`${event?.sport}-${homeTeam}`}
                   src={
-                    homeTeamLogo ||
+                    getTeamlogo(event?.sport, homeTeam) ||
                     `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`
                   }
-                  onError={(e) => {
-                    e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`;
-                  }}
+                  // onError={(e) => {
+                  //   e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`;
+                  // }}
                   className="w-[14px] h-[14px] object-contain shrink-0"
                   alt=""
                 />
@@ -307,8 +302,9 @@ export const Match: FunctionComponent<MatchProps> = ({
               </div>
               <div className="flex gap-2 h-full items-center justify-start truncate text-ellipsis overflow-hidden">
                 <img
+                  key={`${event?.sport}-${awayTeam}`}
                   src={
-                    awayTeamLogo ||
+                    getTeamlogo(event?.sport, awayTeam) ||
                     `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-away.png`
                   }
                   onError={(e) => {
@@ -324,7 +320,7 @@ export const Match: FunctionComponent<MatchProps> = ({
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${event?.sport}.png`}
                     onError={(e) => {
-                      e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/sportsicons/default.png`;
+                      e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
                     }}
                     className="w-[12px] h-[12px] brightness-0 invert object-contain shrink-0"
                     alt=""
@@ -344,7 +340,7 @@ export const Match: FunctionComponent<MatchProps> = ({
                   {/* {translationState.value.translations?.[event.league || ""] ||
                     event.league ||
                     ""} */}
-                  {getTranslatedText(event.league || "")}
+                  {getTranslatedText(event?.league)}
                 </span>
               </div>
             </div>

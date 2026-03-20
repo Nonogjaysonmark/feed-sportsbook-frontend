@@ -9,7 +9,8 @@ import { tEvent } from "@/types/tEvent";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { storeState } from "@/state/storeState";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
-import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
+import { getTranslatedText } from "@/helpers/getTranslate";
+import { getTeamlogo } from "@/helpers/getTeamlogos";
 
 interface UpcomingMatchComponentProps {
   // event: tBasicEvent;
@@ -136,34 +137,6 @@ export const UpcomingMatchComponent: FunctionComponent<
       : event?.status;
   if (!event) return null;
 
-  const [homeTeamLogo, setHomeTeamLogo] = useState<string | null>(null);
-  const [awayTeamLogo, setAwayTeamLogo] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!event?.sport) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const [home, away] = await Promise.all([
-          apiGetTeamLogo(event?.sport || "", homeTeam || ""),
-          apiGetTeamLogo(event?.sport || "", awayTeam || ""),
-        ]);
-        if (!cancelled) {
-          setHomeTeamLogo(home ?? null);
-          setAwayTeamLogo(away ?? null);
-        }
-      } catch {
-        if (!cancelled) {
-          setHomeTeamLogo(null);
-          setAwayTeamLogo(null);
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [event?.sport, homeTeam, awayTeam, event?.id]);
-
   return (
     <div
       className={`flex flex-col md:flex-row w-full h-full overflow-hidden border-[1px] items-center pl-3 pr-[6px] py-3 text-[var(--text-basic-color-dark)] bg-[var(--sub-element-color-dark)] border-[var(--border-color-dark)]`}
@@ -194,24 +167,52 @@ export const UpcomingMatchComponent: FunctionComponent<
             <div className="flex items-center gap-2 text-[13px] truncate text-ellipsis overflow-hidden">
               <img
                 src={
-                  homeTeamLogo ||
+                  getTeamlogo(event.sport, homeTeam) ||
                   `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`
                 }
                 className="w-[14px] h-[14px] object-contain shrink-0"
                 alt=""
               />
-              {homeTeam}
+              {getTranslatedText(homeTeam)}
             </div>
             <div className="flex items-center gap-2 text-[13px] truncate text-ellipsis overflow-hidden">
               <img
                 src={
-                  awayTeamLogo ||
+                  getTeamlogo(event.sport, awayTeam) ||
                   `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-away.png`
                 }
                 className="w-[14px] h-[14px] object-contain shrink-0"
                 alt=""
               />
-              {awayTeam}
+              {getTranslatedText(awayTeam)}
+            </div>
+            <div className="flex gap-[2px] h-full mt-1 text-[11px] items-center justify-start truncate text-ellipsis overflow-hidden">
+              <div className="flex relative items-center w-[14px] h-[14px] justify-center rounded-full border border-white/30 p-[1px]">
+                <img
+                  src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${event?.sport}.png`}
+                  onError={(e) => {
+                    e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
+                  }}
+                  className="w-[12px] h-[12px] brightness-0 invert object-contain shrink-0"
+                  alt=""
+                />
+              </div>
+              <div className="flex relative left-[-6px] z-[1] items-center overflow-hidden w-[14px] h-[14px] justify-center rounded-full border border-white/30 p-[1px]">
+                <img
+                  src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(event?.sport || "")}/${encodeURIComponent(event?.region || "")}/${encodeURIComponent(event?.league || "").toLowerCase()}.png`}
+                  onError={(e) => {
+                    e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-league-logo.jpg`;
+                  }}
+                  className="w-[12px] h-[12px] object-contain shrink-0"
+                  alt=""
+                />
+              </div>
+              <span className="relative left-[-6px]">
+                {/* {translationState.value.translations?.[event.league || ""] ||
+                    event.league ||
+                    ""} */}
+                {getTranslatedText(event?.league)}
+              </span>
             </div>
           </div>
         </div>

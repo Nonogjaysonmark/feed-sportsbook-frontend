@@ -4,6 +4,7 @@ import { LiveSportsNavigation } from "@/app/components/Sidebar/components/LiveSp
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { liveScrollPos } from "@/state/liveScrollPos";
+import { summarySportsLive } from "@/state/summarySports";
 
 export const LiveSidebar: FunctionComponent = () => {
   const [groupByRegions, setGroupByRegions] = useState<boolean>(false);
@@ -47,7 +48,7 @@ export const LiveSidebar: FunctionComponent = () => {
           className="w-[24px] h-[24px] object-contain"
         />
         <span className="text-[20px] font-bold text-[var(--text-basic-color-dark)]">
-          {tCommon("liveMatches")}
+          {tCommon("liveMatches")}({summarySportsLive.value.counts.total})
         </span>
       </div>
       <div

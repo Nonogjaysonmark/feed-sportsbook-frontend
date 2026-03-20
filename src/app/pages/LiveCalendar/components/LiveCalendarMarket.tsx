@@ -71,7 +71,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
         }
       >
         <span
-          className={`text-[12px] ${isSelected(odd1?.properties?.uuid || "") ? "text-white" : "text-[var(--primary-color)] group-hover:text-white"}`}
+          className={`text-[12px] ${isSelected(odd1?.properties?.uuid || "") ? "text-white" : "text-[var(--text-primary-color-dark)] group-hover:text-white"}`}
         >
           {value1 === -1 ? (
             "-"
@@ -112,7 +112,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
             }}
           >
             <span
-              className={`text-[12px] ${isSelected(odd2?.properties?.uuid || "") ? "text-white" : "text-[var(--primary-color)] group-hover:text-white"}`}
+              className={`text-[12px] ${isSelected(odd2?.properties?.uuid || "") ? "text-white" : "text-[var(--text-primary-color-dark)] group-hover:text-white"}`}
             >
               {value2 === -1 ? (
                 "-"
@@ -153,7 +153,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
             }}
           >
             <span
-              className={`text-[12px] ${isSelected(odd?.properties?.uuid || "") ? "text-white" : "text-[var(--primary-color)] group-hover:text-white"}`}
+              className={`text-[12px] ${isSelected(odd?.properties?.uuid || "") ? "text-white" : "text-[var(--text-primary-color-dark)] group-hover:text-white"}`}
             >
               {value === -1 ? (
                 "-"

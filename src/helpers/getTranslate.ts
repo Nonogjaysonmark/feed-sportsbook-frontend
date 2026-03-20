@@ -12,10 +12,8 @@ export const getTranslatedText = (text: string): string => {
 export const getTranslate = async (texts: string[]) => {
   const lang = getAppConfig().lang;
   if (lang === "en") return;
-  console.log("textsOriginal", texts);
   if (lang === translationState.value.lang)
     texts = texts.filter((text) => !translationState.value.translations[text]);
-  console.log("texts", texts);
   if (texts.length === 0) return;
   const response = await apiGetTranslationByArray(texts);
   translationState.value = {
@@ -25,4 +23,5 @@ export const getTranslate = async (texts: string[]) => {
         ? { ...translationState.value.translations, ...response.translations }
         : response.translations,
   };
+  translationState.value = { ...translationState.value };
 };

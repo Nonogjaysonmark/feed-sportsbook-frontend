@@ -34,6 +34,8 @@ import { tOdd } from "@/types/tEvent";
 import { Search } from "../components/Search";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { showSearchState } from "@/state/showSearchState";
+import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
+import { QueryClient, useQuery } from "@tanstack/preact-query";
 
 interface MainLayoutProps {
   children: JSX.Element | JSX.Element[];

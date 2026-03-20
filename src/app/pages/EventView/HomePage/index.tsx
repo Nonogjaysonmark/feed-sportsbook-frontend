@@ -5,6 +5,7 @@ import { LiveMatchesPanel } from "@/app/components/Specials/LiveMatchesPanel";
 import { TopLeagueMenu } from "@/app/components/TopLeagueMenu";
 import { isMobile } from "@/state/isMobile";
 import { loadedPrematchState } from "@/state/loadedPrematch";
+import { UpcomingMatches } from "@/app/components/Specials/UpcomingMatches";
 
 export const HomePage: FunctionComponent = () => {
   const [shouldRenderLive, setShouldRenderLive] = useState(false);
@@ -53,15 +54,15 @@ export const HomePage: FunctionComponent = () => {
     <div className="flex w-full flex-col gap-4">
       {isMobile.value && <TopLeagueMenu />}
       <PreMatchPanel />
-      {/* <div
+      <div
         ref={sentinelRef}
         className="h-1 w-full shrink-0"
         aria-hidden="true"
-      /> */}
+      />
       {/* {loadedPrematchState.value && <LiveMatchesPanel />} */}
       {/* <PopularMatches /> */}
       {/* <StarPlayers /> */}
-      {/* <UpcomingMatches /> */}
+      {loadedPrematchState.value && <UpcomingMatches />}
     </div>
   );
 };

@@ -27,6 +27,7 @@ import { loadedAllMatches } from "@/state/loadedAllMatches";
 import { Match } from "../MatchesBoard/components/Match";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
+import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import InfiniteScroll from "react-infinite-scroll-component";
 
 /** React lib used under Preact; cast for JSX compatibility */
@@ -168,6 +169,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
       try {
         const res = await apiGetMatches(eventIds);
         if (cancelled) return;
+        const participantNames: Record<string, string[]> = {};
         for (const event of res || []) {
           const meta = eventsTemp[event.id];
           if (meta) {
@@ -176,6 +178,25 @@ export const LiveMatchesPanel: FunctionComponent = () => {
               ...meta,
               sport: selectedSport,
             });
+            (event.participants ?? []).forEach((p) => {
+              if (p?.name) {
+                if (!participantNames[selectedSport]) {
+                  participantNames[selectedSport] = [];
+                }
+                participantNames[selectedSport].push(p.name);
+              }
+            });
+          }
+        }
+        if (
+          getAppConfig().lang !== "en" &&
+          Object.values(participantNames).flat().length > 0
+        ) {
+          getTranslate(Object.values(participantNames).flat());
+        }
+        for (const sport of Object.keys(participantNames)) {
+          if (participantNames[sport].length > 0) {
+            void getTeamlogosByArray(sport, participantNames[sport]);
           }
         }
         setLoadedCount(10);
@@ -233,6 +254,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
     setLoadingMore(true);
     apiGetMatches(eventIds)
       .then((res) => {
+        const participantNames: Record<string, string[]> = {};
         for (const event of res || []) {
           const meta = eventsTemp[event.id];
           if (meta) {
@@ -241,6 +263,25 @@ export const LiveMatchesPanel: FunctionComponent = () => {
               ...meta,
               sport: selectedSport,
             });
+            (event.participants ?? []).forEach((p) => {
+              if (p?.name) {
+                if (!participantNames[selectedSport]) {
+                  participantNames[selectedSport] = [];
+                }
+                participantNames[selectedSport].push(p.name);
+              }
+            });
+          }
+        }
+        if (
+          getAppConfig().lang !== "en" &&
+          Object.values(participantNames).flat().length > 0
+        ) {
+          getTranslate(Object.values(participantNames).flat());
+        }
+        for (const sport of Object.keys(participantNames)) {
+          if (participantNames[sport].length > 0) {
+            void getTeamlogosByArray(sport, participantNames[sport]);
           }
         }
         setLoadedCount((prev) => prev + nextBatch.length);

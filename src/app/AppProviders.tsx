@@ -4,6 +4,7 @@ import { I18nContext, I18nStore } from "@/shared/i18n/i18n";
 import { RouterView } from "./router/RouterView";
 import { SocketProvider } from "@/context/SocketContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/preact-query";
+import { useEffect } from "preact/hooks";
 
 interface AppProvidersProps {
   i18n: I18nStore;
@@ -15,6 +16,11 @@ export const AppProviders: FunctionComponent<AppProvidersProps> = ({
   disallowUrlChange,
 }) => {
   const queryClient = new QueryClient();
+  const allQuerys = queryClient.getQueryCache().getAll();
+  useEffect(() => {
+    console.log("allQuerys", allQuerys);
+  }, [allQuerys]);
+
   return (
     <I18nContext.Provider value={i18n}>
       <SocketProvider>
