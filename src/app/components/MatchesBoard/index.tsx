@@ -12,7 +12,6 @@ import { prematchMarkets } from "@/state/prematchMarkets";
 import { UpcomingMatchSkeleton } from "../Loading";
 import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
-import { getAppConfig } from "@/shared/config/appConfig";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { HorizontalTabs } from "../HorizontalTabs";
@@ -20,11 +19,7 @@ import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import { MarketNavigation } from "../marketNavigation";
 import { MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
 
-interface props {
-  theme?: "light" | "dark";
-}
-
-export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
+export const MatchesBoard: FunctionComponent = () => {
   const { t } = useTranslate("markets");
   const { sportName, regionName, leagueName } = useRouteParams();
   const [, setLocation] = useLocation();
@@ -37,8 +32,6 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
   const [compact, setCompact] = useState<number>();
   const [rootWidthPx, setRootWidthPx] = useState<number>(0);
   const sportRegions = summarySports.value.data?.[sportName || ""] || [];
-  const { baseTheme } = getAppConfig();
-  console.log("baseTheme", baseTheme);
   const eventIds =
     Object.values(
       summarySports.value?.data?.[sportName || ""]?.[regionName || ""]?.[
@@ -211,7 +204,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
 
   return (
     <div
-      className={`relative flex flex-col w-full h-full shadow-[-4px_4px_4px_rgba(0,0,0,0.1)] ${theme === "dark" ? "bg-[var(--background-element-dark)] text-[var(--text-basic-color-dark)]" : "bg-[var(--sub-element-color-dark)] text-[var(--text-basic-color)]"} my-2 rounded-lg overflow-hidden`}
+      className={`relative flex flex-col w-full h-full shadow-[-4px_4px_4px_rgba(0,0,0,0.1)] text-[var(--text-notheme-color)] my-2 rounded-lg overflow-hidden`}
     >
       <div
         className="flex flex-col w-full pb-2 rounded-b-[16px]"
@@ -232,9 +225,9 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
             className={`text-[#black] `}
             classNames={{
               trigger:
-                "max-w-fit gap-3 text-[20px] text-[var(--text-basic-color-dark)]",
-              panel: `bg-[var(--background-element-dark)] ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"} gap-1 rounded-[8px] min-w-fit border border-[var(--primary-border-color)] max-h-[60vh] overflow-auto`,
-              item: `flex ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"} min-w-fit rounded-[4px] transition-colors `,
+                "max-w-fit gap-3 text-[20px] text-[var(--text-notheme-color)]",
+              panel: `bg-[var(--background-element)] gap-1 rounded-[8px] min-w-fit border border-[var(--primary-border-color)] max-h-[60vh] overflow-auto`,
+              item: `flex text-[var(--text-notheme-color)] min-w-fit rounded-[4px] transition-colors `,
             }}
             notInvert
           >
@@ -274,6 +267,7 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
           options={selectedMarekts}
           selectedValue={selectedMarketSlug}
           onSelect={setSelectedMarketSlug}
+          className="text-[var(--text-notheme-color)]"
         />
       </div>
 
@@ -292,7 +286,6 @@ export const MatchesBoard: FunctionComponent<props> = ({ theme = "light" }) => {
                 key={eventId}
                 eventId={eventId}
                 marketSlug={selectedMarketSlug}
-                theme="dark"
               />
             ))
         )}

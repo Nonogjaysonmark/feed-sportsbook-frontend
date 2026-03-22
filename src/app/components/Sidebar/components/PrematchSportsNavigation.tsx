@@ -12,7 +12,6 @@ import slugify from "slugify";
 import { translationState } from "@/state/translationState";
 
 export const PrematchSportsNavigation: FunctionComponent = () => {
-  const { baseTheme } = getAppConfig();
   const { t: tCommon } = useTranslate("common");
   const { t: tAlt } = useTranslate("alt");
   const [expandedSports, setExpandedSports] = useState<Set<string>>(
@@ -24,6 +23,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
   const [, setLocation] = useLocation();
   const { pageName, sportName, regionName, leagueName } = useRouteParams();
   const [isNavExpanded, setIsNavExpanded] = useState<boolean>(true);
+  const { baseTheme } = getAppConfig();
 
   useEffect(() => {
     setExpandedSports((prev) => {
@@ -66,9 +66,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
   };
 
   return (
-    <div
-      className={`flex flex-col w-full gap-2 md:gap-[2px] ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}  rounded-[4px]`}
-    >
+    <div className="flex flex-col w-full gap-2 md:gap-[2px] text-[var(--text-basic-color)] rounded-[4px]">
       <div className="w-full h-px bg-[#DBE5F5]" />
       <button
         className="text-[14px] uppercase font-bold py-2 pl-1 rounded-[4px] md:hover:bg-white/10 items-center flex justify-between"
@@ -77,7 +75,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
         <span>{tCommon("sports")}</span>
         <img
           src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-          className={`w-[26px] inline-block ml-1 ${baseTheme === "light" ? "brightness-0" : ""} transition-all duration-300 ${isNavExpanded ? "-rotate-90" : "rotate-90"}`}
+          className={`w-[26px] inline-block ml-1 transition-all duration-300 ${isNavExpanded ? "-rotate-90" : "rotate-90"}`}
         />
       </button>
       {isNavExpanded &&
@@ -112,7 +110,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                         e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
                       }}
                       // alt={sport.sport?.name}
-                      className={`w-[24px] h-[24px] ${baseTheme === "light" ? "" : "brightness-0 invert"}`}
+                      className={`w-[24px] h-[24px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                     />
                   </div>
                   <span className="flex-1 text-[14px] text-left">
@@ -120,9 +118,9 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                   </span>
                 </div>
                 <img
-                  className={`w-[24px] rounded-[4px] h-[24px] ${baseTheme === "light" ? "brightness-0" : ""} transition-all ${
+                  className={`w-[24px] rounded-[4px] h-[24px] transition-all ${
                     isExpanded ? "-rotate-90" : "rotate-90"
-                  }`}
+                  } ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                   src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
                   alt={tAlt("arrowRight")}
                 />
@@ -213,9 +211,9 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                               <img
                                 src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
                                 alt={tAlt("arrowRight")}
-                                className={`w-[24px] rounded-[4px] h-[24px] ${baseTheme === "light" ? "invert" : ""} transition-all duration-300 ${
+                                className={`w-[24px] rounded-[4px] h-[24px] transition-all duration-300 ${
                                   isRegionExpanded ? "-rotate-90" : "rotate-90"
-                                }`}
+                                } ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   toggleRegion(mergedRegionKey);

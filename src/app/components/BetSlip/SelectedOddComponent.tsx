@@ -1,7 +1,7 @@
 /** @jsxImportSource preact */
 import { FunctionComponent } from "preact";
 import { SelectedOddType } from "@/shared/utils/bet";
-import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { selectedOdds } from "@/state/betState";
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
@@ -22,6 +22,7 @@ export const SelectedOddComponent: FunctionComponent<
   SelectedOddComponentProps
 > = ({ bet, index, forceUpdate, selectedBetType, setForceUpdate }) => {
   const { t } = useTranslate("betslip");
+  const { baseTheme } = getAppConfig();
   const oddsValue = computed(() => {
     return getOddsValue(bet.eventId, bet.marketId, bet.oddsId);
   });
@@ -57,7 +58,7 @@ export const SelectedOddComponent: FunctionComponent<
 
   return (
     <div
-      className={`flex flex-col w-full bg-[var(--sub-element-secondary-dark)] ${oddsValue.value === 0 && "opacity-50"} border-[1px] p-2 border-[var(--border-color-dark)] rounded-[12px] animate-[fade-in_0.3s_ease-out]`}
+      className={`flex flex-col w-full bg-[var(--sub-element-secondary)] ${oddsValue.value === 0 && "opacity-50"} border-[1px] p-2 border-[var(--border-color)] rounded-[12px] animate-[fade-in_0.3s_ease-out]`}
     >
       <div
         className={`w-full rounded-[4px] flex flex-col gap-1 overflow-hidden relative ${bet.isBuilding ? "border-l-[2px] border-[var(--primary-color)] pl-2" : ""}`}
@@ -70,7 +71,7 @@ export const SelectedOddComponent: FunctionComponent<
               onError={(e) => {
                 e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/sportsicons/default.png`;
               }}
-              className="w-5 h-5 brightness-0 invert"
+              className={`w-5 h-5 ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
             />
             {getTranslatedText(bet.name || "")}
           </div>
@@ -95,7 +96,7 @@ export const SelectedOddComponent: FunctionComponent<
           {getTranslatedText(bet.marketName || "")}
           {!bet.isBuilding && selectedBetType === "system" && (
             <button
-              className={`w-5 h-5 rounded-[2px] ${bet.selectedBank ? "bg-[var(--primary-color)] text-black" : "bg-[var(--background-element-dark)] "}`}
+              className={`w-5 h-5 rounded-[2px] ${bet.selectedBank ? "bg-[var(--primary-color)] text-black" : "bg-[var(--background-element)] "}`}
               onClick={(e) => {
                 e.stopPropagation();
                 const idx = selectedOdds.value.findIndex(
@@ -143,13 +144,13 @@ export const SelectedOddComponent: FunctionComponent<
                   disabled={oddsValue.value === 0}
                   inputMode="numeric"
                   placeholder={t("enterStake")}
-                  className="w-full px-2 py-1.5 text-[12px] bg-[var(--sub-element-secondary-dark)] border-[2px] border-[var(--border-color-dark)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
+                  className="w-full px-2 py-1.5 text-[12px] bg-[var(--sub-element-secondary)] border-[2px] border-[var(--border-color)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
                 />
               </div>
               {index === 0 && (
                 <button
                   onClick={() => handleCopyStakeToAll(bet.amount)}
-                  className={`px-2 py-1.5 border-[1px] border-[var(--border-color-dark)] rounded-[4px] transition-colors ${!isMobile.value ? "hover:bg-white/20" : ""}`}
+                  className={`px-2 py-1.5 border-[1px] border-[var(--border-color)] rounded-[4px] transition-colors ${!isMobile.value ? "hover:bg-white/20" : ""}`}
                   title={t("copyStakeToAll")}
                 >
                   <svg

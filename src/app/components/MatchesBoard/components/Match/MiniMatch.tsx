@@ -137,7 +137,7 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
     <div
       className={`flex w-full gap-[2px] ${isMobile.value ? "h-full" : "h-[34px]"}`}
     >
-      <div className="flex w-full h-full bg-[var(--sub-element-secondary-dark)] border border-white/5 items-center justify-center rounded-[8px]">
+      <div className="flex w-full h-full bg-[var(--sub-element-secondary)] border border-[var(--border-color)] items-center justify-center rounded-[8px]">
         <span className="text-[var(--text-sub-color)] text-[12px]">
           There are no available markets
         </span>
@@ -149,7 +149,7 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
 
   return (
     <div
-      className={`flex flex-col w-full max-w-[300px] text-[var(--text-basic-color-dark)] bg-[var(--sub-element-color-dark)] p-3 rounded-[8px] h-full`}
+      className={`flex flex-col w-full max-w-[300px] text-[var(--text-basic-color)] bg-[var(--sub-element-color)] p-3 rounded-[8px] h-full`}
     >
       <div className="flex flex-col w-full h-full p-1 pb-2 gap-1">
         <div
@@ -217,7 +217,6 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
               marketId={selectedMarket.id}
               single={true}
               eventId={match?.id}
-              theme="dark"
             />
           ) : (
             <EmptyMarketPlaceholder />

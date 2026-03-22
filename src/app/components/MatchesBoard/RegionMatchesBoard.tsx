@@ -16,13 +16,7 @@ import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import { MarketNavigation } from "../marketNavigation";
 import { MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
 
-interface props {
-  theme?: "light" | "dark";
-}
-
-export const RegionMatchesBoard: FunctionComponent<props> = ({
-  theme = "dark",
-}) => {
+export const RegionMatchesBoard: FunctionComponent = () => {
   const { sportName, regionName } = useRouteParams();
   const [selectedMarketSlug, setSelectedMarketSlug] =
     useState<string>("Winner");
@@ -124,7 +118,7 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
 
   return (
     <div
-      className={`relative flex flex-col w-full h-full shadow-[-4px_4px_4px_rgba(0,0,0,0.1)] ${theme === "dark" ? "bg-[  ] text-[var(--text-basic-color-dark)]" : "bg-[var(--sub-element-color-dark)] text-[var(--text-basic-color)]"} my-2 rounded-lg overflow-hidden`}
+      className={`relative flex flex-col w-full h-full shadow-[-4px_4px_4px_rgba(0,0,0,0.1)] text-[var(--text-basic-color)] my-2 rounded-lg overflow-hidden`}
     >
       <div className="flex flex-col w-full p-2 gap-2 rounded-b-[16px]">
         {/* League tab list */}
@@ -144,8 +138,8 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
                     "flex shrink-0 px-4 py-2 gap-2 items-center rounded-lg text-[12px] transition-colors",
                     "whitespace-nowrap", // IMPORTANT
                     isSelected
-                      ? "bg-[var(--highlight-background-dark)] font-bold border-[2px] border-[var(--border-color-dark)]"
-                      : "bg-[var(--sub-element-secondary-dark)] hover:bg-[var(--highlight-background-dark)]",
+                      ? "bg-[var(--highlight-background)] font-bold border-[2px] border-[var(--border-color)]"
+                      : "bg-[var(--sub-element-secondary)] hover:bg-[var(--highlight-background)]",
                   ].join(" ")}
                   onClick={() => setSelectedLeague(league)}
                   style={{
@@ -189,7 +183,6 @@ export const RegionMatchesBoard: FunctionComponent<props> = ({
               key={eventId}
               eventId={eventId}
               marketSlug={selectedMarketSlug}
-              theme="dark"
             />
           ))
         )}

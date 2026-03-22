@@ -294,7 +294,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
 
   return (
     <div
-      className={`overflow-hidden flex w-full flex-col gap-2 md:p-2 rounded-[16px] bg-[var(--background-element-dark)] transition-all duration-300 ease-in-out text-[var(--text-basic-color-dark)]`}
+      className={`overflow-hidden flex w-full flex-col gap-2 md:p-2 rounded-[16px] bg-[var(--background-element)] transition-all duration-300 ease-in-out text-[var(--text-basic-color)]`}
     >
       <InfiniteScrollComponent
         dataLength={loadedCount}
@@ -316,7 +316,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
             </div>
             {pageName !== "live" && (
               <div className="flex items-center gap-2">
-                <span className="text-[12px] text-[var(--text-secondary-color-dark)] font-bold rounded-full cursor-default bg-[var(--sub-element-secondary-dark)] px-2 py-1">
+                <span className="text-[12px] text-[var(--text-secondary-color)] font-bold rounded-full cursor-default bg-[var(--sub-element-secondary)] px-2 py-1">
                   {summarySportsLive.value.liveTotalCount}{" "}
                   {tCommon("liveMatches")}
                 </span>
@@ -337,7 +337,6 @@ export const LiveMatchesPanel: FunctionComponent = () => {
             sportsData={sportsData}
             selectedSport={selectedSport}
             onSelectSport={(sport) => setSelectedSport(sport)}
-            theme="dark"
             loading={loadingMatches}
             isLive={true}
           />
@@ -390,13 +389,12 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                             <div className="overflow-hidden transition-all duration-300 ease-in-out">
                               <div className="flex flex-col w-full h-full gap-[2px] py-[2px]">
                                 <div
-                                  className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color-dark)] bg-[var(--background-element-dark)]`}
+                                  className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color)] bg-[var(--background-element)]`}
                                 >
                                   {existEvents.map((event) => (
                                     <Match
                                       key={event}
                                       eventId={parseInt(event)}
-                                      theme="dark"
                                       marketSlug={selectedMarketSlug}
                                       // isLive={true}
                                     />

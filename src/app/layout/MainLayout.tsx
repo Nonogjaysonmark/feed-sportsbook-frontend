@@ -298,7 +298,7 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
   return (
     <div
       id="sportsbook-main-layout"
-      className={`${pageName === "live" ? "bg-[var(--background-color-dark)]" : "bg-[var(--background-color)]"}  flex w-full h-full max-w-full body-content flex-col relative`}
+      className={`${pageName === "live" ? "bg-[var(--background-color)]" : "bg-[var(--background-color)]"}  flex w-full h-full max-w-full body-content flex-col relative`}
       style={{
         paddingBottom: bottomLayoutHeight.value + 50 + "px",
       }}

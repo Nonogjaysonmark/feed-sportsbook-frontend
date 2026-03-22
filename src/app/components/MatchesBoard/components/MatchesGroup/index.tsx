@@ -8,7 +8,6 @@ interface DailyMatchesProps {
   events: number[];
   marketSlug?: string;
   singleColumn?: boolean;
-  theme: "dark" | "light";
   allowAutoSelect?: boolean;
   isLive?: boolean;
 }
@@ -17,7 +16,6 @@ export const MatchesGroup: FunctionComponent<DailyMatchesProps> = ({
   events,
   marketSlug,
   singleColumn,
-  theme = "light",
   allowAutoSelect = false,
   isLive = false,
 }) => {
@@ -25,13 +23,12 @@ export const MatchesGroup: FunctionComponent<DailyMatchesProps> = ({
   const selectedMarketSlug = marketSlug || "match-result";
   return (
     <div
-      className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full ${theme === "dark" ? "border-white/5 bg-[var(--background-element-dark)]" : "bg-[var(--background-element)] border-black/5"}`}
+      className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color)] bg-[var(--background-element)]`}
     >
       {events?.map((eventId) => (
         <Match
           key={eventId}
           eventId={eventId}
-          theme={theme || "light"}
           marketSlug={selectedMarketSlug}
           allowAutoSelect={allowAutoSelect}
         />

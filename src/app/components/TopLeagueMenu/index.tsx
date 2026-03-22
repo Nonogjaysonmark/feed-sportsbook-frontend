@@ -147,7 +147,7 @@ export const TopLeagueMenu = () => {
               <span className="block text-[var(--text-primary-color)]">
                 {getTranslatedText(league)}
               </span>
-              <span className="text-[var(--text-basic-color-dark)]">
+              <span className="text-[var(--text-basic-color)]">
                 {getTranslatedText(region)}
               </span>
             </div>

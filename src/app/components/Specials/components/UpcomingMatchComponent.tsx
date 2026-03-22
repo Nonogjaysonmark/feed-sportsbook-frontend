@@ -8,7 +8,7 @@ import { tBasicEvent } from "@/types/tBasicEvent";
 import { tEvent } from "@/types/tEvent";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { storeState } from "@/state/storeState";
-import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { getTranslatedText } from "@/helpers/getTranslate";
 import { getTeamlogo } from "@/helpers/getTeamlogos";
 
@@ -45,6 +45,7 @@ export const UpcomingMatchComponent: FunctionComponent<
   const [, setLocation] = useLocation();
   const { pageName, sportName, regionName, leagueName } = useRouteParams();
   const event = storeState.value?.[eventId]?.value;
+  const { baseTheme } = getAppConfig();
 
   const { homeTeam, awayTeam } = useMemo(() => {
     const homeIndex = event?.participants[0]?.home ? 0 : 1;
@@ -138,7 +139,7 @@ export const UpcomingMatchComponent: FunctionComponent<
 
   return (
     <div
-      className={`flex flex-col md:flex-row w-full h-full p-[1px] overflow-hidden border-[1px] items-center pl-3 pr-[6px] py-3 text-[var(--text-basic-color-dark)] bg-[var(--sub-element-color-dark)] border-[var(--border-color-dark)]`}
+      className={`flex flex-col md:flex-row w-full h-full p-[1px] overflow-hidden border-[1px] items-center pl-3 pr-[6px] py-3 text-[var(--text-basic-color)] bg-[var(--sub-element-color)] border-[var(--border-color)]`}
     >
       <div className="flex flex-col items-start md:items-center gap-2 w-full md:w-[60px] p-[5px] h-full">
         <div className="flex flex-row md:flex-col gap-1 items-center justify-center h-full">
@@ -188,17 +189,17 @@ export const UpcomingMatchComponent: FunctionComponent<
               {getTranslatedText(awayTeam) || awayTeam}
             </div>
             <div className="flex gap-[2px] h-full mt-1 text-[11px] items-center justify-start truncate text-ellipsis overflow-hidden">
-              <div className="flex relative items-center w-[14px] h-[14px] justify-center rounded-full border border-white/30 p-[1px]">
+              <div className="flex relative items-center w-[14px] h-[14px] justify-center rounded-full border border-[var(--primary-border-color)] p-[1px]">
                 <img
                   src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${event?.sport}.png`}
                   onError={(e) => {
                     e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
                   }}
-                  className="w-[12px] h-[12px] brightness-0 invert object-contain shrink-0"
+                  className={`w-[12px] h-[12px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"} object-contain shrink-0`}
                   alt=""
                 />
               </div>
-              <div className="flex relative left-[-6px] z-[1] items-center overflow-hidden w-[14px] h-[14px] justify-center rounded-full border border-white/30 p-[1px]">
+              <div className="flex relative left-[-6px] z-[1] items-center overflow-hidden w-[14px] h-[14px] justify-center rounded-full border border-[var(--primary-border-color)] p-[1px]">
                 <img
                   src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(event?.sport || "")}/${encodeURIComponent(event?.region || "")}/${encodeURIComponent(event?.league || "").toLowerCase()}.png`}
                   onError={(e) => {

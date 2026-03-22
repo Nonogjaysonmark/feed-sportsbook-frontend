@@ -15,7 +15,6 @@ interface MarketProps {
   marketType?: MarketInfoType;
   isHightFull?: boolean;
   eventId: number;
-  theme?: "light" | "dark";
 }
 
 export const isSelected = (oddsId: string) => {
@@ -146,7 +145,6 @@ export const Market: FunctionComponent<MarketProps> = ({
   marketType,
   isHightFull = false,
   eventId,
-  theme = "light",
 }) => {
   const evSig = storeState.value[eventId];
   const event = evSig?.value;
@@ -186,7 +184,7 @@ export const Market: FunctionComponent<MarketProps> = ({
     <div
       className={`flex w-full gap-[2px] ${isMobile.value ? "h-full" : "h-[34px]"}`}
     >
-      <div className="flex w-full h-full bg-[var(--sub-element-secondary-dark)] border border-white/5 items-center justify-center rounded-[8px]">
+      <div className="flex w-full h-full bg-[var(--sub-element-secondary)] border border-[var(--border-color)] items-center justify-center rounded-[8px]">
         <span className="text-[var(--text-sub-color)] text-[12px]">
           markets not available
         </span>
@@ -216,7 +214,7 @@ export const Market: FunctionComponent<MarketProps> = ({
             return (
               <div
                 key={index}
-                className={`flex items-center justify-center px-3 flex-1 rounded-[8px] h-[34px] ${theme === "dark" ? "text-[var(--text-basic-color-dark)] bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)]" : "text-[var(--text-basic-color-light)] bg-[var(--sub-element-secondary)] border border-[var(--primary-border-color)]"}`}
+                className="flex items-center justify-center px-3 flex-1 rounded-[8px] h-[34px] text-[var(--text-basic-color)] bg-[var(--sub-element-secondary)] border border-[var(--border-color)]"
               >
                 <span className="text-[12px]">-</span>
               </div>
@@ -227,7 +225,7 @@ export const Market: FunctionComponent<MarketProps> = ({
             return (
               <div
                 key={index}
-                className={`flex w-full items-center justify-center px-3 flex-1 rounded-[8px] h-[34px] ${theme === "dark" ? "text-[var(--text-basic-color-dark)] bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)]" : "text-[var(--text-basic-color-light)] bg-[var(--sub-element-secondary)] border border-[var(--primary-border-color)]"}`}
+                className="flex w-full items-center justify-center px-3 flex-1 rounded-[8px] h-[34px] text-[var(--text-basic-color)] bg-[var(--sub-element-secondary)] border border-[var(--border-color)]"
               >
                 <img
                   src={`${BASE_ASSET_PUBLIC_URL}/icons/lock.png`}
@@ -248,7 +246,7 @@ export const Market: FunctionComponent<MarketProps> = ({
               } ${index > 0 ? "transition-colors" : ""} ${
                 isSelected(uuid)
                   ? "bg-[var(--primary-color)] text-white/90"
-                  : `${theme === "dark" ? "text-[var(--text-basic-color-dark)] bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)]" : "text-[var(--text-basic-color-light)] bg-[var(--sub-element-secondary)] border border-[var(--primary-border-color)]"} group-hover:text-white`
+                  : "text-[var(--text-basic-color)] bg-[var(--sub-element-secondary)] border border-[var(--border-color)] group-hover:text-white"
               }`}
               onClick={() =>
                 odd &&
@@ -282,7 +280,7 @@ export const Market: FunctionComponent<MarketProps> = ({
                 className={`flex ${
                   isSelected(uuid)
                     ? ""
-                    : `group-hover:text-white ${theme === "dark" ? "text-[var(--text-primary-color-dark)] " : ""}`
+                    : "group-hover:text-white text-[var(--text-primary-color)] "
                 }`}
               >
                 {odd?.value?.toFixed(2) || "-"}

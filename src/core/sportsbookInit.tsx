@@ -72,7 +72,7 @@ export function initSportsbookApp(
     xUserBalance,
     currency,
     bottomLayoutHeight,
-    baseTheme = import.meta.env.VITE_BASE_THEME,
+    baseTheme,
   } = options;
 
   setAppConfig({
@@ -144,6 +144,12 @@ export function initSportsbookApp(
   console.log("runing init");
   initThemeColors(rootNode as ShadowRoot | Document, themeEditorData || "");
   initToast(rootNode);
+  //set base color theme to html element
+  if (rootNode instanceof ShadowRoot) {
+    rootNode.host.setAttribute("data-theme", baseTheme || "dark");
+  } else {
+    document.documentElement.setAttribute("data-theme", baseTheme || "dark");
+  }
 
   const i18n = createI18nStore(lang);
 

@@ -5,6 +5,7 @@ import { RouterView } from "./router/RouterView";
 import { SocketProvider } from "@/context/SocketContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/preact-query";
 import { useEffect } from "preact/hooks";
+import { getAppConfig } from "@/shared/config/appConfig";
 
 interface AppProvidersProps {
   i18n: I18nStore;
@@ -16,6 +17,7 @@ export const AppProviders: FunctionComponent<AppProvidersProps> = ({
   disallowUrlChange,
 }) => {
   const queryClient = new QueryClient();
+  const { baseTheme } = getAppConfig();
 
   return (
     <I18nContext.Provider value={i18n}>

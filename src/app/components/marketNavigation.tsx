@@ -8,18 +8,20 @@ interface MarketNavigationProps {
   options: MarketNavOption[];
   selectedValue: string;
   onSelect: (value: string) => void;
+  className?: string;
 }
 
 export const MarketNavigation: FunctionComponent<MarketNavigationProps> = ({
   options,
   selectedValue,
   onSelect,
+  className,
 }) => {
   getTranslate(options.map((option) => option.label));
   return (
-    <div className="flex w-full ">
+    <div className={`flex w-full text-[var(--text-basic-color)] ${className}`}>
       <HorizontalTabs
-        className="w-full min-w-0 px-4 text-[var(--text-basic-color-dark)]"
+        className={`w-full min-w-0 px-4`}
         scrollerClassName={`${isMobile.value ? "touch-pan-x" : ""} snap-x snap-mandatory`}
       >
         {options.map((option) => {

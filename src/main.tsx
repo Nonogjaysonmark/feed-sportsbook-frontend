@@ -31,7 +31,7 @@ if (import.meta.env.DEV && typeof document !== "undefined") {
       xUserBalance: 15293700,
       currency: "TRY",
       bottomLayoutHeight: 64,
-      baseTheme: import.meta.env.VITE_BASE_THEME || "dark",
+      baseTheme: "light",
     });
     console.log("baseTheme from env", import.meta.env.VITE_BASE_THEME);
     // initThemeColors(

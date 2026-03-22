@@ -70,6 +70,7 @@ export const EmblaBanner = () => {
   const emblaApiRef = useRef<EmblaCarouselType | null>(null);
   const [events, setEvents] = useState<number[]>([]);
   const [, setLocation] = useLocation();
+  const { baseTheme } = getAppConfig();
 
   useEffect(() => {
     if (!viewportRef.current) return;
@@ -214,7 +215,6 @@ export const EmblaBanner = () => {
                           eventId={event?.value?.id}
                           marketId={selectedMarket.id}
                           single={true}
-                          theme="dark"
                         />
                       )}
                     </div>
@@ -235,7 +235,7 @@ export const EmblaBanner = () => {
         <img
           src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
           alt="Previous"
-          className="brightness-0 rotate-180"
+          className={`${baseTheme === "dark" ? "brightness-0" : ""} rotate-180`}
         />
       </button>
 
@@ -248,7 +248,7 @@ export const EmblaBanner = () => {
         <img
           src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
           alt="Next"
-          className="brightness-0"
+          className={`${baseTheme === "dark" ? "brightness-0" : "brightness-0 invert"}`}
         />
       </button>
     </div>

@@ -457,7 +457,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
   return (
     <>
       <div
-        className={`flex ${isMyBet ? "" : "flex-col"} w-full bg-[var(--sub-element-secondary-dark)] border-[1px] border-[var(--border-color-dark)] min-h-[200px] text-[11px] text-[var(--text-basic-color-dark)] rounded-[8px]  gap-2 p-3 overflow-hidden`}
+        className={`flex ${isMyBet ? "" : "flex-col"} w-full bg-[var(--sub-element-secondary)] border-[1px] border-[var(--border-color)] min-h-[200px] text-[11px] text-[var(--text-basic-color)] rounded-[8px]  gap-2 p-3 overflow-hidden`}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center">
@@ -490,7 +490,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
           </div>
         </div>
         {/* divider */}
-        <div className="w-full h-[1px] bg-[var(--border-color-dark)]" />
+        <div className="w-full h-[1px] bg-[var(--border-color)]" />
         {/* bet legs */}
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
@@ -504,7 +504,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
             </span>
           </div>
         </div>
-        <div className="w-full h-[1px] bg-[var(--border-color-dark)]" />
+        <div className="w-full h-[1px] bg-[var(--border-color)]" />
         <div className="flex items-center justify-between w-full">
           <span>{t("possibleWin")}</span>
           <span className="text-[var(--primary-color)]">
@@ -547,9 +547,9 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
             </span>
           </div>
         )}
-        <div className="w-full h-[1px] bg-[var(--border-color-dark)]" />
+        <div className="w-full h-[1px] bg-[var(--border-color)]" />
         <button
-          className="flex w-full px-3 py-2 pr-2 items-center justify-between rounded-[4px] border-[var(--border-color-dark)] border-[1px] text-[11px] transition-colors cursor-pointer bg-[var(--background-element)]"
+          className="flex w-full px-3 py-2 pr-2 items-center justify-between rounded-[4px] border-[var(--border-color)] border-[1px] text-[11px] transition-colors cursor-pointer bg-[var(--background-element)]"
           onClick={() => setShowDetail(!showDetail)}
         >
           <span className="uppercase">{t("betDetails")}</span>
@@ -564,7 +564,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
         </button>
         {showDetail &&
           bet.legs.map((leg, i) => (
-            <div className="flex items-center bg-[var(--sub-element)] border-[1px] border-[var(--border-color-dark)] p-2 justify-between gap-[2px] w-full">
+            <div className="flex items-center bg-[var(--sub-element)] border-[1px] border-[var(--border-color)] p-2 justify-between gap-[2px] w-full">
               <div className="flex flex-col gap-[2px]">
                 <span className="flex items-center">
                   {formatDate(bet.placedAt)},{" "}
@@ -614,7 +614,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
               </div>
             </div>
           ))}
-        {/* <div className="w-full h-[1px] bg-[var(--border-color-dark)]" /> */}
+        {/* <div className="w-full h-[1px] bg-[var(--border-color)]" /> */}
         {/* <div className="flex gap-3 items-center w-full">
           <span
             className={`flex items-center justify-center w-6 h-6 rounded-[4px] cursor-pointer bg-white/10 ${!isMobile.value ? "hover:bg-white/20" : ""}`}

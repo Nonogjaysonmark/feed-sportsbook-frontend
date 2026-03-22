@@ -21,10 +21,10 @@ interface SpecialNavigationProps {}
 export const SpecialNavigation: FunctionComponent<
   SpecialNavigationProps
 > = () => {
-  const { baseTheme } = getAppConfig();
   const [, setLocation] = useLocation();
   const { sportName } = useRouteParams();
   const { t: tCommon } = useTranslate("common");
+  const { baseTheme } = getAppConfig();
 
   const LinkButtonOnClick = (e: MouseEvent, path: string) => {
     e.stopPropagation();
@@ -91,9 +91,7 @@ export const SpecialNavigation: FunctionComponent<
   };
 
   return (
-    <div
-      className={`flex flex-col w-full ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"} rounded-[4px]`}
-    >
+    <div className="flex flex-col w-full text-[var(--text-basic-color)] rounded-[4px]">
       {navigationItems.map((item) => (
         <div
           className={`flex flex-col w-full rounded-[4px] overflow-hidden ${
@@ -117,7 +115,7 @@ export const SpecialNavigation: FunctionComponent<
               {item.icon && (
                 <img
                   src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/${item.icon}.png`}
-                  className={`w-[24px] h-[24px] ${baseTheme === "light" ? "" : "invert"}`}
+                  className={`w-[24px] h-[24px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                 />
               )}
 
@@ -131,14 +129,14 @@ export const SpecialNavigation: FunctionComponent<
                 {item.isExpandable ? (
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-                    className={`w-[24px] h-[24px]  brightness-0 transition-all duration-300 ${baseTheme === "light" ? "" : "invert"} ${
+                    className={`w-[24px] h-[24px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"} transition-all duration-300 ${
                       itemExpanded[item.id] ? " -rotate-90" : "rotate-90"
                     }`}
                   />
                 ) : (
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-                    className={`w-[24px] h-[24px]  transition-all duration-300 ${baseTheme === "light" ? "" : "invert"}`}
+                    className={`w-[24px] h-[24px] transition-all duration-300 ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                   />
                 )}
               </>
@@ -173,7 +171,7 @@ export const SpecialNavigation: FunctionComponent<
                   //   >
                   //     <img
                   //       src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${league.sportName}.png`}
-                  //       className={`w-[16px] h-full grayscale-100 ${baseTheme === "light" ? "" : "invert"}`}
+                  //       className="w-[16px] h-full grayscale-100 invert"
                   //     />
                   //     <div className="flex flex-1 flex-col">
                   //       <span className="flex-1 text-left text-[var(--text-blue)]">
@@ -216,7 +214,7 @@ export const SpecialNavigation: FunctionComponent<
                                 >
                                   <img
                                     src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${sport}.png`}
-                                    className={`w-[24px] ${baseTheme === "light" ? "" : "brightness-0 invert"}`}
+                                    className={`w-[24px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                                   />
                                   <div className="flex flex-1 flex-col">
                                     <span className="flex-1 text-left text-[var(--text-primary-color)]">

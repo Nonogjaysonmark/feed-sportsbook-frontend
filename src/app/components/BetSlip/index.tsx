@@ -63,6 +63,7 @@ export const BetSlip: FunctionComponent = () => {
   const { multiBetEnabled, systemBetEnabled } = useEnableBetType();
   const [anyOddsChange, setAnyOddsChange] = useState(false);
   const [settedMulti, setSettedMulti] = useState(false);
+  const { baseTheme } = getAppConfig();
 
   // bet type tabs definition (used for rendering tablist)
   const betTypeTabs = [
@@ -654,8 +655,8 @@ export const BetSlip: FunctionComponent = () => {
         className={`flex flex-col max-h-[calc(100vh-200px)] ${
           isExpanded
             ? "rounded-t-[32px]"
-            : "rounded-[32px] border border-[var(--border-color-dark)]"
-        } overflow-hidden w-full text-[var(--text-basic-color-dark)] bg-[var(--background-color-dark)] relative shadow-[-8px_-4px_4px_rgba(0,0,0,0.1)] ${
+            : "rounded-[32px] border border-[var(--border-color)]"
+        } overflow-hidden w-full text-[var(--text-basic-color)] bg-[var(--background-color)] relative shadow-[-8px_-4px_4px_rgba(0,0,0,0.1)] ${
           betSlipExpanded.value ? "z-[50]" : "z-45"
         }`}
       >
@@ -674,7 +675,7 @@ export const BetSlip: FunctionComponent = () => {
               alt="Bet Slip"
               className="w-8 h-8"
             />
-            <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[var(--background-element-dark)] text-[10px] flex items-center justify-center text-white font-bold">
+            <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[var(--background-element)] text-[10px] flex items-center justify-center text-[var(--text-basic-color)] font-bold">
               {selectedOdds.value.length}
             </span>
           </div>
@@ -687,7 +688,7 @@ export const BetSlip: FunctionComponent = () => {
 
         {/* Expandable content */}
         <div
-          className={`grid min-h-0 transition-[grid-template-rows] bg-[var(--sub-element-color-dark)] duration-300 ease-in-out ${
+          className={`grid min-h-0 transition-[grid-template-rows] bg-[var(--sub-element-color)] duration-300 ease-in-out ${
             isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
           }`}
         >
@@ -701,7 +702,7 @@ export const BetSlip: FunctionComponent = () => {
                     <img
                       src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/trash.png`}
                       alt="remove all"
-                      className="w-4 h-4 brightness-0 invert cursor-pointer"
+                      className={`w-4 h-4 ${baseTheme === "dark" ? "brightness-0 invert" : ""} cursor-pointer`}
                       onClick={() => RemoveAllBets()}
                     />
                     <div className="w-[1px] h-6 bg-[var(--primary-border-color)]" />
@@ -738,7 +739,7 @@ export const BetSlip: FunctionComponent = () => {
                           <img
                             src={`${BASE_ASSET_PUBLIC_URL}/icons/info.png`}
                             alt="info"
-                            className="w-3 h-3 brightness-0 invert cursor-help"
+                            className={`w-3 h-3 ${baseTheme === "dark" ? "brightness-0 invert" : ""} cursor-help`}
                           />
                         </sl-tooltip>
                       </div>
@@ -755,7 +756,7 @@ export const BetSlip: FunctionComponent = () => {
 
                 {/* <div
                   className={
-                    "flex flex-col text-[var(--text-sub-color-dark)] p-2 m-2 rounded-[8px] overflow-hidden border-[1px] gap-2 bg-[var(--sub-element-secondary-dark)] transition-all duration-300 ease-in-out"
+                    "flex flex-col text-[var(--text-sub-color)] p-2 m-2 rounded-[8px] overflow-hidden border-[1px] gap-2 bg-[var(--sub-element-secondary)] transition-all duration-300 ease-in-out"
                     // (isOpenedSettings
                     //   ? " max-h-[420px] opacity-100 translate-y-0 block m-2 p-2"
                     //   : " max-h-0 opacity-0 -translate-y-2 pointer-events-none none")
@@ -795,7 +796,7 @@ export const BetSlip: FunctionComponent = () => {
                     <Switch
                       checked={higherOdds}
                       onChange={(checked: boolean) => setHigherOdds(checked)}
-                      className="bg-[var(--border-color-dark)]"
+                      className="bg-[var(--border-color)]"
                     />
                   </div>
                 </div> */}
@@ -805,7 +806,7 @@ export const BetSlip: FunctionComponent = () => {
                   <nav
                     role="tablist"
                     aria-label="Bet types"
-                    className="flex w-full items-center bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)] rounded-[4px] justify-between px-4 gap-2"
+                    className="flex w-full items-center bg-[var(--sub-element-secondary)] border border-[var(--border-color)] rounded-[4px] justify-between px-4 gap-2"
                   >
                     {betTypeTabs.map((tab) => (
                       <button
@@ -881,7 +882,7 @@ export const BetSlip: FunctionComponent = () => {
                                     parseFloat(value) || 0;
                                 }}
                                 placeholder={t("enterStake")}
-                                className="w-full px-2 py-1.5 bg-[var(--sub-element-secondary-dark)] text-[12px] border-[1px] border-[var(--border-color-dark)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
+                                className="w-full px-2 py-1.5 bg-[var(--sub-element-secondary)] text-[12px] border-[1px] border-[var(--border-color)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
                               />
 
                               <div className="flex items-center justify-between text-[13px] font-bold">
@@ -939,7 +940,7 @@ export const BetSlip: FunctionComponent = () => {
                                       parseFloat(value) || 0;
                                   }}
                                   placeholder={t("enterStake")}
-                                  className="w-full px-2 py-1.5 bg-[var(--sub-element-secondary-dark)] text-[12px] border-[1px] border-[var(--border-color-dark)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
+                                  className="w-full px-2 py-1.5 bg-[var(--sub-element-secondary)] text-[12px] border-[1px] border-[var(--border-color)] rounded-[4px] placeholder: focus:outline-none focus:border-[var(--focused-primary-border-color)]"
                                 />
 
                                 <div className="flex items-center justify-between text-[13px] font-bold">
@@ -1068,7 +1069,7 @@ export const BetSlip: FunctionComponent = () => {
                                   ]);
                                 }
                               }}
-                              className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[1px] border-[var(--border-color-dark)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] bg-[var(--sub-element-secondary-dark)]"
+                              className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[1px] border-[var(--border-color)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] bg-[var(--sub-element-secondary)]"
                             />
                             <input
                               type="number"
@@ -1085,7 +1086,7 @@ export const BetSlip: FunctionComponent = () => {
                                   ]);
                                 }
                               }}
-                              className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[1px] border-[var(--border-color-dark)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] bg-[var(--sub-element-secondary-dark)]"
+                              className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[1px] border-[var(--border-color)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] bg-[var(--sub-element-secondary)]"
                             />
                             <input
                               type="number"
@@ -1102,7 +1103,7 @@ export const BetSlip: FunctionComponent = () => {
                                   ]);
                                 }
                               }}
-                              className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[1px] border-[var(--border-color-dark)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] bg-[var(--sub-element-secondary-dark)]"
+                              className="flex flex-1 min-w-0 w-full items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] border-[1px] border-[var(--border-color)] text-center focus:outline-none focus:border-[var(--focused-primary-border-color)] bg-[var(--sub-element-secondary)]"
                             />
                           </>
                         ) : (
@@ -1111,7 +1112,7 @@ export const BetSlip: FunctionComponent = () => {
                               onClick={() =>
                                 handleQuickAmountClick(quickAmounts[0])
                               }
-                              className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] transition-colors border-[1px] border-[var(--border-color-dark)] cursor-pointer ${
+                              className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal px-[2px] rounded-[4px] transition-colors border-[1px] border-[var(--border-color)] cursor-pointer ${
                                 !isMobile.value ? "hover:bg-white/10" : ""
                               }`}
                             >
@@ -1121,7 +1122,7 @@ export const BetSlip: FunctionComponent = () => {
                               onClick={() =>
                                 handleQuickAmountClick(quickAmounts[1])
                               }
-                              className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal border-[1px] border-[var(--border-color-dark)] px-[2px] rounded-[4px] transition-colors cursor-pointer ${
+                              className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal border-[1px] border-[var(--border-color)] px-[2px] rounded-[4px] transition-colors cursor-pointer ${
                                 !isMobile.value ? "hover:bg-white/20" : ""
                               }`}
                             >
@@ -1131,7 +1132,7 @@ export const BetSlip: FunctionComponent = () => {
                               onClick={() =>
                                 handleQuickAmountClick(quickAmounts[2])
                               }
-                              className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal border-[1px] border-[var(--border-color-dark)] px-[2px] rounded-[4px] transition-colors cursor-pointer ${
+                              className={`flex flex-1 items-center justify-center h-full  text-[14px] font-normal border-[1px] border-[var(--border-color)] px-[2px] rounded-[4px] transition-colors cursor-pointer ${
                                 !isMobile.value ? "hover:bg-white/20" : ""
                               }`}
                             >
@@ -1142,7 +1143,7 @@ export const BetSlip: FunctionComponent = () => {
 
                         <button
                           onClick={() => setIsEditMode(!isEditMode)}
-                          className={`flex w-[34px] items-center justify-center h-full border-[1px] border-[var(--border-color-dark)] rounded-[4px] transition-colors cursor-pointer ${
+                          className={`flex w-[34px] items-center justify-center h-full border-[1px] border-[var(--border-color)] rounded-[4px] transition-colors cursor-pointer ${
                             !isMobile.value ? "hover:bg-white/20" : ""
                           }`}
                         >
@@ -1164,7 +1165,7 @@ export const BetSlip: FunctionComponent = () => {
                             <img
                               src={`${BASE_ASSET_PUBLIC_URL}/icons/edit.png`}
                               alt="edit"
-                              className="w-[18px] h-[18px]"
+                              className={`w-[18px] h-[18px] ${baseTheme === "dark" ? "" : "brightness-0"}`}
                             />
                           )}
                         </button>
@@ -1173,7 +1174,7 @@ export const BetSlip: FunctionComponent = () => {
 
                     <div className="w-full rounded-[4px] p-[5px] mb-[20px] relative">
                       {isLoading && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-[var(--sub-element-secondary-dark)] rounded-[4px] z-10">
+                        <div className="absolute inset-0 flex items-center justify-center bg-[var(--sub-element-secondary)] rounded-[4px] z-10">
                           <Loader />
                         </div>
                       )}
@@ -1184,7 +1185,7 @@ export const BetSlip: FunctionComponent = () => {
                         disabled={isLoading || !betable}
                         className={`w-full h-[36px] px-[10px] rounded-[4px] disabled:opacity-50 disabled:cursor-not-allowed bg-[var(--primary-color)]`}
                       >
-                        <span className="text-[12px] text-[var(--text-basic-color-dark)] uppercase font-normal ">
+                        <span className="text-[12px] text-[var(--text-basic-color)] uppercase font-normal ">
                           {t("betNow")}
                         </span>
                       </button>

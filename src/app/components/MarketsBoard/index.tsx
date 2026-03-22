@@ -63,7 +63,6 @@ export const MarketsBoard: FunctionComponent = () => {
     tMarketModel[]
   >([]);
   const inFlight = useRef(false);
-  const theme = "dark";
   const clockRef = useRef<HTMLSpanElement>(null);
 
   const eventData = eventId
@@ -290,21 +289,19 @@ export const MarketsBoard: FunctionComponent = () => {
 
   return (
     <div
-      className={`flex flex-col flex-1 min-w-0 text-[var(--text-basic-color${theme === "dark" ? "-dark" : ""})] ${
+      className={`flex flex-col flex-1 min-w-0 text-[var(--text-basic-color)] ${
         isMobile.value ? "w-full" : "w-full"
       } min-h-0 h-full my-2 md:px-2 gap-2 overflow-y-auto overflow-x-hidden`}
     >
       {!loading && (
-        <div
-          className={`relative w-full flex flex-col items-center rounded-[8px] pb-2 px-1 overflow-hidden flex-shrink-0 border ${theme === "dark" ? "border-none" : " border-[var(--border-color)]"}`}
-        >
+        <div className="relative w-full flex flex-col items-center rounded-[8px] pb-2 px-1 overflow-hidden flex-shrink-0 border border-none">
           <div
             className={`flex w-full h-[48px] items-center ${pageName === "live" ? "justify-between" : "bg-[var(--background-element)] max-w-[752px]  justify-center mt-2 rounded-lg"} px-3`}
           >
             <div className="flex items-center gap-2">
               <img
                 src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${eventData?.sport}.png`}
-                className={`w-[20px] h-[20px] ${theme === "dark" ? "invert" : ""}`}
+                className="w-[20px] h-[20px] invert"
               />
               <span className="text-[12px] font-normal">
                 {/* {eventData?.region ?? ""} - {eventData?.league || ""} */}
@@ -314,11 +311,11 @@ export const MarketsBoard: FunctionComponent = () => {
             </div>
           </div>
           <div
-            className={`flex flex-col items-center w-full max-w-[752px] border border-[var(--border-color-dark)] bg-[var(--sub-element-color-dark)] p-2 rounded-lg gap-2`}
+            className={`flex flex-col items-center w-full max-w-[752px] border border-[var(--border-color)] bg-[var(--sub-element-color)] p-2 rounded-lg gap-2`}
           >
             <div className="flex w-full flex-col justify-center items-center">
               {pageName === "live" && (
-                <span className="bg-[var(--sub-element-secondary-dark)] flex w-fit items-center py-[2px] px-[6px] rounded-full text-[11px] leading-[12px] font-bold">
+                <span className="bg-[var(--sub-element-secondary)] flex w-fit items-center py-[2px] px-[6px] rounded-full text-[11px] leading-[12px] font-bold">
                   {eventData?.status === "Finished" ? (
                     "Finished"
                   ) : eventData?.status === "Coverage lost" || !eventData ? (
@@ -410,20 +407,17 @@ export const MarketsBoard: FunctionComponent = () => {
         <MarketBoardLoader
           marketsCount={4}
           oddsPerMarket={3}
-          theme={theme}
           pageName={pageName}
         />
       ) : (
         <>
           {isMobile.value && pageName === "live" && <StateScoreBoard />}
           <div
-            className={`flex flex-col gap-[2px] min-w-0 bg-[var(--sub-element-color-dark)] rounded-[8px]`}
+            className={`flex flex-col gap-[2px] min-w-0 bg-[var(--sub-element-color)] rounded-[8px]`}
           >
             {/* Search Bar or Tablist Container */}
             {showSearch ? (
-              <div
-                className={`flex items-center w-full h-9 pr-[10px] rounded-[4px] ${theme === "dark" ? "bg-[var(--sub-element-secondary-dark)]" : "bg-[var(--sub-element-secondary)]"} gap-2`}
-              >
+              <div className="flex items-center w-full h-9 pr-[10px] rounded-[4px] bg-[var(--sub-element-secondary)] gap-2">
                 <button
                   onClick={() => setShowSearch(false)}
                   className={`flex items-center justify-center w-9 h-9 rounded-[4px]  transition-colors shrink-0 ${
@@ -439,24 +433,21 @@ export const MarketsBoard: FunctionComponent = () => {
                 <input
                   type="text"
                   placeholder={tMarkets("searchPlaceholder")}
-                  className={`flex-1 px-2 bg-transparent outline-none text-[14px] leading-[36px] ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"} placeholder-white/60`}
+                  className="flex-1 px-2 bg-transparent outline-none text-[14px] leading-[36px] text-[var(--text-basic-color)] placeholder-white/60"
                   autoFocus
                   onChange={(e: any) => setSearchQuery(e.target.value)}
                   value={searchQuery}
                 />
               </div>
             ) : (
-              <div
-                className={`flex items-center gap-0 w-full rounded-[4px] ${theme === "dark" ? "bg-[var(--sub-element-color-dark)]" : "bg-[var(--background-element)]"} overflow-hidden rounded-lg`}
-              >
+              <div className="flex items-center gap-0 w-full rounded-[4px] bg-[var(--sub-element-color)] overflow-hidden rounded-lg">
                 <HorizontalTabs>
                   <button
                     onClick={() => {
                       isBuilding.value = !isBuilding.value;
                     }}
                     className={`flex items-baseline gap-0 px-3 h-9 ml-1 shrink-0 transition-colors relative ${
-                      activeTab === -1 &&
-                      `${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
+                      activeTab === -1 && "text-[var(--text-basic-color)]"
                     } ${
                       isBuilding.value &&
                       " rounded-full border-[1px] border-[var(--primary-color)]"
@@ -476,7 +467,7 @@ export const MarketsBoard: FunctionComponent = () => {
                     }}
                     className={`flex items-baseline gap-0 px-3 h-9 shrink-0 transition-colors rounded-full ${
                       activeTab === 0
-                        ? `bg-[var(--highlight-background-dark)] ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
+                        ? "bg-[var(--highlight-background)] text-[var(--text-basic-color)]"
                         : ""
                     }`}
                   >
@@ -496,7 +487,7 @@ export const MarketsBoard: FunctionComponent = () => {
                           }}
                           className={`flex items-baseline gap-0 px-3 h-9 shrink-0 transition-colors rounded-full ${
                             activeTab === tab.id
-                              ? `bg-[var(--highlight-background-dark)] ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`
+                              ? "bg-[var(--highlight-background)] text-[var(--text-basic-color)]"
                               : ""
                           }`}
                         >
@@ -519,12 +510,8 @@ export const MarketsBoard: FunctionComponent = () => {
 
           <div className="flex flex-col w-full gap-2 pt-1 pb-4">
             {eventData?.status === "Coverage lost" || !eventData ? (
-              <div
-                className={`flex items-center justify-center w-full py-4 ${theme === "dark" ? "bg-[var(--sub-element-secondary-dark)]" : "bg-[var(--sub-element-secondary)]"} rounded-[4px]`}
-              >
-                <span
-                  className={`text-[14px] w-full text-center ${theme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"}`}
-                >
+              <div className="flex items-center justify-center w-full py-4 bg-[var(--sub-element-secondary)] rounded-[4px]">
+                <span className="text-[14px] w-full text-center text-[var(--text-basic-color)]">
                   There is no available market for this event
                 </span>
               </div>
@@ -540,7 +527,6 @@ export const MarketsBoard: FunctionComponent = () => {
                   marketId={market.id}
                   eventId={eventId ? parseInt(eventId) : 0}
                   Collapsed={allCollapsed}
-                  theme={theme}
                 />
               ))
             )}

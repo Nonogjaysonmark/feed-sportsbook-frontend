@@ -207,7 +207,7 @@ export const HandleCashout: FunctionComponent<HandleCashoutProps> = ({
 
   return (
     <div
-      className={`${isMobile.value ? "w-[100vw] h-[100vh]" : "w-[400px] max-w-full"} mx-auto bg-[var(--background-element)] rounded-[4px] p-4 text-[var(--text-basic-color-dark)]`}
+      className={`${isMobile.value ? "w-[100vw] h-[100vh]" : "w-[400px] max-w-full"} mx-auto bg-[var(--background-element)] rounded-[4px] p-4 text-[var(--text-basic-color)]`}
     >
       {/* Header */}
       <div className="w-full px-[15px] h-[49px] flex items-center justify-between">

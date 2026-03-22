@@ -62,19 +62,19 @@ function getToastStyles(): string {
     }
     .sl-toast-stack sl-alert::part(base) {
       background: var(--background-element) !important;
-      color: var(--text-basic-color-dark) !important;
+      color: var(--text-basic-color) !important;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
     .sl-toast-stack sl-alert::part(message) {
-      color: var(--text-basic-color-dark) !important;
+      color: var(--text-basic-color) !important;
     }
     .sl-toast-stack sl-alert::part(close-button),
     .sl-toast-stack sl-alert::part(close-button__base) {
-      color: var(--text-basic-color-dark) !important;
+      color: var(--text-basic-color) !important;
     }
     .sl-toast-stack sl-alert::part(close-button):hover,
     .sl-toast-stack sl-alert::part(close-button__base):hover {
-      color: var(--text-basic-color-dark) !important;
+      color: var(--text-basic-color) !important;
       opacity: 0.8;
     }
     .sl-toast-stack sl-alert.app-toast--success::part(base) { border: 4px solid var(--primary-color); }

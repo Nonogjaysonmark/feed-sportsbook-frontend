@@ -148,10 +148,10 @@ export const Search: FunctionComponent = () => {
         onSlClose={() => (showSearchState.value = false)}
         className="searchDialog mx-auto my-auto rounded-[24px] pb-4 flex flex-col"
       >
-        <div className="flex flex-col gap-4 flex-1 overflow-hidden text-[var(--text-basic-color-dark)]">
+        <div className="flex flex-col gap-4 flex-1 overflow-hidden text-[var(--text-basic-color)]">
           {/* Search Bar */}
           <div className="flex searchBar items-center w-full gap-2">
-            <div className="flex items-center w-full border border-[var(--border-color-dark)] rounded-full py-2 bg-background-element px-4">
+            <div className="flex items-center w-full border border-[var(--border-color)] rounded-full py-2 bg-background-element px-4">
               <img
                 src={`${baseUrl}/assets/icons/search-small.svg`}
                 className="w-4 h-4 mr-2 opacity-50 brightness-0 invert"
@@ -165,7 +165,7 @@ export const Search: FunctionComponent = () => {
                   setSearchQuery((e.target as HTMLInputElement).value)
                 }
                 onKeyPress={handleKeyPress}
-                className="flex-1 w-full border-none text-[var(--text-basic-color-dark)] bg-[var(--background-element)] outline-none text-[14px]"
+                className="flex-1 w-full border-none text-[var(--text-basic-color)] bg-[var(--background-element)] outline-none text-[14px]"
                 placeholder="Search matches, leagues, sports, region..."
               />
             </div>
@@ -181,8 +181,8 @@ export const Search: FunctionComponent = () => {
                   onClick={() => setSelectedSport(sport)}
                   className={`px-3 py-1.5 rounded-full text-[14px] font-medium transition-all ${
                     selectedSport === sport
-                      ? "bg-[var(--highlight-background-dark)] text-[var(--text-basic-color-dark)]"
-                      : "bg-[var(--background-element)] text-[var(--text-basic-color-dark)] hover:bg-[var(--highlight-background-dark)]"
+                      ? "bg-[var(--highlight-background)] text-[var(--text-basic-color)]"
+                      : "bg-[var(--background-element)] text-[var(--text-basic-color)] hover:bg-[var(--highlight-background)]"
                   }`}
                 >
                   {getTranslatedText(sport)}
@@ -226,7 +226,7 @@ export const Search: FunctionComponent = () => {
                         isOpenedMyBet.value = false;
                         isOpenedSidebar.value = false;
                       }}
-                      className="flex items-start gap-2 w-full text-left rounded-lg p-3 hover:bg-[var(--highlight-background-dark)] border border-[var(--border-color-dark)] bg-[var(--sub-element-secondary-dark)] transition-colors"
+                      className="flex items-start gap-2 w-full text-left rounded-lg p-3 hover:bg-[var(--highlight-background)] border border-[var(--border-color)] bg-[var(--sub-element-secondary)] transition-colors"
                     >
                       <img
                         src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${m.sport}.png`}
@@ -237,7 +237,7 @@ export const Search: FunctionComponent = () => {
                         }}
                       />
                       <div className="flex flex-col min-w-0 flex-1">
-                        <span className="text-[14px] font-medium text-[var(--text-basic-color-dark)] truncate">
+                        <span className="text-[14px] font-medium text-[var(--text-basic-color)] truncate">
                           {m.participants ? (
                             <>
                               {m.participants
@@ -250,7 +250,7 @@ export const Search: FunctionComponent = () => {
                           )}
                         </span>
                         {m.startDate != null && (
-                          <span className="text-[12px] text-[var(--text-sub-color-dark)] mt-0.5">
+                          <span className="text-[12px] text-[var(--text-sub-color)] mt-0.5">
                             {formatEventDate(m.startDate)}
                           </span>
                         )}
@@ -263,7 +263,7 @@ export const Search: FunctionComponent = () => {
                     <button
                       type="button"
                       onClick={() => setVisibleCount((c) => c + STEP_VIEW_MORE)}
-                      className="text-[14px] font-medium text-[var(--text-basic-color-dark)] hover:text-[var(--text-primary-color-dark)]"
+                      className="text-[14px] font-medium text-[var(--text-basic-color)] hover:text-[var(--text-primary-color)]"
                     >
                       View more...
                     </button>

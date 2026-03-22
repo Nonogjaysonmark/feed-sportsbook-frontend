@@ -323,7 +323,7 @@ export const PreMatchPanel: FunctionComponent = () => {
 
   return (
     <div
-      className={`overflow-hidden flex w-full flex-col gap-2 md:p-2 rounded-[16px] bg-[var(--background-element-dark)] transition-all duration-300 ease-in-out text-[var(--text-basic-color-dark)]`}
+      className={`overflow-hidden flex w-full flex-col gap-2 md:p-2 rounded-[16px] bg-[var(--background-element)] transition-all duration-300 ease-in-out text-[var(--text-basic-color)]`}
     >
       <div className="flex flex-col w-full sticky top-0">
         <div className="flex w-full pt-4 pb-2 px-2 items-center">
@@ -337,7 +337,7 @@ export const PreMatchPanel: FunctionComponent = () => {
             </span>
           </div>
           {/* <div className="flex items-center gap-2">
-            <span className="text-[12px] text-[var(--text-secondary-color-dark)] rounded-full cursor-default bg-[var(--sub-element-secondary-dark)] px-2 py-1">
+            <span className="text-[12px] text-[var(--text-secondary-color)] rounded-full cursor-default bg-[var(--sub-element-secondary)] px-2 py-1">
               {summarySports.value.counts[selectedSport]?.total} {tCommon("liveMatches")}
             </span>
             <img
@@ -352,7 +352,6 @@ export const PreMatchPanel: FunctionComponent = () => {
           sportsData={sportsData}
           selectedSport={selectedSport}
           onSelectSport={(sport) => setSelectedSport(sport)}
-          theme="dark"
           loading={loading}
           isLive={true}
           showPopular={true}
@@ -367,7 +366,7 @@ export const PreMatchPanel: FunctionComponent = () => {
               <nav
                 role="tablist"
                 aria-label="Market types"
-                className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} px-4 text-[var(--text-basic-color-dark)] snap-x snap-mandatory`}
+                className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} px-4 text-[var(--text-basic-color)] snap-x snap-mandatory`}
               >
                 {selectedMarekts.map((m) => {
                   const isSelected = selectedMarketSlug === m;
@@ -429,7 +428,6 @@ export const PreMatchPanel: FunctionComponent = () => {
                                 <Match
                                   key={`${event.id}-${region}-${league}`}
                                   eventId={event.id}
-                                  theme="dark"
                                   marketSlug={selectedMarketSlug}
                                   // isLive={true}
                                   allowAutoSelect={true}
@@ -458,7 +456,7 @@ export const PreMatchPanel: FunctionComponent = () => {
           {(loadedCount[selectedSport] ?? 0) > 0 &&
             (loadedCount[selectedSport] ?? 0) < flatList.length && (
               <button
-                className="text-[12px] md:mx-[5px] md:py-2 text-[var(--text-secondary-color-dark)] rounded-full cursor-pointer bg-[var(--sub-element-secondary-dark)] px-2 py-1 disabled:opacity-50"
+                className="text-[12px] md:mx-[5px] md:py-2 text-[var(--text-secondary-color)] rounded-full cursor-pointer bg-[var(--sub-element-secondary)] px-2 py-1 disabled:opacity-50"
                 type="button"
                 onClick={() => handleShowMore()}
                 disabled={loadingMore}

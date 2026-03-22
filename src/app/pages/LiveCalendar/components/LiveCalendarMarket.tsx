@@ -53,7 +53,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
   return (
     <div className="flex gap-2 h-[36px] w-full items-center cursor-pointer">
       <div
-        className={`flex w-full min-h-full rounded-[8px] border-[1px] border-[var(--border-color-dark)] items-center justify-center group ${!isMobile.value && "hover:bg-[var(--primary-color)] transition-colors"} ${isSelected(odd1?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
+        className={`flex w-full min-h-full rounded-[8px] border-[1px] border-[var(--border-color)] items-center justify-center group ${!isMobile.value && "hover:bg-[var(--primary-color)] transition-colors"} ${isSelected(odd1?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary)]"}`}
         onClick={() =>
           value1 !== -1 &&
           value1 !== 0 &&
@@ -71,7 +71,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
         }
       >
         <span
-          className={`text-[12px] ${isSelected(odd1?.properties?.uuid || "") ? "text-white" : "text-[var(--text-primary-color-dark)] group-hover:text-white"}`}
+          className={`text-[12px] ${isSelected(odd1?.properties?.uuid || "") ? "text-white" : "text-[var(--text-primary-color)] group-hover:text-white"}`}
         >
           {value1 === -1 ? (
             "-"
@@ -89,12 +89,12 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
 
       {isWinner &&
         (isTwoColumn ? (
-          <div className="flex w-full min-h-full border-[1px] border-[var(--border-color-dark)] rounded-[8px] items-center justify-center bg-[var(--sub-element-secondary-dark)]">
+          <div className="flex w-full min-h-full border-[1px] border-[var(--border-color)] rounded-[8px] items-center justify-center bg-[var(--sub-element-secondary)]">
             <span className={`text-[12px] text-[var(--primary-color)]`}>-</span>
           </div>
         ) : (
           <div
-            className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color-dark)] justify-center group ${!isMobile.value && "hover:bg-[var(--primary-color)] transition-colors"} ${isSelected(odd2?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
+            className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color)] justify-center group ${!isMobile.value && "hover:bg-[var(--primary-color)] transition-colors"} ${isSelected(odd2?.properties?.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary)]"}`}
             onClick={() => {
               value2 !== -1 &&
                 value2 !== 0 &&
@@ -112,7 +112,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
             }}
           >
             <span
-              className={`text-[12px] ${isSelected(odd2?.properties?.uuid || "") ? "text-white" : "text-[var(--text-primary-color-dark)] group-hover:text-white"}`}
+              className={`text-[12px] ${isSelected(odd2?.properties?.uuid || "") ? "text-white" : "text-[var(--text-primary-color)] group-hover:text-white"}`}
             >
               {value2 === -1 ? (
                 "-"
@@ -134,7 +134,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
         const value = isTwoColumn ? value2 : value3;
         return (
           <div
-            className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color-dark)] justify-center group ${!isMobile.value && "hover:bg-[var(--primary-color)] transition-colors"} ${isSelected((isTwoColumn ? odd2 : odd3)?.properties.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary-dark)]"}`}
+            className={`flex w-full min-h-full items-center rounded-[8px] border-[1px] border-[var(--border-color)] justify-center group ${!isMobile.value && "hover:bg-[var(--primary-color)] transition-colors"} ${isSelected((isTwoColumn ? odd2 : odd3)?.properties.uuid || "") ? "bg-[var(--primary-color)]" : "bg-[var(--sub-element-secondary)]"}`}
             onClick={() => {
               const odd = isTwoColumn ? odd2 : odd3;
               const value = isTwoColumn ? value2 : value3;
@@ -153,7 +153,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
             }}
           >
             <span
-              className={`text-[12px] ${isSelected(odd?.properties?.uuid || "") ? "text-white" : "text-[var(--text-primary-color-dark)] group-hover:text-white"}`}
+              className={`text-[12px] ${isSelected(odd?.properties?.uuid || "") ? "text-white" : "text-[var(--text-primary-color)] group-hover:text-white"}`}
             >
               {value === -1 ? (
                 "-"

@@ -13,7 +13,6 @@ import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 export const OutrightMatches: FunctionComponent = () => {
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
   const [loading, setLoading] = useState<boolean>(true);
-  const { baseTheme } = getAppConfig();
   const sportsWithCount = useMemo<
     { count: number; name: string; slug: string }[]
   >(() => {
@@ -116,7 +115,7 @@ export const OutrightMatches: FunctionComponent = () => {
 
   return (
     <div
-      className={`flex flex-col w-full md:p-2 min-h-0 ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"} rounded-[4px]`}
+      className={`flex flex-col w-full md:p-2 min-h-0 text-[var(--text-basic-color)] rounded-[4px]`}
     >
       <div className="flex flex-col w-full gap-[10px]">
         <div className="flex flex-1 items-center gap-2">
@@ -134,7 +133,6 @@ export const OutrightMatches: FunctionComponent = () => {
               selectedSport || sportsWithCount[0]?.slug || "Soccer"
             }
             onSelectSport={setSelectedSport}
-            theme="dark"
             loading={loading}
           />
         </div>
@@ -220,7 +218,7 @@ export const OutrightMatches: FunctionComponent = () => {
                               <details
                                 key={match}
                                 open={true}
-                                className="flex flex-col w-full gap-1 bg-[var(--sub-element-color-dark)] text-[var(--text-basic-color-dark)] rounded-lg border border-[var(--border-color-dark)] group p-2 group/e"
+                                className="flex flex-col w-full gap-1 bg-[var(--sub-element-color)] text-[var(--text-basic-color)] rounded-lg border border-[var(--border-color)] group p-2 group/e"
                               >
                                 <summary className="flex w-full items-center gap-2 cursor-pointer justify-between">
                                   <span className="text-[14px]">
@@ -240,7 +238,6 @@ export const OutrightMatches: FunctionComponent = () => {
                                         key={marketSig.value.id}
                                         marketId={marketSig.value.id}
                                         eventId={match.id}
-                                        theme="dark"
                                       />
                                     ),
                                   )}

@@ -2,7 +2,7 @@ import { FunctionComponent } from "preact";
 
 const shimmerStyle = {
   background:
-    "linear-gradient(90deg, transparent 0%, var(--highlight-background-dark) 25%, var(--highlight-background) 50%, var(--highlight-background-dark) 75%, transparent 100%)",
+    "linear-gradient(90deg, transparent 0%, var(--highlight-background) 25%, var(--highlight-background) 50%, var(--highlight-background) 75%, transparent 100%)",
   backgroundSize: "300% 100%",
   animation: "flow 5s linear infinite",
 };
@@ -10,27 +10,17 @@ const shimmerStyle = {
 interface MarketBoardLoaderProps {
   marketsCount?: number;
   oddsPerMarket?: number;
-  theme?: "dark" | "light";
   pageName?: string;
 }
 
 const EventHeaderSkeleton: FunctionComponent<{
-  theme?: "dark" | "light";
   pageName?: string;
-}> = ({ theme = "light", pageName }) => {
-  const isDark = theme === "dark";
-  const border = isDark
-    ? "border-[var(--border-color-dark)]"
-    : "border-[var(--border-color)]";
-  const subBorder = isDark
-    ? "border-[var(--sub-element-secondary-dark)]"
-    : "border-[var(--sub-element-secondary)]";
-  const bg = isDark
-    ? "bg-[var(--background-element-dark)]"
-    : "bg-[var(--background-element)]";
-  const headerBg =
-    pageName === "live" ? "" : isDark ? "" : "bg-[var(--background-element)]";
-  const placeholder = "bg-[var(--highlight-background-dark)]";
+}> = ({ pageName }) => {
+  const border = "border-[var(--border-color)]";
+  const subBorder = "border-[var(--sub-element-secondary)]";
+  const bg = "bg-[var(--background-element)]";
+  const headerBg = pageName === "live" ? "" : "bg-[var(--background-element)]";
+  const placeholder = "bg-[var(--highlight-background)]";
 
   return (
     <div
@@ -75,16 +65,10 @@ const EventHeaderSkeleton: FunctionComponent<{
 
 const MarketSkeleton: FunctionComponent<{
   oddsCount?: number;
-  theme?: "dark" | "light";
-}> = ({ oddsCount = 3, theme = "light" }) => {
-  const isDark = theme === "dark";
-  const bg = isDark
-    ? "bg-[var(--sub-element-color-dark)]"
-    : "bg-[var(--sub-element-color)]";
-  const border = isDark
-    ? "border-[var(--border-color-dark)]"
-    : "border-[var(--border-color)]";
-  const placeholder = "bg-[var(--highlight-background-dark)]";
+}> = ({ oddsCount = 3 }) => {
+  const bg = "bg-[var(--sub-element-color)]";
+  const border = "border-[var(--border-color)]";
+  const placeholder = "bg-[var(--highlight-background)]";
 
   return (
     <div
@@ -130,24 +114,16 @@ const MarketSkeleton: FunctionComponent<{
 export const MarketBoardLoader: FunctionComponent<MarketBoardLoaderProps> = ({
   marketsCount = 4,
   oddsPerMarket = 3,
-  theme = "light",
   pageName,
 }) => {
-  const isDark = theme === "dark";
-  const tabBg = isDark
-    ? "bg-[var(--background-element-dark)]"
-    : "bg-[var(--background-element)]";
-  const marketsBtnBg = isDark
-    ? "bg-[var(--sub-element-color-dark)]"
-    : "bg-[var(--sub-element-color)]";
-  const marketsBtnBorder = isDark
-    ? "border-[var(--border-color-dark)]"
-    : "border-[var(--border-color)]";
-  const placeholder = "bg-[var(--highlight-background-dark)]";
+  const tabBg = "bg-[var(--background-element)]";
+  const marketsBtnBg = "bg-[var(--sub-element-color)]";
+  const marketsBtnBorder = "border-[var(--border-color)]";
+  const placeholder = "bg-[var(--highlight-background)]";
 
   return (
     <>
-      <EventHeaderSkeleton theme={theme} pageName={pageName} />
+      <EventHeaderSkeleton pageName={pageName} />
       {/* Tablist skeleton - matches MarketsBoard search + tabs row */}
       <div className="flex flex-col gap-[2px] min-w-0">
         <div
@@ -191,11 +167,7 @@ export const MarketBoardLoader: FunctionComponent<MarketBoardLoaderProps> = ({
       {/* Market skeletons */}
       <div className="flex flex-col w-full gap-2 pt-1 pb-4">
         {Array.from({ length: marketsCount }).map((_, index) => (
-          <MarketSkeleton
-            key={`market-${index}`}
-            oddsCount={oddsPerMarket}
-            theme={theme}
-          />
+          <MarketSkeleton key={`market-${index}`} oddsCount={oddsPerMarket} />
         ))}
       </div>
     </>

@@ -7,21 +7,15 @@ import {
   currentCompactState,
   panelCompactState,
 } from "@/state/panelCompactState";
-import { prematchMarkets } from "@/state/prematchMarkets";
-import { liveMarkets } from "@/state/liveMarkets";
 import { storeState } from "@/state/storeState";
-import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
-import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
+import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { popularMatchesState } from "@/state/popularMatchesState";
 import { getTranslatedText } from "@/helpers/getTranslate";
-import { translationState } from "@/state/translationState";
-import { useQuery } from "@tanstack/preact-query";
 import { getTeamlogo } from "@/helpers/getTeamlogos";
 
 interface MatchProps {
   eventId: number;
   marketSlug?: string;
-  theme?: "light" | "dark";
   // isLive?: boolean;
   allowAutoSelect?: boolean; // If true, will auto-select the first market if no marketSlug match is found
 }
@@ -51,7 +45,6 @@ export const formatStartDate = (timestamp: number): string => {
 export const Match: FunctionComponent<MatchProps> = ({
   eventId,
   marketSlug,
-  theme = "dark",
   // isLive = false,
   allowAutoSelect = false,
 }) => {
@@ -61,28 +54,11 @@ export const Match: FunctionComponent<MatchProps> = ({
 
   const [, setLocation] = useLocation();
   const live = event?.live;
+  const { baseTheme } = getAppConfig();
 
   const participants = event?.participants || [];
   const homeTeam = participants[0]?.name || "Team 1";
   const awayTeam = participants[1]?.name || "Team 2";
-
-  // const { data: homeTeamLogo } = useQuery<any>({
-  //   queryKey: ["logo", homeTeam],
-  //   queryFn: () => {
-  //     return apiGetTeamLogo(event.sport, homeTeam) ?? null;
-  //     // return apiGetTranslate(text, lang);
-  //   },
-  //   staleTime: Infinity,
-  // });
-
-  // const { data: awayTeamLogo } = useQuery<any>({
-  //   queryKey: ["logo", awayTeam],
-  //   queryFn: () => {
-  //     return apiGetTeamLogo(event.sport, awayTeam) ?? null;
-  //     // return apiGetTranslate(text, lang);
-  //   },
-  //   staleTime: Infinity,
-  // });
 
   const markets = event?.markets
     ? Object.values(event.markets).map((sig) => sig.value)
@@ -248,7 +224,7 @@ export const Match: FunctionComponent<MatchProps> = ({
   return (
     <div
       ref={matchRef}
-      className={`flex flex-col md:flex-row w-full cursor-pointer text-[14px] font-bold py-[10px] px-3 border-[1px] ${theme === "dark" ? "bg-[var(--sub-element-color-dark)] border-white/5 text-[var(--text-basic-color-dark)]" : "bg-[var(--sub-element-color)] black/10 text-[var(--text-basic-color)]"}`}
+      className={`flex flex-col md:flex-row w-full cursor-pointer text-[14px] font-bold py-[10px] px-3 border-[1px] bg-[var(--sub-element-color)] border-[var(--border-color)] text-[var(--text-basic-color)]`}
       style={{
         order:
           popularMatchesState.value?.[event?.sport]?.[event?.region]?.[
@@ -257,7 +233,7 @@ export const Match: FunctionComponent<MatchProps> = ({
       }}
     >
       <span
-        className={`${theme === "dark" ? "text-[var(--text-sub-color-dark)]" : "text-[var(--text-sub-color)]"} w-[60px] text-[12px] flex shrink-0 flex-col md:h-full p-[4px] items-center justify-start md:justify-center md:text-right`}
+        className={`text-[var(--text-sub-color)] w-[60px] text-[12px] flex shrink-0 flex-col md:h-full p-[4px] items-center justify-start md:justify-center md:text-right`}
       >
         {isLive ? (
           <span>
@@ -316,17 +292,17 @@ export const Match: FunctionComponent<MatchProps> = ({
                 {getTranslatedText(awayTeam) || awayTeam}
               </div>
               <div className="flex gap-[2px] h-full text-[11px] items-center justify-start truncate text-ellipsis overflow-hidden">
-                <div className="flex relative items-center w-[14px] h-[14px] justify-center rounded-full border border-white/30 p-[1px]">
+                <div className="flex relative items-center w-[14px] h-[14px] justify-center rounded-full border border-[var(--primary-border-color)] p-[1px]">
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${event?.sport}.png`}
                     onError={(e) => {
                       e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
                     }}
-                    className="w-[12px] h-[12px] brightness-0 invert object-contain shrink-0"
+                    className={`w-[12px] h-[12px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"} object-contain shrink-0`}
                     alt=""
                   />
                 </div>
-                <div className="flex relative left-[-6px] z-[1] items-center overflow-hidden w-[14px] h-[14px] justify-center rounded-full border border-white/30 p-[1px]">
+                <div className="flex relative left-[-6px] z-[1] items-center overflow-hidden w-[14px] h-[14px] justify-center rounded-full border border-[var(--primary-border-color)] p-[1px]">
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(event?.sport || "")}/${encodeURIComponent(event?.region || "")}/${encodeURIComponent(event?.league || "").toLowerCase()}.png`}
                     onError={(e) => {
@@ -355,12 +331,7 @@ export const Match: FunctionComponent<MatchProps> = ({
         </div>
 
         <div className="flex gap-2 flex-1 w-full my-[5px] md:my-0 md:min-w-[calc(50%)] md:max-w-[calc(50%)] items-center justify-center">
-          <Market
-            marketId={selectedMarket}
-            single={true}
-            eventId={eventId}
-            theme={theme}
-          />
+          <Market marketId={selectedMarket} single={true} eventId={eventId} />
           {/* {compact !== 1 && (
           <Market
             market={totalsMarket?.market as MarketType}

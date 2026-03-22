@@ -274,7 +274,7 @@ export const UpcomingMatches: FunctionComponent = () => {
 
   return (
     <div
-      className={`flex flex-col text-[var(--text-basic-color-dark)] w-full ${isMobile ? "" : "p-2"} pb-5 min-h-0`}
+      className={`flex flex-col text-[var(--text-basic-color)] w-full ${isMobile ? "" : "p-2"} pb-5 min-h-0`}
     >
       <div className="flex flex-col w-full gap-[10px]">
         <div className="flex w-full items-center gap-2 p-3 rounded-[4px]">
@@ -293,13 +293,13 @@ export const UpcomingMatches: FunctionComponent = () => {
             onSelect={(key: any) => {
               handleTimeFilterClick(key);
             }}
-            className="text-[var(--text-basic-color-dark)]"
+            className="text-[var(--text-basic-color)]"
             notInvert
             classNames={{
               panel:
-                "rounded-[8px] min-w-[200px] text-[var(--text-basic-color-dark)] border border-[var(--primary-border-color)] overflow-y-auto gap-[2px] bg-[var(--background-element-dark)] shadow-xl shadow-[4px_4px_8px_rgba(0,0,0,0.1)]",
+                "rounded-[8px] min-w-[200px] text-[var(--text-basic-color)] border border-[var(--primary-border-color)] overflow-y-auto gap-[2px] bg-[var(--background-element)] shadow-xl shadow-[4px_4px_8px_rgba(0,0,0,0.1)]",
               item: "text-[12px] py-1 bg-transparent ",
-              trigger: `bg-[var(--sub-element-secondary-dark)] border border-[var(--border-color-dark)] h-[28px] text-[12px] rounded-[8px] pr-1 gap-2 py-[2px]`,
+              trigger: `bg-[var(--sub-element-secondary)] border border-[var(--border-color)] h-[28px] text-[12px] rounded-[8px] pr-1 gap-2 py-[2px]`,
             }}
           >
             <SelectItem
@@ -327,7 +327,6 @@ export const UpcomingMatches: FunctionComponent = () => {
               selectedSport || upcomingSummaryCount[0]?.slug || "soccer"
             }
             onSelectSport={setSelectedSport}
-            theme="dark"
             loading={loading}
           />
         </div>
@@ -355,10 +354,10 @@ export const UpcomingMatches: FunctionComponent = () => {
                   notInvert
                   classNames={{
                     panel:
-                      "rounded-[8px] min-w-[200px] border border-[var(--primary-border-color)] overflow-y-auto gap-[2px] bg-[var(--sub-element-secondary-dark)] shadow-xl shadow-[4px_4px_8px_rgba(0,0,0,0.1)]",
-                    item: "text-[12px] py-1 bg-transparent text-[var(--text-basic-color-dark)] hover:bg-[var(--highlight-background)]",
+                      "rounded-[8px] min-w-[200px] border border-[var(--primary-border-color)] overflow-y-auto gap-[2px] bg-[var(--sub-element-secondary)] shadow-xl shadow-[4px_4px_8px_rgba(0,0,0,0.1)]",
+                    item: "text-[12px] py-1 bg-transparent text-[var(--text-basic-color)] hover:bg-[var(--highlight-background)]",
                     trigger:
-                      "bg-[var(--background-element-dark)] border border-[var(--primary-border-color)] h-[28px] text-[12px] rounded-[8px] pr-1 gap-2 py-[2px]",
+                      "bg-[var(--background-element)] border border-[var(--primary-border-color)] h-[28px] text-[12px] rounded-[8px] pr-1 gap-2 py-[2px]",
                   }}
                 >
                   {marketSelectOptions.map((market) => (
@@ -385,7 +384,7 @@ export const UpcomingMatches: FunctionComponent = () => {
                   ].map((label: string) => (
                     <div
                       key={label}
-                      className="flex text-[11px] w-full h-full rounded-lg border-[1px] border-[var(--border-color-dark)] bg-[var(--sub-element-secondary-dark)] items-center justify-center"
+                      className="flex text-[11px] w-full h-full rounded-lg border-[1px] border-[var(--border-color)] bg-[var(--sub-element-secondary)] items-center justify-center"
                     >
                       {label}
                     </div>
@@ -395,7 +394,7 @@ export const UpcomingMatches: FunctionComponent = () => {
             </div>
             <div className="w-full rounded-lg overflow-hidden flex-1 min-h-0">
               {visibleList.length === 0 && !loadingMatches ? (
-                <div className="px-2 py-2 text-[var(--text-secondary-color-dark)]">
+                <div className="px-2 py-2 text-[var(--text-secondary-color)]">
                   {tCommon("noDataAvailable")}
                 </div>
               ) : (
@@ -422,7 +421,7 @@ export const UpcomingMatches: FunctionComponent = () => {
               {visibleList.length > 0 &&
                 loadedCount < flatListByTime.length && (
                   <button
-                    className="text-[14px] mt-2 w-full text-[var(--text-secondary-color-dark)] rounded-full cursor-pointer bg-[var(--sub-element-secondary-dark)] px-2 py-2 disabled:opacity-50"
+                    className="text-[14px] mt-2 w-full text-[var(--text-secondary-color)] rounded-full cursor-pointer bg-[var(--sub-element-secondary)] px-2 py-2 disabled:opacity-50"
                     onClick={loadMore}
                     disabled={loadingMore}
                   >

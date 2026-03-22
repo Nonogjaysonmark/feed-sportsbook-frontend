@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { isMobile } from "@/state/isMobile";
 import { FunctionComponent } from "preact";
 import { useTranslate } from "@/shared/i18n/i18n";
@@ -16,7 +16,6 @@ interface SportsListProps {
   sportsData: { count: number; name: string; slug: string }[];
   selectedSport: string;
   onSelectSport: (sport: string) => void;
-  theme?: "dark" | "light";
   loading?: boolean;
   isLive?: boolean;
   showPopular?: boolean;
@@ -26,12 +25,12 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
   sportsData,
   selectedSport,
   onSelectSport,
-  theme = "dark",
   loading = false,
   isLive = false,
   showPopular = false,
 }) => {
   const { t: tCommon } = useTranslate("common");
+  const { baseTheme } = getAppConfig();
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -113,7 +112,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
       if (document.head.contains(style)) document.head.removeChild(style);
     };
     // run when the actual rendered list changes
-  }, [filteredSports.length, theme, selectedSport, isLive, isMobile.value]);
+  }, [filteredSports.length, selectedSport, isLive, isMobile.value]);
 
   const scrollTabs = (direction: "left" | "right") => {
     const el = scrollContainerRef.current;
@@ -135,11 +134,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
 
   return (
     <div
-      className={`relative -z-1 flex w-full py-[10px] gap-0 items-center ${
-        theme === "dark"
-          ? "text-[var(--text-basic-color-dark)]"
-          : "text-[var(--text-basic-color)]"
-      } rounded-full`}
+      className={`relative -z-1 flex w-full py-[10px] gap-0 items-center ${"text-[var(--text-basic-color)]"} rounded-full`}
     >
       {/* Left Arrow */}
       {/* {showLeftArrow && (
@@ -185,9 +180,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
               }}
               className={`relative flex ${
                 selectedSport === "Popular"
-                  ? theme === "dark"
-                    ? "bg-[var(--highlight-background-dark)]"
-                    : "bg-[var(--highlight-background)]"
+                  ? "bg-[var(--highlight-background)]"
                   : ""
               } rounded-full px-2 py-1 gap-1 items-center justify-center cursor-pointer`}
               style={{
@@ -201,11 +194,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
                   onError={(e) => {
                     e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
                   }}
-                  className={`w-full ${
-                    theme === "dark"
-                      ? "filter brightness-0 invert"
-                      : "brightness-0"
-                  }`}
+                  className={`w-full ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                   alt="Popular"
                 />
               </div>
@@ -227,9 +216,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
                 }}
                 className={`relative flex ${
                   sport.name === selectedSport
-                    ? theme === "dark"
-                      ? "bg-[var(--highlight-background-dark)]"
-                      : "bg-[var(--highlight-background)]"
+                    ? "bg-[var(--highlight-background)]"
                     : ""
                 } rounded-full px-2 py-1 gap-1 items-center justify-center cursor-pointer`}
                 style={{
@@ -264,11 +251,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
                     onError={(e) => {
                       e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
                     }}
-                    className={`w-full ${
-                      theme === "dark"
-                        ? "filter brightness-0 invert"
-                        : "brightness-0"
-                    }`}
+                    className={`w-full ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                     alt={sport.name}
                   />
                 </div>
@@ -300,7 +283,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
         >
           <img
             src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-            className={`w-4 h-4 ${theme === "dark" ? "" : "brightness-0"}`}
+            className={`w-4 h-4 ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
             alt={tAlt("scrollRight")}
           />
         </button>

@@ -21,7 +21,6 @@ export const PopularMatches: FunctionComponent = () => {
   const [sportsData, setSportsData] = useState<
     { count: number; name: string; slug: string }[]
   >([]);
-  const { baseTheme } = getAppConfig();
 
   // console.log("rendering PopularMatches");
 
@@ -106,12 +105,12 @@ export const PopularMatches: FunctionComponent = () => {
 
   return (
     <div
-      className={`flex flex-col md:px-2 rounded-[16px] ${baseTheme === "dark" ? "text-[var(--text-basic-color-dark)]" : "text-[var(--text-basic-color)]"} w-full min-h-0 overflow-y-auto`}
+      className={`flex flex-col md:px-2 rounded-[16px] text-[var(--text-basic-color)] w-full min-h-0 overflow-y-auto`}
     >
       <div className="flex flex-1 items-center pt-4 pb-2 md:px-4 gap-2 text-[20px]">
         <img
           src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/top.png`}
-          className={`w-[24px] h-[24px] object-contain ${baseTheme === "dark" ? "invert" : ""}`}
+          className={`w-[24px] h-[24px] object-contain invert`}
         />
         <span className="text-[20px] font-bold">{t("TopMatches")}</span>
       </div>
