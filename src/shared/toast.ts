@@ -77,10 +77,10 @@ function getToastStyles(): string {
       color: var(--text-basic-color-dark) !important;
       opacity: 0.8;
     }
-    .sl-toast-stack sl-alert.app-toast--success::part(base) { border-left: 4px solid var(--primary-color); }
-    .sl-toast-stack sl-alert.app-toast--warning::part(base) { border-left: 4px solid var(--text-yellow, #ffd700); }
-    .sl-toast-stack sl-alert.app-toast--error::part(base)   { border-left: 4px solid var(--text-red, #ff3449); }
-    .sl-toast-stack sl-alert.app-toast--primary::part(base) { border-left: 4px solid var(--primary-color); }
+    .sl-toast-stack sl-alert.app-toast--success::part(base) { border: 4px solid var(--primary-color); }
+    .sl-toast-stack sl-alert.app-toast--warning::part(base) { border: 4px solid var(--text-yellow, #ffd700); }
+    .sl-toast-stack sl-alert.app-toast--error::part(base)   { border: 4px solid var(--text-red, #ff3449); }
+    .sl-toast-stack sl-alert.app-toast--primary::part(base) { border: 4px solid var(--primary-color); }
   `;
 }
 
@@ -105,10 +105,10 @@ function getResolvedToastStyles(host: Element): string {
     .sl-toast-stack sl-alert::part(close-button__base) { color: ${text} !important; }
     .sl-toast-stack sl-alert::part(close-button):hover,
     .sl-toast-stack sl-alert::part(close-button__base):hover { color: ${text} !important; opacity: 0.8; }
-    .sl-toast-stack sl-alert.app-toast--success::part(base) { border-left: 4px solid ${primary}; }
-    .sl-toast-stack sl-alert.app-toast--warning::part(base) { border-left: 4px solid ${yellow}; }
-    .sl-toast-stack sl-alert.app-toast--error::part(base)   { border-left: 4px solid ${red}; }
-    .sl-toast-stack sl-alert.app-toast--primary::part(base)  { border-left: 4px solid ${primary}; }
+    .sl-toast-stack sl-alert.app-toast--success::part(base) { border: 4px solid ${primary}; }
+    .sl-toast-stack sl-alert.app-toast--warning::part(base) { border: 4px solid ${yellow}; }
+    .sl-toast-stack sl-alert.app-toast--error::part(base)   { border: 4px solid ${red}; }
+    .sl-toast-stack sl-alert.app-toast--primary::part(base)  { border: 4px solid ${primary}; }
   `;
 }
 

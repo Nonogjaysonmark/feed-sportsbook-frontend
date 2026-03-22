@@ -201,7 +201,11 @@
     "higher-odds": "ضریب بالاتر",
     "higherOdds": "ضریب بالاتر",
     "doubleEqualsOne": "دوگانه = 1",
-    "foldEqualsOne": "برگ = 1"
+    "foldEqualsOne": "برگ = 1",
+    "paginationPrevious": "قبلی",
+    "paginationPage": "صفحه",
+    "paginationOf": "از",
+    "paginationNext": "بعدی"
   },
   "bonus": {
     "accumulatorBonus": "بونوس چندگانه",

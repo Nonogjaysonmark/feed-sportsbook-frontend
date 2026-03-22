@@ -201,7 +201,11 @@
     "higher-odds": "Υψηλότερες αποδόσεις",
     "higherOdds": "Υψηλότερες αποδόσεις",
     "doubleEqualsOne": "Διπλό = 1",
-    "foldEqualsOne": "Φορές = 1"
+    "foldEqualsOne": "Φορές = 1",
+    "paginationPrevious": "Προηγούμενη",
+    "paginationPage": "Σελίδα",
+    "paginationOf": "από",
+    "paginationNext": "Επόμενη"
   },
   "bonus": {
     "accumulatorBonus": "ΜΠΟΝΟΥΣ ΑΚΟΥΜΟΥΛΑΤΟΡΑ",

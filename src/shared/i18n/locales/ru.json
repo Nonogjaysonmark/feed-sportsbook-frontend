@@ -200,7 +200,11 @@
     "higher-odds": "Более высокие коэффициенты",
     "higherOdds": "Более высокие коэффициенты",
     "doubleEqualsOne": "Двойной = 1",
-    "foldEqualsOne": "Экспресс = 1"
+    "foldEqualsOne": "Экспресс = 1",
+    "paginationPrevious": "Назад",
+    "paginationPage": "Страница",
+    "paginationOf": "из",
+    "paginationNext": "Далее"
   },
   "bonus": {
     "accumulatorBonus": "БОНУС АККУМУЛЯТОРА",

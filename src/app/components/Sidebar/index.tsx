@@ -14,9 +14,6 @@ import { MiniMatchLoader } from "../Loading";
 import { isOpenedSidebar } from "@/state/isOpenedSidebar";
 import { apiGetOrderConfigration } from "@/api/sidebar/apiGetOrderConfigration";
 import { configState } from "@/state/summarySports";
-import { loadedAllMatches } from "@/state/loadedAllMatches";
-import { apiGetTranslationByArray } from "@/api/apiGetTranslationByArray";
-import { translationState } from "@/state/translationState";
 import { getAppConfig } from "@/shared/config/appConfig";
 import { getTranslate } from "@/helpers/getTranslate";
 

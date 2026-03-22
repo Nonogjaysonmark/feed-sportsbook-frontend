@@ -6,7 +6,7 @@ export type SearchMatchItem = {
   sport: string;
   region: string;
   league: string;
-  participantNames?: string;
+  participants?: string[];
   startDate?: number;
 };
 
@@ -86,11 +86,8 @@ export function searchSummarySports(query: string): SearchSummaryResult {
                 sport,
                 region,
                 league,
+                participants: participants?.map((p) => p.name || ""),
                 startDate: eventData?.startDate,
-                participantNames: participants
-                  ?.map((p) => p.name)
-                  .filter(Boolean)
-                  .join(" "),
               });
               leaguesSet.add(`${sport}\0${region}\0${league}`);
               sportsSet.add(sport);

@@ -190,10 +190,10 @@ export const OpenBets: FunctionComponent = () => {
                 : `bg-white/10  ${!isMobile.value ? "hover:bg-white/20" : ""}`
             }`}
           >
-            Previous
+            {tBetslip("paginationPrevious")}
           </button>
           <span className="text-[12px]">
-            Page {page}
+            {tBetslip("paginationPage")}{" "}
             <input
               type="number"
               value={page}
@@ -207,8 +207,8 @@ export const OpenBets: FunctionComponent = () => {
                 }
               }}
               className="mx-2 w-12 text-center bg-transparent border-b border-white/30 focus:outline-none"
-            />
-            of {totalPagesState.value}
+            />{" "}
+            {tBetslip("paginationOf")} {totalPagesState.value}
           </span>
           <button
             onClick={() =>
@@ -221,7 +221,7 @@ export const OpenBets: FunctionComponent = () => {
                 : `bg-white/10  ${!isMobile.value ? "hover:bg-white/20" : ""}`
             }`}
           >
-            Next
+            {tBetslip("paginationNext")}
           </button>
         </div>
       )}

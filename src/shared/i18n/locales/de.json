@@ -200,7 +200,11 @@
     "higher-odds": "Höhere Quoten",
     "higherOdds": "Höhere Quoten",
     "doubleEqualsOne": "Doppel = 1",
-    "foldEqualsOne": "Fach = 1"
+    "foldEqualsOne": "Fach = 1",
+    "paginationPrevious": "Zurück",
+    "paginationPage": "Seite",
+    "paginationOf": "von",
+    "paginationNext": "Weiter"
   },
   "bonus": {
     "accumulatorBonus": "AKKUMULATOR-BONUS",

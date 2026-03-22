@@ -662,7 +662,11 @@ export const BetSlip: FunctionComponent = () => {
         {/* Header */}
         <div
           className="flex w-full bg-[var(--primary-color)] items-center justify-between px-6 py-3 cursor-pointer"
-          onClick={() => (betSlipExpanded.value = !betSlipExpanded.value)}
+          onClick={() => {
+            if (selectedOdds.value.length > 0) {
+              betSlipExpanded.value = !betSlipExpanded.value;
+            }
+          }}
         >
           <div className="relative flex items-center h-full">
             <img
@@ -677,7 +681,7 @@ export const BetSlip: FunctionComponent = () => {
           <img
             src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
             alt="Toggle"
-            className={`w-6 h-6 ${betSlipExpanded.value ? "-rotate-90" : "rotate-90"}`}
+            className={`w-6 h-6 ${isExpanded ? "rotate-90" : "-rotate-90"}`}
           />
         </div>
 

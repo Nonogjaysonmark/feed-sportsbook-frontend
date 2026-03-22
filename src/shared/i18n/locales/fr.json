@@ -201,7 +201,11 @@
     "higher-odds": "Cotes plus élevées",
     "higherOdds": "Cotes plus élevées",
     "doubleEqualsOne": "Double = 1",
-    "foldEqualsOne": "Multi = 1"
+    "foldEqualsOne": "Multi = 1",
+    "paginationPrevious": "Précédent",
+    "paginationPage": "Page",
+    "paginationOf": "sur",
+    "paginationNext": "Suivant"
   },
   "bonus": {
     "accumulatorBonus": "BONUS ACCUMULATEUR",

@@ -200,7 +200,11 @@
     "higher-odds": "Daha yüksək əmsallar",
     "higherOdds": "Daha yüksək əmsallar",
     "doubleEqualsOne": "İkiqat = 1",
-    "foldEqualsOne": "Qat = 1"
+    "foldEqualsOne": "Qat = 1",
+    "paginationPrevious": "Əvvəlki",
+    "paginationPage": "Səhifə",
+    "paginationOf": "/",
+    "paginationNext": "Növbəti"
   },
   "bonus": {
     "accumulatorBonus": "AKKUMULYATOR BONUSU",

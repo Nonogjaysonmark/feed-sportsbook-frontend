@@ -201,7 +201,11 @@
     "higher-odds": "מקדמים גבוהים יותר",
     "higherOdds": "מקדמים גבוהים יותר",
     "doubleEqualsOne": "כפול = 1",
-    "foldEqualsOne": "מקפל = 1"
+    "foldEqualsOne": "מקפל = 1",
+    "paginationPrevious": "הקודם",
+    "paginationPage": "עמוד",
+    "paginationOf": "מתוך",
+    "paginationNext": "הבא"
   },
   "bonus": {
     "accumulatorBonus": "בונוס מצבר",

@@ -37,6 +37,7 @@ import { showSearchState } from "@/state/showSearchState";
 import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 import { QueryClient, useQuery } from "@tanstack/preact-query";
 import { CashoutDialog } from "../components/BetSlip/CashoutDialog";
+import { useLocation } from "wouter-preact";
 
 interface MainLayoutProps {
   children: JSX.Element | JSX.Element[];
@@ -48,6 +49,7 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
   const { pageName, eventId } = useRouteParams();
   const socket = useSocket();
   const socketConnected = useSocketStatus();
+  const [, setLocation] = useLocation();
 
   const getAccessToken = async () => {
     const response = await apiGetAccessToken();
@@ -75,6 +77,10 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
     multipleBetAmount.value,
     buildingBetAmount.value,
   ]);
+
+  useEffect(() => {
+    if (!pageName) setLocation("/event-view");
+  }, [pageName, eventId]);
 
   const getSBetsData = () => {
     const selectedBetsData = window.localStorage.getItem("selectedBets");

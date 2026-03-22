@@ -133,10 +133,10 @@ export const Search: FunctionComponent = () => {
     listMatches.forEach((m) => {
       if (m.sport) sourceTexts.add(m.sport);
       if (m.league) sourceTexts.add(m.league);
-      if (m.participantNames) sourceTexts.add(m.participantNames);
+      if (m.participants) m.participants.forEach((p) => sourceTexts.add(p));
     });
     if (sourceTexts.size) getTranslate([...sourceTexts]);
-  }, [listMatches, searchResults]);
+  }, [listMatches, searchResults, getTranslate, getAppConfig().lang]);
 
   return (
     <>
@@ -238,10 +238,12 @@ export const Search: FunctionComponent = () => {
                       />
                       <div className="flex flex-col min-w-0 flex-1">
                         <span className="text-[14px] font-medium text-[var(--text-basic-color-dark)] truncate">
-                          {m.participantNames ? (
+                          {m.participants ? (
                             <>
-                              {getTranslatedText(m.participantNames)} |{" "}
-                              {getTranslatedText(m.league || "")}
+                              {m.participants
+                                .map((p) => getTranslatedText(p))
+                                .join(" - ")}{" "}
+                              | {getTranslatedText(m.league || "")}
                             </>
                           ) : (
                             getTranslatedText(m.league || "")
@@ -265,6 +267,7 @@ export const Search: FunctionComponent = () => {
                     >
                       View more...
                     </button>
+                    s
                   </div>
                 )}
               </div>

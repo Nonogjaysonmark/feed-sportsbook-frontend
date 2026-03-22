@@ -201,7 +201,11 @@
     "higher-odds": "احتمالات أعلى",
     "higherOdds": "احتمالات أعلى",
     "doubleEqualsOne": "مزدوج = 1",
-    "foldEqualsOne": "طية = 1"
+    "foldEqualsOne": "طية = 1",
+    "paginationPrevious": "السابق",
+    "paginationPage": "صفحة",
+    "paginationOf": "من",
+    "paginationNext": "التالي"
   },
   "bonus": {
     "accumulatorBonus": "مكافأة التراكمي",
