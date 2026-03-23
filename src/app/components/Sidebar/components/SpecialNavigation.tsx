@@ -15,6 +15,7 @@ import { summarySports } from "@/state/summarySports";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { isOpenedSidebar } from "@/state/isOpenedSidebar";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 interface SpecialNavigationProps {}
 
@@ -24,7 +25,7 @@ export const SpecialNavigation: FunctionComponent<
   const [, setLocation] = useLocation();
   const { sportName } = useRouteParams();
   const { t: tCommon } = useTranslate("common");
-  const { baseTheme } = getAppConfig();
+  const baseTheme = baseColorTheme.value;
 
   const LinkButtonOnClick = (e: MouseEvent, path: string) => {
     e.stopPropagation();

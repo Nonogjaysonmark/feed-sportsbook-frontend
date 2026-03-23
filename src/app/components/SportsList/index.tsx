@@ -3,7 +3,7 @@ import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { isMobile } from "@/state/isMobile";
 import { FunctionComponent } from "preact";
 import { useTranslate } from "@/shared/i18n/i18n";
-import { SportsListLoader } from "@/app/components/Loading";
+// import { SportsListLoader } from "@/app/components/Loading";
 import {
   configState,
   summarySports,
@@ -11,6 +11,8 @@ import {
 } from "@/state/summarySports";
 import { HorizontalTabs } from "../HorizontalTabs";
 import { getTranslatedText } from "@/helpers/getTranslate";
+import { baseColorTheme } from "@/state/baseColorTheme";
+import { SportsListLoader } from "../Loading";
 
 interface SportsListProps {
   sportsData: { count: number; name: string; slug: string }[];
@@ -30,7 +32,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
   showPopular = false,
 }) => {
   const { t: tCommon } = useTranslate("common");
-  const { baseTheme } = getAppConfig();
+  const baseTheme = baseColorTheme.value;
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -251,7 +253,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
                     onError={(e) => {
                       e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
                     }}
-                    className={`w-full ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
+                    className={`w-[24px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                     alt={sport.name}
                   />
                 </div>

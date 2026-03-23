@@ -6,13 +6,14 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import { useLocation } from "wouter-preact";
 import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 type LeagueItem = { sport: string; region: string; league: string };
 
 export const TopLeagueMenu = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [, setLocation] = useLocation();
-  const { baseTheme } = getAppConfig();
+  const baseTheme = baseColorTheme.value;
 
   useEffect(() => {
     const fetchPopularCompetitions = async () => {

@@ -17,16 +17,14 @@ export const FavoritesBox: FunctionComponent = () => {
   }, []);
 
   return (
-    <div className="flex flex-col w-full bg-[var(--background-element)]">
+    <div className="flex flex-col w-full bg-[var(--sub-element-color)]">
       <div className="flex flex-col items-center justify-center w-full p-3 mb-[5px] bg-white/5 border-white/20 rounded-lg border-[1px] gap-[10px]">
         <div
           className={`flex ${
             isMobile.value ? "w-full" : "w-[288px]"
           } items-center justify-center `}
         >
-          <h1 className="text-[16px] w-full font-normal">
-            {t("myTeams")}
-          </h1>
+          <h1 className="text-[16px] w-full font-normal">{t("myTeams")}</h1>
         </div>
         <div className="flex w-full items-center justify-center">
           <button

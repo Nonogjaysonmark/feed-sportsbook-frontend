@@ -1,5 +1,6 @@
 import { setAxiosAuthToken } from "@/api/instance";
 import { bottomLayoutHeight } from "@/state/bottomLayoutHeight";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 export interface AppConfig {
   host: string;
@@ -26,6 +27,7 @@ export function setAppConfig(cfg: AppConfig) {
   currentConfig = cfg;
   bottomLayoutHeight.value = cfg.bottomLayoutHeight ?? 64;
   setAxiosAuthToken(cfg.xApiKey, cfg.xApiCode, cfg.xUserId);
+  baseColorTheme.value = cfg.baseTheme === "light" ? "light" : "dark";
 }
 
 export function getAppConfig(): AppConfig {

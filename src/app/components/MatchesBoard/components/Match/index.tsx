@@ -12,6 +12,7 @@ import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { popularMatchesState } from "@/state/popularMatchesState";
 import { getTranslatedText } from "@/helpers/getTranslate";
 import { getTeamlogo } from "@/helpers/getTeamlogos";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 interface MatchProps {
   eventId: number;
@@ -54,7 +55,7 @@ export const Match: FunctionComponent<MatchProps> = ({
 
   const [, setLocation] = useLocation();
   const live = event?.live;
-  const { baseTheme } = getAppConfig();
+  const baseTheme = baseColorTheme.value;
 
   const participants = event?.participants || [];
   const homeTeam = participants[0]?.name || "Team 1";

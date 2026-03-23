@@ -10,7 +10,7 @@ sl-dialog.searchDialog::part(panel) {
   width: 800px; /* or use: width: min(800px, 95vw); */
   max-height: min(600px, 80vh);
   border-radius: 24px;
-  background-color: var(--background-element);
+  background-color: var(--sub-element-color);
   @media (max-width: 768px) {
     width: 100%;
     max-width: 100%;

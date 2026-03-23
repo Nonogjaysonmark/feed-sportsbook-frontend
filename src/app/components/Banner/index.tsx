@@ -13,6 +13,7 @@ import { loadedMatchesState } from "@/state/loadedMatchesState";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { useLocation } from "wouter-preact";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 const slides = [
   {
@@ -70,7 +71,7 @@ export const EmblaBanner = () => {
   const emblaApiRef = useRef<EmblaCarouselType | null>(null);
   const [events, setEvents] = useState<number[]>([]);
   const [, setLocation] = useLocation();
-  const { baseTheme } = getAppConfig();
+  const baseTheme = baseColorTheme.value;
 
   useEffect(() => {
     if (!viewportRef.current) return;
@@ -235,7 +236,7 @@ export const EmblaBanner = () => {
         <img
           src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
           alt="Previous"
-          className={`${baseTheme === "dark" ? "brightness-0" : ""} rotate-180`}
+          className={`invert rotate-180`}
         />
       </button>
 
@@ -248,7 +249,7 @@ export const EmblaBanner = () => {
         <img
           src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
           alt="Next"
-          className={`${baseTheme === "dark" ? "brightness-0" : "brightness-0 invert"}`}
+          className={`invert`}
         />
       </button>
     </div>

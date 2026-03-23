@@ -1,60 +1,4 @@
 import { FunctionComponent } from "preact";
-import { useTranslate } from "@/shared/i18n/i18n";
-import { useRouteParams } from "@/hooks/useRotueParams";
-
-interface LoadingProps {
-  message?: string;
-  size?: "sm" | "md" | "lg";
-}
-
-const SkeletonSection: FunctionComponent = () => {
-  return (
-    <div className="flex flex-col gap-2 mb-[2px] bg-white/10 rounded-[4px] p-2 relative overflow-hidden">
-      {/* Flowing white opacity overlay for entire section */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 100%)",
-          backgroundSize: "300% 100%",
-          animation: "flow 5s linear infinite",
-        }}
-      />
-      {/* Top bar */}
-      <div className="h-4 bg-white/5 rounded w-3/4 relative z-0" />
-      {/* Bottom row with alternating bars and squares */}
-      <div className="flex items-center gap-2 relative z-0">
-        {[1, 2, 3, 4, 5, 6].map((index) => (
-          <div key={index}>
-            {index % 2 === 0 ? (
-              // Square
-              <div className="w-8 h-8 bg-white/5 rounded" />
-            ) : (
-              // Bar
-              <div className="h-6 bg-white/5 rounded w-16" />
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-export const Loading: FunctionComponent<LoadingProps> = ({
-  message,
-  size = "lg",
-}) => {
-  const { t } = useTranslate("");
-  const displayMessage = message ?? t("loading");
-  return (
-    <div className="flex flex-col w-full h-full bg-[var(--background-color)] overflow-y-auto gap-[2px] py-2 pr-[2px]">
-      {/* Repeat skeleton sections to show scrollbar */}
-      {Array.from({ length: 15 }).map((_, index) => (
-        <SkeletonSection key={index} />
-      ))}
-    </div>
-  );
-};
 
 interface UpcomingMatchesLoaderProps {
   matchesCount?: number;
@@ -63,13 +7,13 @@ interface UpcomingMatchesLoaderProps {
 
 export const UpcomingMatchSkeleton: FunctionComponent = () => {
   return (
-    <div className="flex w-full min-h-[85px] bg-[var(--background-element-light)] border border-[var(--border-color)] rounded-[4px] overflow-hidden items-center relative">
+    <div className="flex w-full min-h-[85px] bg-[var(--highlight-background)] border border-[var(--border-color)] rounded-[4px] overflow-hidden items-center relative">
       {/* Flowing white opacity overlay */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "linear-gradient(90deg, transparent 0%, var(--highlight-background-dark) 25%, var(--highlight-background) 50%, var(--highlight-background-dark) 75%, transparent 100%)",
+            "linear-gradient(90deg, transparent 0%, var(--highlight-background) 25%, var(--highlight-background) 50%, var(--highlight-background) 75%, transparent 100%)",
           backgroundSize: "300% 100%",
           animation: "flow 5s linear infinite",
         }}
@@ -77,15 +21,15 @@ export const UpcomingMatchSkeleton: FunctionComponent = () => {
       {/* Left section: Clock icon and time */}
       <div className="flex flex-col justify-center gap-2 w-[70px] p-[5px] h-full relative z-0">
         {/* <div className="w-[14px] h-[14px] bg-[var(--highlight-background-dark)] rounded" /> */}
-        <div className="h-3 bg-[var(--highlight-background-dark)] rounded w-12" />
-        <div className="h-3 bg-[var(--highlight-background-dark)] rounded w-10" />
+        <div className="h-3 bg-[var(--highlight-background)] rounded w-12" />
+        <div className="h-3 bg-[var(--highlight-background)] rounded w-10" />
       </div>
       {/* <div className="flex w-[1px] h-[calc(100%-20px)] relative z-0" /> */}
       {/* Middle section: Team names and icons */}
       <div className="flex flex-1 items-center py-4 px-3 h-full min-w-0 relative z-0">
         <div className="flex flex-col flex-1 min-w-0 pr-2 gap-1">
-          <div className="h-3 bg-[var(--highlight-background-dark)] rounded w-3/4" />
-          <div className="h-3 bg-[var(--highlight-background-dark)] rounded w-2/3" />
+          <div className="h-3 bg-[var(--highlight-background)] rounded w-3/4" />
+          <div className="h-3 bg-[var(--highlight-background)] rounded w-2/3" />
         </div>
         {/* <div className="flex flex-col items-end justify-center gap-1">
           <div className="h-3 bg-[var(--highlight-background-dark)] rounded w-8" />
@@ -102,7 +46,7 @@ export const UpcomingMatchSkeleton: FunctionComponent = () => {
             key={index}
             className="flex-1 bg-[var(--highlight-background)] h-full rounded-[4px] flex items-center justify-center"
           >
-            <div className="h-4 bg-[var(--highlight-background-dark)] rounded w-10" />
+            <div className="h-4 bg-[var(--highlight-background)] rounded w-10" />
           </div>
         ))}
       </div>
@@ -123,7 +67,7 @@ export const UpcomingMatchesLoader: FunctionComponent<
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "linear-gradient(90deg, transparent 0%, var(--highlight-background-dark) 25%, var(--highlight-background) 50%, var(--highlight-background-dark) 75%, transparent 100%)",
+              "linear-gradient(90deg, transparent 0%, var(--highlight-background) 25%, var(--highlight-background) 50%, var(--highlight-background) 75%, transparent 100%)",
             backgroundSize: "300% 100%",
             animation: "flow 5s linear infinite",
           }}
@@ -225,83 +169,6 @@ export const UpcomingMatchesLoader: FunctionComponent<
 //   );
 // };
 
-const CompetitionSkeleton: FunctionComponent = () => {
-  return (
-    <div className="flex items-center justify-between px-[10px] py-1.5 rounded-[4px] bg-white/10 relative overflow-hidden">
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 100%)",
-          backgroundSize: "300% 100%",
-          animation: "flow 5s linear infinite",
-        }}
-      />
-      <div className="h-3 bg-white/5 rounded w-3/4 relative z-0" />
-      <div className="h-3 bg-white/5 rounded w-8 relative z-0" />
-    </div>
-  );
-};
-
-const RegionSkeleton: FunctionComponent<{ competitionsCount?: number }> = ({
-  competitionsCount = 2,
-}) => {
-  return (
-    <div
-      className="flex flex-col px-[5px] pb-[5px]"
-      style={{ boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.1)" }}
-    >
-      {/* Region header skeleton */}
-      <div className="flex items-center h-[34px] justify-between py-2 rounded-[4px] w-full relative overflow-hidden">
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 100%)",
-            backgroundSize: "300% 100%",
-            animation: "flow 5s linear infinite",
-          }}
-        />
-        <div className="flex items-center gap-2 flex-1 relative z-0">
-          {/* Flag placeholder */}
-          <div className="w-[18px] h-[12px] bg-white/5 rounded" />
-          {/* Name placeholder */}
-          <div className="h-3 bg-white/5 rounded w-24" />
-          {/* Count placeholder */}
-          <div className="h-3 bg-white/5 rounded w-6 ml-auto" />
-        </div>
-        {/* Arrow placeholder */}
-        <div className="w-[24px] h-[24px] bg-white/5 rounded relative z-0 ml-2" />
-      </div>
-      {/* Competitions skeleton */}
-      <div className="flex flex-col gap-[2px] bg-[var(--background-color)] p-[2px] rounded-[4px] mt-1">
-        {Array.from({ length: competitionsCount }).map((_, index) => (
-          <CompetitionSkeleton key={`competition-${index}`} />
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const SportSkeleton: FunctionComponent<{
-  regionsCount?: number;
-  competitionsPerRegion?: number;
-}> = ({ regionsCount = 5, competitionsPerRegion = 2 }) => {
-  return (
-    <div className="flex flex-col bg-white/10">
-      {/* Regions skeleton */}
-      <div className="flex flex-col bg-white/5">
-        {Array.from({ length: regionsCount }).map((_, index) => (
-          <RegionSkeleton
-            key={`region-${index}`}
-            competitionsCount={competitionsPerRegion}
-          />
-        ))}
-      </div>
-    </div>
-  );
-};
-
 export const SportsListLoader: FunctionComponent<{ sportsCount?: number }> = ({
   sportsCount = 5,
 }) => {
@@ -340,42 +207,12 @@ export const SportsListLoader: FunctionComponent<{ sportsCount?: number }> = ({
   );
 };
 
-export const MobileSidebarLoader: FunctionComponent = () => {
-  return (
-    <div className="flex flex-col w-full gap-[2px] rounded-[4px]">
-      {/* Main Content Skeleton (Regions/Competitions) */}
-      {Array.from({ length: 3 }).map((_, index) => (
-        <SportSkeleton
-          key={`sport-${index}`}
-          regionsCount={5}
-          competitionsPerRegion={2}
-        />
-      ))}
-    </div>
-  );
-};
-
-export const PrematchMobileSidebarLoader: FunctionComponent = () => {
-  return (
-    <div className="flex flex-col w-full gap-[2px] rounded-[4px]">
-      {/* Vertical Regions/Competitions List Skeleton */}
-      {Array.from({ length: 3 }).map((_, index) => (
-        <SportSkeleton
-          key={`sport-${index}`}
-          regionsCount={8}
-          competitionsPerRegion={3}
-        />
-      ))}
-    </div>
-  );
-};
-
 export const LiveMatchesPanelLoader: FunctionComponent<{
   showMarketTabs?: boolean;
 }> = ({ showMarketTabs = false }) => {
   const shimmerStyle = {
     background:
-      "linear-gradient(90deg, transparent 0%, var(--highlight-background-dark) 25%, var(--highlight-background) 50%, var(--highlight-background-dark) 75%, transparent 100%)",
+      "linear-gradient(90deg, transparent 0%, var(--highlight-background) 25%, var(--highlight-background) 50%, var(--highlight-background) 75%, transparent 100%)",
     backgroundSize: "300% 100%",
     animation: "flow 5s linear infinite",
   };
@@ -394,7 +231,7 @@ export const LiveMatchesPanelLoader: FunctionComponent<{
                   className="absolute inset-0 pointer-events-none z-10"
                   style={shimmerStyle}
                 />
-                <div className="h-4 bg-[var(--highlight-background-dark)] rounded w-14 relative z-0" />
+                <div className="h-4 bg-[var(--highlight-background)] rounded w-14 relative z-0" />
               </div>
             ))}
           </nav>
@@ -406,8 +243,8 @@ export const LiveMatchesPanelLoader: FunctionComponent<{
             {/* Region - League header */}
             <div className="flex items-center h-[34px] justify-start py-2 w-full">
               <div className="flex items-center text-[12px] px-2 pb-1 pt-2 gap-2 flex-1 min-w-0">
-                <div className="w-[16px] h-[16px] bg-[var(--highlight-background-dark)] rounded shrink-0" />
-                <div className="h-3 flex-1 max-w-[180px] bg-[var(--highlight-background-dark)] rounded relative overflow-hidden">
+                <div className="w-[16px] h-[16px] bg-[var(--highlight-background)] rounded shrink-0" />
+                <div className="h-3 flex-1 max-w-[180px] bg-[var(--highlight-background)] rounded relative overflow-hidden">
                   <div
                     className="absolute inset-0 pointer-events-none"
                     style={shimmerStyle}
@@ -428,15 +265,15 @@ export const LiveMatchesPanelLoader: FunctionComponent<{
                   />
                   <div className="flex flex-1 min-w-0 px-2 py-2 gap-2 relative z-0">
                     <div className="flex flex-col flex-1 gap-1">
-                      <div className="h-3 bg-[var(--highlight-background-dark)] rounded w-3/4" />
-                      <div className="h-3 bg-[var(--highlight-background-dark)] rounded w-2/3" />
+                      <div className="h-3 bg-[var(--highlight-background)] rounded w-3/4" />
+                      <div className="h-3 bg-[var(--highlight-background)] rounded w-2/3" />
                     </div>
                   </div>
-                  <div className="flex gap-[2px] px-2 relative z-0">
+                  <div className="flex flex-1 gap-[2px] px-2 relative z-0">
                     {[1, 2, 3].map((o) => (
                       <div
                         key={o}
-                        className="w-12 h-[34px] bg-[var(--highlight-background-dark)] rounded-[4px]"
+                        className="w-full h-[34px] bg-[var(--highlight-background)] rounded-[4px]"
                       />
                     ))}
                   </div>
@@ -450,98 +287,14 @@ export const LiveMatchesPanelLoader: FunctionComponent<{
   );
 };
 
-export const MobileMiniMatchLoader: FunctionComponent<{
-  matchesCount?: number;
-}> = ({ matchesCount = 3 }) => {
-  return (
-    <div className="flex flex-col w-full gap-[3px]">
-      {Array.from({ length: matchesCount }).map((_, index) => (
-        <div
-          key={index}
-          className="flex w-full min-h-[56px] my-[3px] rounded-[4px] overflow-hidden"
-        >
-          <div className="flex flex-col items-center gap-[2px] w-full h-full cursor-pointer">
-            {/* First section: Team names + Market area */}
-            <div className="flex items-center bg-white/10 w-full h-full cursor-pointer relative overflow-hidden">
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 100%)",
-                  backgroundSize: "300% 100%",
-                  animation: "flow 5s linear infinite",
-                }}
-              />
-              {/* Team names section */}
-              <div className="flex flex-col flex-1 min-w-0 relative z-0 px-2 pt-2 pb-2">
-                <div className="h-3 bg-white/5 rounded w-3/4 mb-1" />
-                <div className="h-3 bg-white/5 rounded w-2/3" />
-              </div>
-              {/* Market area skeleton */}
-              <div className="flex flex-1 h-full items-center justify-center gap-[2px] px-2 relative z-0">
-                {[1, 2, 3].map((idx) => (
-                  <div
-                    key={idx}
-                    className="flex w-full h-[34px] bg-white/5 rounded-[4px] items-center justify-center"
-                  >
-                    <div className="h-3 bg-white/5 rounded w-8" />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Second section: Live/prematch info + icons */}
-            <div className="flex items-center w-full bg-white/10 justify-between px-2 h-full min-w-0 relative overflow-hidden">
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.08) 75%, transparent 100%)",
-                  backgroundSize: "300% 100%",
-                  animation: "flow 5s linear infinite",
-                }}
-              />
-              {/* Left side: Live/prematch info */}
-              <div className="flex w-full justify-start items-center gap-2 p-2 px-0 h-full relative z-0">
-                <div className="w-[16px] h-[16px] bg-white/5 rounded" />
-                <div className="w-[1px] h-[14px] bg-white/20 rounded-full" />
-                <div className="h-3 bg-white/5 rounded w-16" />
-                <div className="w-[1px] h-[14px] bg-white/20 rounded-full" />
-                <div className="flex gap-1">
-                  <div className="h-3 bg-white/5 rounded w-12" />
-                  <div className="w-[1px] h-[14px] bg-white/20 rounded-full" />
-                  <div className="h-3 bg-white/5 rounded w-8" />
-                </div>
-              </div>
-
-              {/* Right side: Icons and market count */}
-              <div className="flex w-full justify-end items-center gap-[2px] p-2 px-0 h-full relative z-0">
-                <div className="flex items-center gap-2">
-                  <div className="w-[22px] h-[14px] bg-white/5 rounded" />
-                  <div className="w-[1px] h-[14px] bg-white/20 rounded-full" />
-                  <div className="w-[11px] h-[11px] bg-white/5 rounded" />
-                  <div className="w-[1px] h-[14px] bg-white/20 rounded-full" />
-                  <div className="w-[11px] h-[11px] bg-white/5 rounded" />
-                  <div className="w-[1px] h-[14px] bg-white/20 rounded-full" />
-                  <div className="h-3 bg-white/5 rounded w-8" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-};
-
 export const MiniMatchLoader: FunctionComponent = () => {
   return (
-    <div className="flex w-full h-full flex-col gap-2 p-4 relative overflow-hidden rounded-[8px]">
+    <div className="flex w-full h-full flex-col gap-2 bg-[var(--highlight-background)] p-4 relative overflow-hidden rounded-[8px]">
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "linear-gradient(90deg, transparent 0%, var(--highlight-background-dark) 25%, var(--highlight-background) 50%, var(--highlight-background-dark) 75%, transparent 100%)",
+            "linear-gradient(90deg, transparent 0%, var(--sub-element-secondary) 25%, var(--sub-element-secondary) 50%, var(--sub-element-secondary) 75%, transparent 100%)",
           backgroundSize: "300% 100%",
           animation: "flow 5s linear infinite",
         }}
@@ -549,14 +302,14 @@ export const MiniMatchLoader: FunctionComponent = () => {
       {/* Top row: left (time + teams) + right (scores) */}
       <div className="flex w-full flex-1 min-h-0 justify-between items-stretch gap-2 relative z-0">
         <div className="flex flex-col items-start justify-center gap-1 flex-1 min-w-0">
-          <div className="h-3 bg-white/10 rounded w-10 mb-2" />
-          <div className="h-3 bg-white/10 rounded w-full max-w-[120px]" />
-          <div className="h-3 bg-white/10 rounded w-full max-w-[100px]" />
+          <div className="h-3 bg-[var(--highlight-background)] rounded w-10 mb-2" />
+          <div className="h-3 bg-[var(--highlight-background)] rounded w-full max-w-[120px]" />
+          <div className="h-3 bg-[var(--highlight-background)] rounded w-full max-w-[100px]" />
         </div>
         <div className="flex flex-col items-end justify-center gap-1 shrink-0">
-          <div className="w-[14px] h-[14px] bg-white/10 rounded" />
-          <div className="h-3 bg-white/10 rounded w-4" />
-          <div className="h-3 bg-white/10 rounded w-4" />
+          <div className="w-[14px] h-[14px] bg-[var(--highlight-background)] rounded" />
+          <div className="h-3 bg-[var(--highlight-background)] rounded w-4" />
+          <div className="h-3 bg-[var(--highlight-background)] rounded w-4" />
         </div>
       </div>
       {/* Bottom: odds rows */}
@@ -564,10 +317,10 @@ export const MiniMatchLoader: FunctionComponent = () => {
         {[1, 2, 3].map((_, i) => (
           <div
             key={i}
-            className="flex flex-1 bg-white/15 rounded-lg px-2 h-[36px] justify-between items-center"
+            className="flex flex-1 bg-[var(--highlight-background)] rounded-lg px-2 h-[36px] justify-between items-center"
           >
-            <div className="h-3 bg-white/10 rounded w-6" />
-            <div className="h-3 bg-white/10 rounded w-8" />
+            <div className="h-3 bg-[var(--highlight-background)] rounded w-6" />
+            <div className="h-3 bg-[var(--highlight-background)] rounded w-8" />
           </div>
         ))}
       </div>

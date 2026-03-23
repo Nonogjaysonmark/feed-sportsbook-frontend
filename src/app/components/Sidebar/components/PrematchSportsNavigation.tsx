@@ -10,6 +10,7 @@ import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { useTranslate } from "@/shared/i18n/i18n";
 import slugify from "slugify";
 import { translationState } from "@/state/translationState";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 export const PrematchSportsNavigation: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -23,7 +24,7 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
   const [, setLocation] = useLocation();
   const { pageName, sportName, regionName, leagueName } = useRouteParams();
   const [isNavExpanded, setIsNavExpanded] = useState<boolean>(true);
-  const { baseTheme } = getAppConfig();
+  const baseTheme = baseColorTheme.value;
 
   useEffect(() => {
     setExpandedSports((prev) => {

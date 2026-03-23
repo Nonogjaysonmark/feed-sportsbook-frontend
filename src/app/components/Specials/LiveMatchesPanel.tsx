@@ -31,6 +31,7 @@ import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { MarketNavigation } from "../marketNavigation";
 import { MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 /** React lib used under Preact; cast for JSX compatibility */
 const InfiniteScrollComponent = InfiniteScroll as any;
@@ -38,7 +39,7 @@ const InfiniteScrollComponent = InfiniteScroll as any;
 export const LiveMatchesPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
   const [, setLocation] = useLocation();
-
+  const baseTheme = baseColorTheme.value;
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
 
   const pendingDeleteRef = useRef<number[]>([]);
@@ -294,7 +295,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
 
   return (
     <div
-      className={`overflow-hidden flex w-full flex-col gap-2 md:p-2 rounded-[16px] bg-[var(--background-element)] transition-all duration-300 ease-in-out text-[var(--text-basic-color)]`}
+      className={`overflow-hidden flex w-full flex-col gap-2 md:p-2 rounded-[16px] bg-[var(--background-color)] transition-all duration-300 ease-in-out text-[var(--text-basic-color)]`}
     >
       <InfiniteScrollComponent
         dataLength={loadedCount}
@@ -307,7 +308,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
             <div className="flex flex-1 items-center gap-2">
               <img
                 src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/live.png`}
-                className="w-[24px] h-[24px] object-contain"
+                className={`w-[24px] h-[24px] object-contain ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
               />
               <span className="text-[20px] font-bold">
                 {tCommon("liveMatches")}(
@@ -322,7 +323,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                 </span>
                 <img
                   src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/arrow.png`}
-                  className={`w-[12px] h-[12px] object-contain cursor-pointer ${pageName === "live" && "hidden"}`}
+                  className={`w-[12px] h-[12px] object-contain cursor-pointer ${pageName === "live" && "hidden"} ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                   alt="arrow"
                   onClick={() => {
                     if (pageName !== "live") {
@@ -376,7 +377,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                               <div className="flex items-center text-[12px] md:px-2 pb-1 pt-2 gap-2 flex-1 min-w-0">
                                 <img
                                   src={`${BASE_ASSET_PUBLIC_URL}/icons/star.png`}
-                                  className="w-[16px] h-[16px] object-contain"
+                                  className={`w-[16px] h-[16px] object-contain ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                                 />
                                 <span className="flex-1 text-left truncate min-w-0">
                                   {getTranslatedText(region || "")}
@@ -389,7 +390,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                             <div className="overflow-hidden transition-all duration-300 ease-in-out">
                               <div className="flex flex-col w-full h-full gap-[2px] py-[2px]">
                                 <div
-                                  className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color)] bg-[var(--background-element)]`}
+                                  className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color)] bg-[var(--sub-element-color)]`}
                                 >
                                   {existEvents.map((event) => (
                                     <Match

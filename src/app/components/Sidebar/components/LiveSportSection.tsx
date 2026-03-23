@@ -1,5 +1,5 @@
 import { FunctionComponent } from "preact";
-import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { isMobile } from "@/state/isMobile";
 import { MiniMatch } from "@/app/components/MatchesBoard/components/Match/MiniMatch";
 import { useState, useEffect, useMemo, useRef } from "preact/hooks";
@@ -12,11 +12,12 @@ import { apiGetMatches } from "@/api/apiGetMatches";
 import { storeState, willBeDeletedEventIds } from "@/state/storeState";
 import { set } from "date-fns";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
-import { computed } from "@preact/signals";
+import { computed, useSignal } from "@preact/signals";
 import { MiniMatchLoader } from "../../Loading";
 import { liveScrollPos } from "@/state/liveScrollPos";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 interface LiveSportSectionProps {
   selectedSportName: string;
@@ -31,6 +32,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
   groupByRegions,
   selectedSportName,
 }) => {
+  const baseTheme = baseColorTheme.value;
   const { t: tCommon } = useTranslate("common");
   const { sportName } = useRouteParams();
   const sport = computed(
@@ -44,7 +46,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
     new Set([]),
   );
   const { regionName, leagueName, eventId } = useRouteParams();
-  const [loadingMatches, setLoadingMatches] = useState<boolean>(false);
+  const [loadingMatches, setLoadingMatches] = useState<boolean>(true);
   const pendingDeleteRef = useRef<number[]>([]);
 
   // Horizontal tablist scroll controls
@@ -211,27 +213,26 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
       {!isMobile.value && (
         <button
           onClick={() => toggleSport?.(selectedSportName || "")}
-          className={`flex items-center justify-between px-[5px] py-2  rounded-[4px] text-white font-medium transition-colors ${!isMobile.value ? "hover:" : ""}`}
+          className={`flex items-center justify-between px-[5px] py-2  rounded-[4px] text-[var(--text-basic-color)] font-medium transition-colors ${!isMobile.value ? "hover:" : ""}`}
         >
           <div className="flex items-center gap-2 flex-1">
             <div className="w-[20px] h-full text-[16px]">
               <img
                 src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${selectedSportName}.png`}
+                onError={(e) => {
+                  e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
+                }}
                 alt={selectedSportName}
-                className="w-[20px] h-[20px] invert"
+                className={`w-[20px] h-[20px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
               />
             </div>
             <span className="flex-1 text-left">{selectedSportName}</span>
-            {
-              <span className="text-white/60  pr-[10px]">
-                {sport.value?.matchCount}
-              </span>
-            }
+            {<span className="pr-[10px]">{sport.value?.matchCount}</span>}
           </div>
           <img
             className={`w-[24px] rounded-[4px] h-[24px] transition-all duration-300 ${
               isExpanded ? "-rotate-90" : "rotate-90"
-            }`}
+            } ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
             src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
             alt="arrow-right"
           />
@@ -249,7 +250,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
           <div className="overflow-hidden gap-2 transition-all duration-300 ease-in-out">
             <div className="flex flex-col mt-1 rounded-[4px]">
               {Object.keys(sport.value).length === 0 ? (
-                <div className="px-2 py-2 text-white/40 ">
+                <div className="px-2 py-2 text-[var(--text-sub-color)] ">
                   {tCommon("noDataAvailable")}
                 </div>
               ) : (
@@ -312,7 +313,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                                   toggleRegion(region || "");
                                   toggleLeague(league || "");
                                 }}
-                                className={`flex items-center h-[36px] justify-between px-2 pt-2 pb-1 rounded-[4px] text-white/90 transition-colors w-full`}
+                                className={`flex items-center h-[36px] justify-between px-2 pt-2 pb-1 rounded-[4px]  transition-colors w-full`}
                               >
                                 <div className="flex items-center gap-[10px] min-w-0">
                                   {flagIcon ? (
@@ -342,7 +343,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                                     !unExpandedLeagues.has(league || "")
                                       ? "-rotate-90"
                                       : "rotate-90"
-                                  }`}
+                                  } ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                                   src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
                                   alt="arrow-right"
                                 />
@@ -391,7 +392,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                                         );
                                       })
                                     ) : (
-                                      <div className="px-2 py-2 text-white/40 text-[12px]">
+                                      <div className="px-2 py-2 text-[var(--text-sub-color)] text-[12px]">
                                         No matches available
                                         {
                                           summarySportsLive.value.counts[

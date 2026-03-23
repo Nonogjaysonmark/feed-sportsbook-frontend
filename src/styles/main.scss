@@ -14,9 +14,8 @@
   --background-header: #ffffff;
   --background-color: #eceff9;
   --background-element: #fcfcfd;
-  --highlight-background: #b8c5e066;
-
   --sub-element-color: #ffffff;
+  --highlight-background: #b8c5e066;
 
   --sub-element-secondary: #f7f9fc;
 
@@ -42,9 +41,9 @@
 :host,
 :root[data-theme="dark"] {
   --background-color: #010502;
-  --background-element: #121713;
+  --background-element: #010502;
   --sub-element-color: #121713;
-  --highlight-background: #b8c5e045;
+  --highlight-background: #b8c5e01f;
   --sub-element-secondary: #1d251f;
   --border-color: #2d374d;
   --primary-border-color: #526789;

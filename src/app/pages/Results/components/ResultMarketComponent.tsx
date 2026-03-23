@@ -33,7 +33,7 @@ export const ResultMarketComponent: FunctionComponent<
     markets?.length === 0
   )
     return (
-      <div className="bg-[var(--background-element)] flex w-full h-[50vh] items-center justify-center">
+      <div className="bg-[var(--sub-element-color)] flex w-full h-[50vh] items-center justify-center">
         {isMobile.value && (
           <div
             className="fixed bg-[var(--background-color)] top-[60px] left-0 flex gap-2 px-[10px] py-[5px] items-center justify-start w-full"
@@ -50,9 +50,7 @@ export const ResultMarketComponent: FunctionComponent<
             </span>
           </div>
         )}
-        <span className="text-[14px]">
-          {tResults("noResults")}
-        </span>
+        <span className="text-[14px]">{tResults("noResults")}</span>
       </div>
     );
 
@@ -112,7 +110,7 @@ export const ResultMarketComponent: FunctionComponent<
             key={marketId}
             className="flex flex-col w-full px-[10px] rounded-[4px] gap-[1px] py-1"
           >
-            <div className="flex w-full bg-[var(--background-element)]">
+            <div className="flex w-full bg-[var(--sub-element-color)]">
               <div
                 className="flex w-full rounded-[4px] p-[10px] items-center cursor-pointer justify-between bg-white/10"
                 onClick={() => {
@@ -141,14 +139,12 @@ export const ResultMarketComponent: FunctionComponent<
                     .filter((odd: Odd) => results?.[odd.properties?.uuid] === 1)
                     .sort((a: Odd, b: Odd) => a.name.localeCompare(b.name))
                     .map((odd: Odd) => (
-                      <div className="flex flex-col w-full bg-[var(--background-element)]">
+                      <div className="flex flex-col w-full bg-[var(--sub-element-color)]">
                         <div
                           key={odd.properties?.uuid}
                           className="flex flex-col w-full p-[10px] bg-white/5 rounded-[4px]"
                         >
-                          <span className="text-[12px]">
-                            {odd.name}
-                          </span>
+                          <span className="text-[12px]">{odd.name}</span>
                         </div>
                       </div>
                     ))}

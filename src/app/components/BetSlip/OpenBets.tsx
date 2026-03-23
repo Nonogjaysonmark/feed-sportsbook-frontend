@@ -121,7 +121,7 @@ export const OpenBets: FunctionComponent = () => {
   };
 
   return (
-    <div className="w-full min-h-[400px] pb-30 md:pb-20 rounded-t-[16px] overflow-y-auto rounded-[4px] flex text-[12px] bg-[var(--background-element)] text-[var(--text-basic-color)] flex-col gap-2 py-2">
+    <div className="w-full min-h-[400px] pb-30 md:pb-20 rounded-t-[16px] overflow-y-auto rounded-[4px] flex text-[12px] bg-[var(--sub-element-color)] text-[var(--text-basic-color)] flex-col gap-2 py-2">
       <div className="flex items-center justify-center w-full border-b-[1px] border-[var(--border-color)]  py-4 uppercase">
         {tBetslip("mybets")}
       </div>

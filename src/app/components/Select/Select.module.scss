@@ -159,7 +159,7 @@
 
   background: rgba(255, 255, 255, 0.1);
   border: none;
-  color: inherit;
+  color: var(--text-basic-color);
   cursor: pointer;
   transition: background-color 150ms ease;
   text-align: left;
@@ -197,6 +197,7 @@
 /* Simple string children (was: whitespace-nowrap) */
 .itemText {
   white-space: nowrap;
+  color: inherit;
 }
 
 /* Non-string children wrapper (was: flex items-center gap-2) */
@@ -204,6 +205,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  color: inherit;
 }
 
 /* Checkbox styles */

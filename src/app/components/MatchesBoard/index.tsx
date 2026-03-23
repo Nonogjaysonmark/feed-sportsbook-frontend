@@ -226,8 +226,8 @@ export const MatchesBoard: FunctionComponent = () => {
             classNames={{
               trigger:
                 "max-w-fit gap-3 text-[20px] text-[var(--text-notheme-color)]",
-              panel: `bg-[var(--background-element)] gap-1 rounded-[8px] min-w-fit border border-[var(--primary-border-color)] max-h-[60vh] overflow-auto`,
-              item: `flex text-[var(--text-notheme-color)] min-w-fit rounded-[4px] transition-colors `,
+              panel: `bg-[var(--sub-element-color)] gap-1 rounded-[8px] min-w-fit border border-[var(--primary-border-color)] max-h-[60vh] overflow-auto`,
+              item: `flex text-[var(--text-basic-color)] min-w-fit rounded-[4px] transition-colors `,
             }}
             notInvert
           >
@@ -253,7 +253,7 @@ export const MatchesBoard: FunctionComponent = () => {
                     <SelectItem
                       key={`${region}/${l}`}
                       value={`${region}/${l}`}
-                      className="pl-6 text-[12px] hover:bg-black/20 rounded-[4px]"
+                      className="pl-6 text-[12px] text-[var(--text-basic-color)] hover:bg-black/20 rounded-[4px]"
                     >
                       {getTranslatedText(l)}
                     </SelectItem>

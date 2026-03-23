@@ -10,7 +10,7 @@ import { isOpenedMyBet } from "@/state/betState";
 export const LiveEventView: FunctionComponent = () => {
   const { eventId } = useRouteParams();
   return (
-    <div className="flex w-full relative px-2 md:px-0 bg-[var(--background-color)]">
+    <div className="flex w-full relative p-2 md:px-0 bg-[var(--background-color)]">
       <div
         className={`flex flex-col`}
         style={{ display: isMobile.value || eventId ? "flex" : "none" }}

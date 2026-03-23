@@ -305,7 +305,7 @@ export const UpcomingMatches: FunctionComponent = () => {
             <SelectItem
               value={0}
               disabled
-              className="text-[11px] bg-transparent cursor-default hover:bg-[var(--background-element)]"
+              className="text-[11px] bg-transparent cursor-default hover:bg-[var(--sub-element-color)]"
             >
               Show matches in:
             </SelectItem>
@@ -341,7 +341,7 @@ export const UpcomingMatches: FunctionComponent = () => {
             className="flex flex-col gap-[2px] w-full h-full scrollbar-none"
             style={{ height: "-webkit-fill-available" }}
           >
-            <div className="flex w-full rounded-[4px] h-[36px] bg-[var(--background-element)] gap-[2px] pl-3 pr-[6px] items-center">
+            <div className="flex w-full rounded-[4px] h-[36px] bg-[var(--sub-element-color)] gap-[2px] pl-3 pr-[6px] items-center">
               <div className="font-bold text-[11px] w-[60px]">
                 {t("Matches")}
               </div>
@@ -357,7 +357,7 @@ export const UpcomingMatches: FunctionComponent = () => {
                       "rounded-[8px] min-w-[200px] border border-[var(--primary-border-color)] overflow-y-auto gap-[2px] bg-[var(--sub-element-secondary)] shadow-xl shadow-[4px_4px_8px_rgba(0,0,0,0.1)]",
                     item: "text-[12px] py-1 bg-transparent text-[var(--text-basic-color)] hover:bg-[var(--highlight-background)]",
                     trigger:
-                      "bg-[var(--background-element)] border border-[var(--primary-border-color)] h-[28px] text-[12px] rounded-[8px] pr-1 gap-2 py-[2px]",
+                      "bg-[var(--sub-element-color)] hover:bg-[var(--highlight-background)] border border-[var(--primary-border-color)] h-[28px] text-[12px] rounded-[8px] pr-1 gap-2 py-[2px]",
                   }}
                 >
                   {marketSelectOptions.map((market) => (

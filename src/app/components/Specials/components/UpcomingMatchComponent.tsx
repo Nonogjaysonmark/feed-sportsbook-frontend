@@ -11,6 +11,7 @@ import { storeState } from "@/state/storeState";
 import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { getTranslatedText } from "@/helpers/getTranslate";
 import { getTeamlogo } from "@/helpers/getTeamlogos";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 interface UpcomingMatchComponentProps {
   // event: tBasicEvent;
@@ -45,7 +46,7 @@ export const UpcomingMatchComponent: FunctionComponent<
   const [, setLocation] = useLocation();
   const { pageName, sportName, regionName, leagueName } = useRouteParams();
   const event = storeState.value?.[eventId]?.value;
-  const { baseTheme } = getAppConfig();
+  const baseTheme = baseColorTheme.value;
 
   const { homeTeam, awayTeam } = useMemo(() => {
     const homeIndex = event?.participants[0]?.home ? 0 : 1;

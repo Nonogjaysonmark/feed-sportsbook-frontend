@@ -190,7 +190,7 @@ export const OutrightMatches: FunctionComponent = () => {
                               ?.leagues?.[league]?.order ?? 999,
                         }}
                       >
-                        <summary className="flex w-full justify-between items-center gap-2 py-2 px-3 rounded-lg bg-[var(--background-element)] cursor-pointer">
+                        <summary className="flex w-full justify-between items-center gap-2 py-2 px-3 rounded-lg bg-[var(--sub-element-color)] cursor-pointer">
                           <span className="text-[16px] font-bold">
                             {getTranslatedText(region)} -{" "}
                             {getTranslatedText(league)}

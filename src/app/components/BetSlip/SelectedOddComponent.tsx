@@ -9,6 +9,7 @@ import { getOddsValue } from "@/helpers/getOddsValue";
 import { computed } from "@preact/signals";
 import { removeFromOddsStore } from "@/helpers/storeEvent";
 import { getTranslatedText } from "@/helpers/getTranslate";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 interface SelectedOddComponentProps {
   bet: SelectedOddType;
@@ -22,7 +23,7 @@ export const SelectedOddComponent: FunctionComponent<
   SelectedOddComponentProps
 > = ({ bet, index, forceUpdate, selectedBetType, setForceUpdate }) => {
   const { t } = useTranslate("betslip");
-  const { baseTheme } = getAppConfig();
+  const baseTheme = baseColorTheme.value;
   const oddsValue = computed(() => {
     return getOddsValue(bet.eventId, bet.marketId, bet.oddsId);
   });

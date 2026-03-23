@@ -11,8 +11,8 @@ sl-dialog.cashoutDialog::part(panel) {
   border-radius: 20px;
   background: linear-gradient(
     165deg,
-    var(--background-element) 0%,
-    var(--sub-element-secondary, var(--background-element)) 100%
+    var(--sub-element-color) 0%,
+    var(--sub-element-secondary, var(--sub-element-color)) 100%
   );
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);

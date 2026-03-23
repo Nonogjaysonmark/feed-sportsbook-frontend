@@ -25,6 +25,7 @@ import {
   cashoutDialogOnSuccess,
   isOpenedCashoutDialog,
 } from "@/state/isOpenedCashoutDialog";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 interface BetComponentProps {
   bet: BetItemType;
@@ -37,7 +38,6 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
   onCashoutSuccess,
   isMyBet,
 }) => {
-  const { BASE_THEME } = import.meta.env;
   const { t } = useTranslate("betslip");
   // const [cashoutOffer, setCashoutOffer] = useState<CashoutOfferResponse | null>(
   //   null,
@@ -49,6 +49,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
     return bet.legs.map((leg) => leg.odds.find((o) => o.selected) ?? null);
   }, [bet.legs]);
 
+  const baseTheme = baseColorTheme.value;
   const fetchCashoutOffer = async () => {
     try {
       if (cashOutOfferState.value[bet.betId]) {
@@ -549,7 +550,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
         )}
         <div className="w-full h-[1px] bg-[var(--border-color)]" />
         <button
-          className="flex w-full px-3 py-2 pr-2 items-center justify-between rounded-[4px] border-[var(--border-color)] border-[1px] text-[11px] transition-colors cursor-pointer bg-[var(--background-element)]"
+          className="flex w-full px-3 py-2 pr-2 items-center justify-between rounded-[4px] border-[var(--border-color)] border-[1px] text-[11px] transition-colors cursor-pointer bg-[var(--sub-element-color)]"
           onClick={() => setShowDetail(!showDetail)}
         >
           <span className="uppercase">{t("betDetails")}</span>
@@ -558,13 +559,13 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
             <img
               src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
               alt="arrow-right"
-              className={`w-6 transition-transform duration-300 ${showDetail ? "-rotate-90" : "rotate-90"}`}
+              className={`w-6 transition-transform duration-300 ${showDetail ? "-rotate-90" : "rotate-90"} ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
             />
           </span>
         </button>
         {showDetail &&
           bet.legs.map((leg, i) => (
-            <div className="flex items-center bg-[var(--sub-element)] border-[1px] border-[var(--border-color)] p-2 justify-between gap-[2px] w-full">
+            <div className="flex items-center bg-[var(--sub-element-color)] border-[1px] border-[var(--border-color)] p-2 justify-between gap-[2px] w-full">
               <div className="flex flex-col gap-[2px]">
                 <span className="flex items-center">
                   {formatDate(bet.placedAt)},{" "}

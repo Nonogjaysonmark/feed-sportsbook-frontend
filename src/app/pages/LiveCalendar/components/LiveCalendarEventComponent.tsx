@@ -57,7 +57,7 @@ export const LiveCalendarEventComponent: FunctionComponent<
 
   if (isMobile.value)
     return (
-      <div className="flex w-full min-h-[56px] my-[3px] rounded-[4px] bg-[var(--background-element)] overflow-hidden items-center">
+      <div className="flex w-full min-h-[56px] my-[3px] rounded-[4px] bg-[var(--sub-element-color)] overflow-hidden items-center">
         <div className="flex flex-col items-center gap-[2px] w-full h-full cursor-pointer">
           <div className="flex items-center bg-white/10 w-full h-full cursor-pointer">
             <div
@@ -143,7 +143,7 @@ export const LiveCalendarEventComponent: FunctionComponent<
     );
 
   return (
-    <div className="flex flex-col w-full bg-[var(--background-element)]">
+    <div className="flex flex-col w-full bg-[var(--sub-element-color)]">
       <div className="flex w-full min-h-[56px] bg-white/10 rounded-[4px] overflow-hidden items-center">
         <div
           onClick={(e) => {

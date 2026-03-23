@@ -33,6 +33,7 @@ import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 import { HorizontalTabs } from "../HorizontalTabs";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { getTeamlogo, getTeamlogosByArray } from "@/helpers/getTeamlogos";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 interface markteGroupType {
   id: number;
@@ -42,6 +43,7 @@ interface markteGroupType {
 }
 
 export const MarketsBoard: FunctionComponent = () => {
+  const baseTheme = baseColorTheme.value;
   const { t: tMarkets } = useTranslate("markets");
   const { t: tAlt } = useTranslate("alt");
   const { t: tCommon } = useTranslate("common");
@@ -296,12 +298,15 @@ export const MarketsBoard: FunctionComponent = () => {
       {!loading && (
         <div className="relative w-full flex flex-col items-center rounded-[8px] pb-2 px-1 overflow-hidden flex-shrink-0 border border-none">
           <div
-            className={`flex w-full h-[48px] items-center ${pageName === "live" ? "justify-between" : "bg-[var(--background-element)] max-w-[752px]  justify-center mt-2 rounded-lg"} px-3`}
+            className={`flex w-full h-[48px] items-center ${pageName === "live" ? "justify-between" : "bg-[var(--sub-element-color)] max-w-[752px]  justify-center mt-2 rounded-lg"} px-3`}
           >
             <div className="flex items-center gap-2">
               <img
                 src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${eventData?.sport}.png`}
-                className="w-[20px] h-[20px] invert"
+                onError={(e) => {
+                  e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
+                }}
+                className={`w-[20px] h-[20px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
               />
               <span className="text-[12px] font-normal">
                 {/* {eventData?.region ?? ""} - {eventData?.league || ""} */}
@@ -348,7 +353,7 @@ export const MarketsBoard: FunctionComponent = () => {
                 ) : (
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/light.png`}
-                    className="w-5 h-5 mx-3 brightness-0 invert"
+                    className={`w-5 h-5 mx-3 ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                   />
                 )}
                 <img
@@ -495,7 +500,7 @@ export const MarketsBoard: FunctionComponent = () => {
                             {getTranslatedText(tab.name || "")}
                           </span>
                           {marketsByGroup[tab.id]?.length > 0 && (
-                            <sup className="text-[9px] text-white/60 ml-0.5 leading-none">
+                            <sup className="text-[9px] text-[var(--text-sub-color)] ml-0.5 leading-none">
                               {marketsByGroup[tab.id]?.length}
                             </sup>
                           )}

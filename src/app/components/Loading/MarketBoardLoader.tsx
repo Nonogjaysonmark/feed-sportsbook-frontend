@@ -18,8 +18,8 @@ const EventHeaderSkeleton: FunctionComponent<{
 }> = ({ pageName }) => {
   const border = "border-[var(--border-color)]";
   const subBorder = "border-[var(--sub-element-secondary)]";
-  const bg = "bg-[var(--background-element)]";
-  const headerBg = pageName === "live" ? "" : "bg-[var(--background-element)]";
+  const bg = "bg-[var(--sub-element-color)]";
+  const headerBg = pageName === "live" ? "" : "bg-[var(--sub-element-color)]";
   const placeholder = "bg-[var(--highlight-background)]";
 
   return (
@@ -116,8 +116,8 @@ export const MarketBoardLoader: FunctionComponent<MarketBoardLoaderProps> = ({
   oddsPerMarket = 3,
   pageName,
 }) => {
-  const tabBg = "bg-[var(--background-element)]";
-  const marketsBtnBg = "bg-[var(--sub-element-color)]";
+  const tabBg = "bg-[var(--sub-element-color)]";
+  const marketsBtnBg = "bg-[var(--highlight-background)]";
   const marketsBtnBorder = "border-[var(--border-color)]";
   const placeholder = "bg-[var(--highlight-background)]";
 

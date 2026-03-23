@@ -61,7 +61,7 @@ function getToastStyles(): string {
       z-index: 2147483647;
     }
     .sl-toast-stack sl-alert::part(base) {
-      background: var(--background-element) !important;
+      background: var(--sub-element-color) !important;
       color: var(--text-basic-color) !important;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
@@ -87,7 +87,7 @@ function getToastStyles(): string {
 /** Resolve CSS variable from shadow host (for embedded mode: toast lives on document.body, vars live in shadow). */
 function getResolvedToastStyles(host: Element): string {
   const s = getComputedStyle(host);
-  const bg = s.getPropertyValue("--background-element").trim() || "#121713";
+  const bg = s.getPropertyValue("--sub-element-color").trim() || "#121713";
   const text =
     s.getPropertyValue("--text-basic-color-dark").trim() || "#c9c9c9";
   const primary = s.getPropertyValue("--primary-color").trim() || "#3b82f6";

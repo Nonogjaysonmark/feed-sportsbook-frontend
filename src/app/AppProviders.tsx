@@ -17,7 +17,6 @@ export const AppProviders: FunctionComponent<AppProvidersProps> = ({
   disallowUrlChange,
 }) => {
   const queryClient = new QueryClient();
-  const { baseTheme } = getAppConfig();
 
   return (
     <I18nContext.Provider value={i18n}>

@@ -1,18 +1,24 @@
 /** @jsxImportSource preact */
 import { FunctionComponent } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { useLocation } from "wouter-preact";
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { getAppConfig, setAppConfig } from "@/shared/config/appConfig";
 import { isOpenedSidebar } from "@/state/isOpenedSidebar";
 import { isOpenedMyBet } from "@/state/betState";
 import { showSearchState } from "@/state/showSearchState";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 export const TabList: FunctionComponent = () => {
   const [location, setLocation] = useLocation();
+  const baseTheme = baseColorTheme.value;
   const { t } = useTranslate("navigation");
   const { pageName } = useRouteParams();
+  const [showThemeMenu, setShowThemeMenu] = useState(false);
+  const settingsRef = useRef<HTMLDivElement>(null);
 
   const onClickLinkButton = (e: MouseEvent, path: string) => {
     e.stopPropagation();
@@ -46,6 +52,34 @@ export const TabList: FunctionComponent = () => {
     }
     if (location === "/" && key === "pre-match") return true;
     return pageName === key;
+  };
+
+  useEffect(() => {
+    const onClickOutside = (event: MouseEvent) => {
+      if (
+        showThemeMenu &&
+        settingsRef.current &&
+        !settingsRef.current.contains(event.target as Node)
+      ) {
+        setShowThemeMenu(false);
+      }
+    };
+
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, [showThemeMenu]);
+
+  const applyTheme = (nextTheme: "light" | "dark") => {
+    const cfg = getAppConfig();
+    setAppConfig({ ...cfg, baseTheme: nextTheme });
+    baseColorTheme.value = nextTheme;
+
+    const root = document.getElementById("sportsbook-placeholder")?.shadowRoot;
+    if (root?.host) {
+      root.host.setAttribute("data-theme", nextTheme);
+    } else {
+      document.documentElement.setAttribute("data-theme", nextTheme);
+    }
   };
 
   return (
@@ -124,18 +158,58 @@ export const TabList: FunctionComponent = () => {
           )}
         </button>
       </div>
-      <button
-        className={`flex items-center justify-end h-full pr-3 text-[12px] text-[var(--text-basic-color)] uppercase ${isActive("search") ? "font-bold" : ""} transition-colors cursor-pointer`}
-        onClick={(e) => {
-          e.stopPropagation();
-          showSearchState.value = !showSearchState.value;
-        }}
-      >
-        <img
-          src={`${BASE_ASSET_PUBLIC_URL}/icons/search.png`}
-          className="min-w-5 search-icon min-h-5 w-5 h-5 brightness-0 invert rounded-full"
-        />
-      </button>
+      <div className="flex items-center gap-2">
+        <div className="relative" ref={settingsRef}>
+          <button
+            className={`flex items-center justify-end h-full pr-3 text-[12px] text-[var(--text-basic-color)] uppercase transition-colors cursor-pointer`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowThemeMenu((prev) => !prev);
+            }}
+          >
+            <img
+              src={`${BASE_ASSET_PUBLIC_URL}/icons/settings.png`}
+              className={`min-w-5 search-icon min-h-5 w-5 h-5 brightness-0 ${baseTheme === "light" ? "" : "invert"} rounded-full`}
+            />
+          </button>
+          {showThemeMenu && (
+            <div className="absolute right-0 top-[calc(100%+8px)] min-w-[120px] rounded-md border border-[var(--line-color)] bg-[var(--sub-element-secondary)] shadow-lg z-[200]">
+              <button
+                className={`w-full text-left px-3 py-2 text-[12px] uppercase text-[var(--text-basic-color)] ${baseTheme === "light" ? "font-bold" : ""}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  applyTheme("light");
+                  setShowThemeMenu(false);
+                }}
+              >
+                Light
+              </button>
+              <button
+                className={`w-full text-left px-3 py-2 text-[12px] uppercase text-[var(--text-basic-color)] ${baseTheme === "dark" ? "font-bold" : ""}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  applyTheme("dark");
+                  setShowThemeMenu(false);
+                }}
+              >
+                Dark
+              </button>
+            </div>
+          )}
+        </div>
+        <button
+          className={`flex items-center justify-end h-full pr-3 text-[12px] text-[var(--text-basic-color)] uppercase ${isActive("search") ? "font-bold" : ""} transition-colors cursor-pointer`}
+          onClick={(e) => {
+            e.stopPropagation();
+            showSearchState.value = !showSearchState.value;
+          }}
+        >
+          <img
+            src={`${BASE_ASSET_PUBLIC_URL}/icons/search.png`}
+            className={`min-w-5 search-icon min-h-5 w-5 h-5 brightness-0 ${baseTheme === "light" ? "" : "invert"} rounded-full`}
+          />
+        </button>
+      </div>
     </nav>
   );
 };

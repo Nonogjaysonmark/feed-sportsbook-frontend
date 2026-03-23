@@ -151,7 +151,7 @@ export const Search: FunctionComponent = () => {
         <div className="flex flex-col gap-4 flex-1 overflow-hidden text-[var(--text-basic-color)]">
           {/* Search Bar */}
           <div className="flex searchBar items-center w-full gap-2">
-            <div className="flex items-center w-full border border-[var(--border-color)] rounded-full py-2 bg-background-element px-4">
+            <div className="flex items-center w-full border border-[var(--border-color)] rounded-full py-2 bg-[var(--sub-element-color)] px-4">
               <img
                 src={`${baseUrl}/assets/icons/search-small.svg`}
                 className="w-4 h-4 mr-2 opacity-50 brightness-0 invert"
@@ -165,7 +165,7 @@ export const Search: FunctionComponent = () => {
                   setSearchQuery((e.target as HTMLInputElement).value)
                 }
                 onKeyPress={handleKeyPress}
-                className="flex-1 w-full border-none text-[var(--text-basic-color)] bg-[var(--background-element)] outline-none text-[14px]"
+                className="flex-1 w-full border-none text-[var(--text-basic-color)] bg-[var(--sub-element-color)] outline-none text-[14px]"
                 placeholder="Search matches, leagues, sports, region..."
               />
             </div>
@@ -182,7 +182,7 @@ export const Search: FunctionComponent = () => {
                   className={`px-3 py-1.5 rounded-full text-[14px] font-medium transition-all ${
                     selectedSport === sport
                       ? "bg-[var(--highlight-background)] text-[var(--text-basic-color)]"
-                      : "bg-[var(--background-element)] text-[var(--text-basic-color)] hover:bg-[var(--highlight-background)]"
+                      : "bg-[var(--sub-element-color)] text-[var(--text-basic-color)] hover:bg-[var(--highlight-background)]"
                   }`}
                 >
                   {getTranslatedText(sport)}

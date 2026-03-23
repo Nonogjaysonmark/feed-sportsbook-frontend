@@ -25,7 +25,7 @@ export const ResultMatch: FunctionComponent<ResultMatchProps> = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const live = matchData?.backup?.[0]?.live;
   return (
-    <div className="flex flex-col w-full cursor-pointer bg-[var(--background-element)]">
+    <div className="flex flex-col w-full cursor-pointer bg-[var(--sub-element-color)]">
       {/* League Header */}
       <div
         className={`flex w-full h-[34px] px-[7px] items-center bg-white/15 gap-2 rounded-[4px] cursor-pointer transition-colors ${!isMobile.value ? "hover:bg-white/20" : ""}`}

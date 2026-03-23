@@ -169,7 +169,7 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
             <span ref={clockRef} className="pb-3">
               00:00
             </span>
-            <div className="flex items-center gap-2 text-[12px] text-white/90 min-w-0 truncate text-ellipsis overflow-hidden">
+            <div className="flex items-center gap-2 text-[12px] min-w-0 truncate text-ellipsis overflow-hidden">
               <img
                 src={
                   getTeamlogo(match.sport, homeTeam) ||
@@ -180,7 +180,7 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
               />
               {getTranslatedText(homeTeam)}
             </div>
-            <div className="flex items-center gap-2 text-[12px] text-white/90 min-w-0 truncate text-ellipsis overflow-hidden">
+            <div className="flex items-center gap-2 text-[12px] min-w-0 truncate text-ellipsis overflow-hidden">
               <img
                 src={
                   getTeamlogo(match.sport, awayTeam) ||

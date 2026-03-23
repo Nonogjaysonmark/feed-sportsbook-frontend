@@ -20,7 +20,7 @@ export const TimerFilterSelect = () => {
       { value: "time48hours", label: t("time48hours") },
       { value: "time72hours", label: t("time72hours") },
     ],
-    [t, tCommon]
+    [t, tCommon],
   );
 
   return (
@@ -33,7 +33,7 @@ export const TimerFilterSelect = () => {
         trigger:
           "h-[28px] min-w-fit items-center justify-center gap-1 px-2 py-1 text-[12px] rounded-[4px] bg-white/15  transition-colors",
         panel:
-          "bg-[var(--background-element)] rounded-[4px] max-h-[200px] min-w-full",
+          "bg-[var(--sub-element-color)] rounded-[4px] max-h-[200px] min-w-full",
         item: `px-2 py-1.5 rounded-[4px]  transition-colors text-left bg-white/15 ${
           !isMobile.value ? "hover:bg-white/25" : ""
         } whitespace-nowrap`,

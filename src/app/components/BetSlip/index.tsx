@@ -36,6 +36,7 @@ import { getOddsValue } from "@/helpers/getOddsValue";
 import { getTranslate } from "@/helpers/getTranslate";
 import { computed } from "@preact/signals";
 import SystemBetLineComponent from "./SystembetSection";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 export const BetSlip: FunctionComponent = () => {
   const { t } = useTranslate("betslip");
@@ -63,7 +64,7 @@ export const BetSlip: FunctionComponent = () => {
   const { multiBetEnabled, systemBetEnabled } = useEnableBetType();
   const [anyOddsChange, setAnyOddsChange] = useState(false);
   const [settedMulti, setSettedMulti] = useState(false);
-  const { baseTheme } = getAppConfig();
+  const baseTheme = baseColorTheme.value;
 
   // bet type tabs definition (used for rendering tablist)
   const betTypeTabs = [
@@ -656,7 +657,7 @@ export const BetSlip: FunctionComponent = () => {
           isExpanded
             ? "rounded-t-[32px]"
             : "rounded-[32px] border border-[var(--border-color)]"
-        } overflow-hidden w-full text-[var(--text-basic-color)] bg-[var(--background-color)] relative shadow-[-8px_-4px_4px_rgba(0,0,0,0.1)] ${
+        } overflow-hidden w-full text-[var(--text-basic-color)] bg-[var(--sub-element-color)] relative shadow-[-8px_-8px_4px_rgba(0,0,0,0.15)] ${
           betSlipExpanded.value ? "z-[50]" : "z-45"
         }`}
       >
@@ -675,7 +676,7 @@ export const BetSlip: FunctionComponent = () => {
               alt="Bet Slip"
               className="w-8 h-8"
             />
-            <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[var(--background-element)] text-[10px] flex items-center justify-center text-[var(--text-basic-color)] font-bold">
+            <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[var(--sub-element-color)] text-[10px] flex items-center justify-center text-[var(--text-basic-color)] font-bold">
               {selectedOdds.value.length}
             </span>
           </div>
