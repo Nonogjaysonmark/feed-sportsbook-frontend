@@ -72,7 +72,7 @@ export function initSportsbookApp(
     xUserBalance,
     currency,
     bottomLayoutHeight,
-    baseTheme,
+    baseTheme = "dark",
   } = options;
 
   setAppConfig({

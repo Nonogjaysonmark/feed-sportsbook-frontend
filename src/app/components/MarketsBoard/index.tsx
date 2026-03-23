@@ -440,7 +440,7 @@ export const MarketsBoard: FunctionComponent = () => {
                 />
               </div>
             ) : (
-              <div className="flex items-center gap-0 w-full rounded-[4px] bg-[var(--sub-element-color)] overflow-hidden rounded-lg">
+              <div className="flex items-center gap-0 w-full bg-[var(--sub-element-color)] overflow-hidden rounded-lg">
                 <HorizontalTabs>
                   <button
                     onClick={() => {
