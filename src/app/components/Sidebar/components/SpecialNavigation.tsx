@@ -49,8 +49,7 @@ export const SpecialNavigation: FunctionComponent<
     const fetchPopularCompetitions = async () => {
       if (
         Object.keys(popularLeaguesState.value).length !== 0 ||
-        Object.keys(summarySports.value).length === 0 ||
-        !itemExpanded["competitions"]
+        Object.keys(summarySports.value).length === 0
       )
         return;
       try {
@@ -78,7 +77,7 @@ export const SpecialNavigation: FunctionComponent<
       }
     };
     fetchPopularCompetitions();
-  }, [summarySports.value, itemExpanded]);
+  }, [summarySports.value]);
 
   const onNavigationItemClick = (item: SpecialNavigationItem) => {
     if (item.isExpandable) {

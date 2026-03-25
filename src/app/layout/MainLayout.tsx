@@ -1,6 +1,6 @@
 import { isMobile } from "@/state/isMobile";
 import { FunctionComponent, JSX } from "preact";
-import { useEffect } from "preact/hooks";
+import { useEffect, useRef } from "preact/hooks";
 import { TabList } from "../components/TabList";
 import { BonusInfoDialog } from "@/app/components/BonusInfoDialog";
 import { MyBet } from "@/app/components/BetSlip/MyBet";
@@ -32,7 +32,7 @@ import { summarySports, summarySportsLive } from "@/state/summarySports";
 import { Signal } from "@preact/signals";
 import { tOdd } from "@/types/tEvent";
 import { Search } from "../components/Search";
-import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { showSearchState } from "@/state/showSearchState";
 import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 import { QueryClient, useQuery } from "@tanstack/preact-query";
@@ -50,11 +50,13 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
   const socket = useSocket();
   const socketConnected = useSocketStatus();
   const [, setLocation] = useLocation();
-
+  const mainLayoutRef = useRef<HTMLDivElement>(null);
   const getAccessToken = async () => {
     const response = await apiGetAccessToken();
     accessToken.value = response?.data.access_token || "";
   };
+
+  const { baseTheme } = getAppConfig();
 
   useEffect(() => {
     if (selectedOdds.value.length === 0) {
@@ -295,9 +297,22 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
     }
   }, [isMobile.value]);
 
+  // const { baseTheme } = getAppConfig();
+  // const currentRoot = mainLayoutRef.current?.getRootNode() as
+  //   | ShadowRoot
+  //   | Document;
+  // useEffect(() => {
+  //   if (currentRoot instanceof ShadowRoot) {
+  //     currentRoot.host.setAttribute("data-theme", baseTheme || "dark");
+  //   } else {
+  //     document.documentElement.setAttribute("data-theme", baseTheme || "dark");
+  //   }
+  // }, [baseTheme, currentRoot]);
+
   return (
     <div
       id="sportsbook-main-layout"
+      data-theme={baseTheme || "dark"}
       className={`${pageName === "live" ? "bg-[var(--background-color)]" : "bg-[var(--background-color)]"}  flex w-full h-full max-w-full body-content flex-col relative`}
       style={{
         paddingBottom: bottomLayoutHeight.value + 50 + "px",

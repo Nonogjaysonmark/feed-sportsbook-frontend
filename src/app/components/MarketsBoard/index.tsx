@@ -31,6 +31,7 @@ import {
 import { useImperativeLiveClock } from "@/hooks/useLiveClock";
 import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 import { HorizontalTabs } from "../HorizontalTabs";
+import { Switch } from "@/app/components/Switch";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { getTeamlogo, getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import { baseColorTheme } from "@/state/baseColorTheme";
@@ -445,26 +446,8 @@ export const MarketsBoard: FunctionComponent = () => {
                 />
               </div>
             ) : (
-              <div className="flex items-center gap-0 w-full bg-[var(--sub-element-color)] overflow-hidden rounded-lg">
+              <div className="flex items-center gap-0 w-full bg-[var(--sub-element-color)] overflow-hidden rounded-lg px-2 py-1 justify-between">
                 <HorizontalTabs>
-                  <button
-                    onClick={() => {
-                      isBuilding.value = !isBuilding.value;
-                    }}
-                    className={`flex items-baseline gap-0 px-3 h-9 ml-1 shrink-0 transition-colors relative ${
-                      activeTab === -1 && "text-[var(--text-basic-color)]"
-                    } ${
-                      isBuilding.value &&
-                      " rounded-full border-[1px] border-[var(--primary-color)]"
-                    }`}
-                  >
-                    <span className="text-[14px] leading-[36px]">
-                      {tMarkets("betBuilderShort")}
-                    </span>
-                    {/* {activeTab === -1 && (
-                        <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--primary-color)]"></span>
-                      )} */}
-                  </button>
                   <button
                     onClick={() => {
                       setActiveTab(0);
@@ -507,8 +490,25 @@ export const MarketsBoard: FunctionComponent = () => {
                         </button>
                       ),
                   )}
-                  {/* </div> */}
                 </HorizontalTabs>
+                <div
+                  className={`flex items-center gap-2 px-3 h-9 ml-1 shrink-0 transition-colors`}
+                >
+                  <span
+                    className={`text-[14px] leading-[36px] ${
+                      activeTab === -1 ? "text-[var(--text-basic-color)]" : ""
+                    }`}
+                  >
+                    {tMarkets("betBuilderShort")}
+                  </span>
+                  <Switch
+                    checked={isBuilding.value}
+                    onChange={(checked: boolean) =>
+                      (isBuilding.value = checked)
+                    }
+                    className="bg-[#C2CEE5]"
+                  />
+                </div>
               </div>
             )}
           </div>

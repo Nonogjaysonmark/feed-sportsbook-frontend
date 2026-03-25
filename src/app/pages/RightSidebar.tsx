@@ -2,16 +2,13 @@ import { FavoritesBox } from "@/app/components/FavoritesBox";
 import { BetSlip } from "@/app/components/BetSlip";
 import { StateScoreBoard } from "@/app/components/StateScoreBoard";
 import { FunctionComponent } from "preact";
-import { useRoute } from "wouter-preact";
 import { OpenBets } from "../components/BetSlip/OpenBets";
 import { isMobile } from "@/state/isMobile";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { useRouteParams } from "@/hooks/useRotueParams";
 
 export const RightSidebar: FunctionComponent = () => {
-  const [, params] = useRoute(
-    "/event-view/:pageName?/:sportName?/:sportId?/:regionName?/:regionId?/:competitionName?/:competitionId?/:eventId?",
-  );
-  const { pageName } = params || {};
+  const { pageName, regionName, leagueName, eventId } = useRouteParams();
   const sidebarRef = useRef<HTMLDivElement>(null);
   const BOTTOM_OFFSET_PX = !isMobile.value ? 0 : 70;
   const [bottom, setBottom] = useState<number>(BOTTOM_OFFSET_PX);
@@ -37,7 +34,7 @@ export const RightSidebar: FunctionComponent = () => {
       window.removeEventListener("resize", recalculateBottom);
       el?.removeEventListener("scroll", recalculateBottom);
     };
-  }, [isMobile.value]);
+  }, [isMobile.value, regionName, leagueName, eventId]);
 
   return (
     <div ref={sidebarRef} className="relative flex flex-col w-full h-full">

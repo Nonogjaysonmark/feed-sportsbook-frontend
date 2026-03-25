@@ -145,11 +145,11 @@ export function initSportsbookApp(
   initThemeColors(rootNode as ShadowRoot | Document, themeEditorData || "");
   initToast(rootNode);
   //set base color theme to html element
-  if (rootNode instanceof ShadowRoot) {
-    rootNode.host.setAttribute("data-theme", baseTheme || "dark");
-  } else {
-    document.documentElement.setAttribute("data-theme", baseTheme || "dark");
-  }
+  // if (rootNode instanceof ShadowRoot) {
+  //   rootNode.host.setAttribute("data-theme", baseTheme || "dark");
+  // } else {
+  //   document.documentElement.setAttribute("data-theme", baseTheme || "dark");
+  // }
 
   const i18n = createI18nStore(lang);
 

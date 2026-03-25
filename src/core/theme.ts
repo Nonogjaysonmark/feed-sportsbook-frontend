@@ -94,12 +94,36 @@ export function initThemeColors(
   const style = document.createElement("style");
   style.id = THEME_STYLE_ID;
 
-  // Apply to both :host and :root so it works in shadow and non-shadow renders
-  const cssVars = Object.entries(colors)
-    .map(([key, value]) => `${key}: ${value};`)
-    .join("\n");
+  const lightVars: string[] = [];
+  const darkVars: string[] = [];
 
-  style.textContent = `:host, :root {\n${cssVars}\n}`;
+  // Support theme payloads that provide "--token" and "--token-dark".
+  // "--token" is applied as default/light, "--token-dark" overrides in dark mode.
+  Object.entries(colors).forEach(([key, value]) => {
+    if (key.endsWith("-dark")) {
+      const baseKey = key.slice(0, -5);
+      darkVars.push(`${baseKey}: ${value};`);
+      return;
+    }
+    lightVars.push(`${key}: ${value};`);
+  });
+
+  const lightCss = lightVars.join("\n");
+  const darkCss = darkVars.join("\n");
+
+  style.textContent = `
+:host, :root {
+${lightCss}
+}
+
+:host([data-theme="light"]), :root[data-theme="light"] {
+${lightCss}
+}
+
+:host([data-theme="dark"]), :root[data-theme="dark"] {
+${darkCss}
+}
+`;
 
   // ShadowRoot doesn't have getElementById, so query it
   if (rootNode instanceof ShadowRoot) {

@@ -1,6 +1,6 @@
 /** @jsxImportSource preact */
 import { FunctionComponent } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useRef } from "preact/hooks";
 import { useLocation } from "wouter-preact";
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
@@ -17,7 +17,6 @@ export const TabList: FunctionComponent = () => {
   const baseTheme = baseColorTheme.value;
   const { t } = useTranslate("navigation");
   const { pageName } = useRouteParams();
-  const [showThemeMenu, setShowThemeMenu] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
 
   const onClickLinkButton = (e: MouseEvent, path: string) => {
@@ -54,31 +53,24 @@ export const TabList: FunctionComponent = () => {
     return pageName === key;
   };
 
-  useEffect(() => {
-    const onClickOutside = (event: MouseEvent) => {
-      if (
-        showThemeMenu &&
-        settingsRef.current &&
-        !settingsRef.current.contains(event.target as Node)
-      ) {
-        setShowThemeMenu(false);
-      }
-    };
-
-    document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
-  }, [showThemeMenu]);
-
   const applyTheme = (nextTheme: "light" | "dark") => {
     const cfg = getAppConfig();
     setAppConfig({ ...cfg, baseTheme: nextTheme });
     baseColorTheme.value = nextTheme;
 
-    const root = document.getElementById("sportsbook-placeholder")?.shadowRoot;
-    if (root?.host) {
-      root.host.setAttribute("data-theme", nextTheme);
+    const currentRoot = settingsRef.current?.getRootNode() as
+      | ShadowRoot
+      | Document;
+    if (currentRoot instanceof ShadowRoot) {
+      const mainLayout = currentRoot.querySelector("#sportsbook-main-layout");
+      if (mainLayout) {
+        mainLayout.setAttribute("data-theme", nextTheme);
+      }
     } else {
-      document.documentElement.setAttribute("data-theme", nextTheme);
+      const mainLayout = document.querySelector("#sportsbook-main-layout");
+      if (mainLayout) {
+        mainLayout.setAttribute("data-theme", nextTheme);
+      }
     }
   };
 
@@ -161,41 +153,29 @@ export const TabList: FunctionComponent = () => {
       <div className="flex items-center gap-2">
         <div className="relative" ref={settingsRef}>
           <button
-            className={`flex items-center justify-end h-full pr-3 text-[12px] text-[var(--text-basic-color)] uppercase transition-colors cursor-pointer`}
+            type="button"
+            aria-label="Toggle theme"
+            title={
+              baseTheme === "dark"
+                ? "Switch to light mode"
+                : "Switch to dark mode"
+            }
+            className="relative flex items-center w-[52px] h-[28px] rounded-full px-[3px] border border-[var(--border-color)] bg-[var(--sub-element-color)] transition-colors cursor-pointer"
             onClick={(e) => {
               e.stopPropagation();
-              setShowThemeMenu((prev) => !prev);
+              applyTheme(baseTheme === "dark" ? "light" : "dark");
             }}
           >
-            <img
-              src={`${BASE_ASSET_PUBLIC_URL}/icons/settings.png`}
-              className={`min-w-5 search-icon min-h-5 w-5 h-5 brightness-0 ${baseTheme === "light" ? "" : "invert"} rounded-full`}
+            <span className="absolute left-[6px] text-[12px] leading-none">
+              ☀️
+            </span>
+            <span className="absolute right-[6px] text-[12px] leading-none">
+              🌙
+            </span>
+            <span
+              className={`absolute top-[3px] w-[20px] h-[20px] rounded-full bg-[var(--primary-color)] transition-all duration-200 ${baseTheme === "dark" ? "right-[3px]" : "left-[3px]"}`}
             />
           </button>
-          {showThemeMenu && (
-            <div className="absolute right-0 top-[calc(100%+8px)] min-w-[120px] rounded-md border border-[var(--line-color)] bg-[var(--sub-element-secondary)] shadow-lg z-[200]">
-              <button
-                className={`w-full text-left px-3 py-2 text-[12px] uppercase text-[var(--text-basic-color)] ${baseTheme === "light" ? "font-bold" : ""}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  applyTheme("light");
-                  setShowThemeMenu(false);
-                }}
-              >
-                Light
-              </button>
-              <button
-                className={`w-full text-left px-3 py-2 text-[12px] uppercase text-[var(--text-basic-color)] ${baseTheme === "dark" ? "font-bold" : ""}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  applyTheme("dark");
-                  setShowThemeMenu(false);
-                }}
-              >
-                Dark
-              </button>
-            </div>
-          )}
         </div>
         <button
           className={`flex items-center justify-end h-full pr-3 text-[12px] text-[var(--text-basic-color)] uppercase ${isActive("search") ? "font-bold" : ""} transition-colors cursor-pointer`}

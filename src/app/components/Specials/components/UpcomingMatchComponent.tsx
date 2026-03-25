@@ -140,7 +140,7 @@ export const UpcomingMatchComponent: FunctionComponent<
 
   return (
     <div
-      className={`flex flex-col md:flex-row w-full h-full p-[1px] overflow-hidden border-[1px] items-center pl-3 pr-[6px] py-3 text-[var(--text-basic-color)] bg-[var(--sub-element-color)] border-[var(--border-color)]`}
+      className={`flex flex-col md:flex-row w-full h-full p-[1px] text-[14px] overflow-hidden border-[1px] items-center pl-3 pr-[6px] py-3 text-[var(--text-basic-color)] bg-[var(--sub-element-color)] border-[var(--border-color)] font-bold`}
     >
       <div className="flex flex-col items-start md:items-center gap-2 w-full md:w-[60px] p-[5px] h-full">
         <div className="flex flex-row md:flex-col gap-1 items-center justify-center h-full">
@@ -165,7 +165,7 @@ export const UpcomingMatchComponent: FunctionComponent<
           className={`flex flex-1 items-center justify-between px-[5px] md:px-3 h-full min-w-0`}
         >
           <div className="flex flex-col flex-1 min-w-0 pr-2">
-            <div className="flex items-center gap-2 text-[13px] truncate text-ellipsis overflow-hidden">
+            <div className="flex items-center gap-2 truncate text-ellipsis overflow-hidden">
               <img
                 key={homeTeam}
                 src={
@@ -177,7 +177,7 @@ export const UpcomingMatchComponent: FunctionComponent<
               />
               {getTranslatedText(homeTeam) || homeTeam}
             </div>
-            <div className="flex items-center gap-2 text-[13px] truncate text-ellipsis overflow-hidden">
+            <div className="flex items-center gap-2 truncate text-ellipsis overflow-hidden">
               <img
                 key={awayTeam}
                 src={

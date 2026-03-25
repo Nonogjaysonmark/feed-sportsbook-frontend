@@ -13,7 +13,7 @@ interface LiveSportsNavigationProps {
 export const LiveSportsNavigation: FunctionComponent<
   LiveSportsNavigationProps
 > = ({ selectedSport, groupByRegions = false }) => {
-  const { pageName, sportName } = useRouteParams();
+  const { pageName, sportName, eventId } = useRouteParams();
   const [expandedSports, setExpandedSports] = useState<Set<string>>(
     new Set(["Soccer"]),
   ); // Football expanded by default
@@ -48,9 +48,7 @@ export const LiveSportsNavigation: FunctionComponent<
     <div className="flex flex-col w-full gap-[2px] rounded-[4px]">
       {Object.keys(summarySportsLive.value.data)?.map((sport) => {
         if (summarySportsLive.value.counts[sport]?.total === 0) return null;
-        const isExpanded = isMobile.value
-          ? selectedSport === sport
-          : expandedSports.has(sport);
+        const isExpanded = expandedSports.has(sport) && !!eventId;
         if (!isExpanded && isMobile.value) return null;
         return (
           <div

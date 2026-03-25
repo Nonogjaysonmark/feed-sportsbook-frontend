@@ -51,9 +51,15 @@ export const PopularMatches: FunctionComponent = () => {
         }
       }
       const eventIds = flat.map((x) => x.id);
-      const events = await apiGetMatches(eventIds);
+      const BATCH = 25;
+      const allEvents: Awaited<ReturnType<typeof apiGetMatches>> = [];
+      for (let i = 0; i < eventIds.length; i += BATCH) {
+        const slice = eventIds.slice(i, i + BATCH);
+        const batch = await apiGetMatches(slice);
+        allEvents.push(...(batch ?? []));
+      }
 
-      for (const event of events) {
+      for (const event of allEvents) {
         storeEvent({
           ...event,
           sport: event.sport,

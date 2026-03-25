@@ -16,6 +16,7 @@ import { apiGetMatches } from "@/api/apiGetMatches";
 import { getTranslate } from "@/helpers/getTranslate";
 import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import { getAppConfig } from "@/shared/config/appConfig";
+import { loadedSidebarState } from "@/state/loadedSidebarState";
 
 const marketSelectOptions = ["winner", "total", "handicap"];
 const marketLabels = {
@@ -111,6 +112,7 @@ export const UpcomingMatches: FunctionComponent = () => {
         setLoading(true);
         setLoadingMatches(true);
         setLoadingSummary(true);
+        if (!loadedSidebarState.value) return;
         const res = await apiGetUpcomingMatches(
           {
             from: new Date().getTime(),
@@ -144,7 +146,7 @@ export const UpcomingMatches: FunctionComponent = () => {
         setLoadingSummary(false);
       }
     })();
-  }, []);
+  }, [loadedSidebarState.value]);
 
   // Initial load: fetch first 10 only (infinite scroll loads more on scroll)
   useEffect(() => {

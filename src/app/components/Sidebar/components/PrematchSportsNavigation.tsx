@@ -11,6 +11,7 @@ import { useTranslate } from "@/shared/i18n/i18n";
 import slugify from "slugify";
 import { translationState } from "@/state/translationState";
 import { baseColorTheme } from "@/state/baseColorTheme";
+import { popularLeaguesState } from "@/state/popularLeaguesState";
 
 export const PrematchSportsNavigation: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -135,6 +136,43 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                     : "max-h-0 opacity-0"
                 }`}
               >
+                {Object.entries(
+                  popularLeaguesState.value?.[sport] ?? {},
+                ).flatMap(([region, leagues]) =>
+                  (leagues ?? []).map((league) => (
+                    <button
+                      key={`${sport}.${region}.${league}`}
+                      onClick={(e) => {
+                        if (
+                          sportName === sport &&
+                          regionName === region &&
+                          leagueName === league
+                        )
+                          return;
+                        linkButtonOnClick(
+                          e,
+                          `/event-view/pre-match/${sport}/${region}/${league}`,
+                          setLocation,
+                        );
+                      }}
+                      className={`flex items-center p-2 px-4 cursor-pointer justify-between transition-colors w-full ${isMobile.value ? "text-[14px] text-[var(--text-primary-color)]" : "text-[12px] md:hover:text-[var(--text-primary-color)] md:hover:bg-[#0000000a]"} transition-colors`}
+                      style={{
+                        order: 0,
+                      }}
+                    >
+                      <div className={`flex w-full flex-col text-left `}>
+                        <span className="flex-1 text-left">
+                          {translationState.value.translations[league] ||
+                            league}
+                        </span>
+                        <span className="text-[10px]">
+                          {translationState.value.translations[region] ||
+                            region}
+                        </span>
+                      </div>
+                    </button>
+                  )),
+                )}
                 <div className="flex flex-col rounded-md bg-white/5 gap-2 md:gap-0">
                   {Object.keys(summarySports.value.data[sport]).length === 0 ? (
                     <div className="py-2">{tCommon("noDataAvailable")}</div>
@@ -163,25 +201,6 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                                   ?.enabled === false
                                   ? "none"
                                   : "flex",
-                              // summarySports.value.config
-                              //   .find(
-                              //     (item) =>
-                              //       item.sport ===
-                              //       slugify(sport, {
-                              //         lower: true,
-                              //         strict: true,
-                              //         trim: true,
-                              //       }),
-                              //   )
-                              //   ?.regions.find(
-                              //     (r) =>
-                              //       r.region ===
-                              //       slugify(region, {
-                              //         lower: true,
-                              //         strict: true,
-                              //         trim: true,
-                              //       }),
-                              //   )?.order ?? 999,
                             }}
                           >
                             <button

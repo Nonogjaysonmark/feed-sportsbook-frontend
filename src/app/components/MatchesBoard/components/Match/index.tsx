@@ -13,6 +13,8 @@ import { popularMatchesState } from "@/state/popularMatchesState";
 import { getTranslatedText } from "@/helpers/getTranslate";
 import { getTeamlogo } from "@/helpers/getTeamlogos";
 import { baseColorTheme } from "@/state/baseColorTheme";
+import { useImperativeLiveClock } from "@/hooks/useLiveClock";
+import { normalizeScoreboardFast } from "@/helpers/normalizeScoreboard";
 
 interface MatchProps {
   eventId: number;
@@ -56,6 +58,7 @@ export const Match: FunctionComponent<MatchProps> = ({
   const [, setLocation] = useLocation();
   const live = event?.live;
   const baseTheme = baseColorTheme.value;
+  const clockRef = useRef<HTMLSpanElement>(null);
 
   const participants = event?.participants || [];
   const homeTeam = participants[0]?.name || "Team 1";
@@ -73,6 +76,23 @@ export const Match: FunctionComponent<MatchProps> = ({
     live?.scoreBoard && "goals" in live.scoreBoard
       ? (live.scoreBoard.goals as { h: number; g: number }).g || 0
       : 0;
+
+  const normalizeScoreboard = normalizeScoreboardFast(live?.scoreBoard);
+
+  const rawTime =
+    live?.status?.time ||
+    live?.clock?.clock_seconds ||
+    normalizeScoreboard?.clock?.seconds ||
+    null;
+
+  const showClock =
+    event?.status !== "Finished" &&
+    event?.status !== "Coverage lost" &&
+    !!event &&
+    rawTime !== null &&
+    live?.clock?.clock_status !== "stopped";
+
+  useImperativeLiveClock(clockRef, rawTime, showClock);
 
   const getSelectedMarket = (marketSlug: string): string => {
     return (
@@ -237,9 +257,14 @@ export const Match: FunctionComponent<MatchProps> = ({
         className={`text-[var(--text-sub-color)] w-[60px] text-[12px] flex shrink-0 flex-col md:h-full p-[4px] items-center justify-start md:justify-center md:text-right`}
       >
         {isLive ? (
-          <span>
-            {liveSeconds != null ? formatMMSS(liveSeconds as number) : "00:00"}
-          </span>
+          <>
+            <img
+              src={`${BASE_ASSET_PUBLIC_URL}/icons/multiple.png`}
+              className="w-[18px] object-contain"
+              alt="live"
+            />
+            <span ref={clockRef}>00:00</span>
+          </>
         ) : (
           <>
             <span>{formatStartDate(event?.startDate || 0)}</span>

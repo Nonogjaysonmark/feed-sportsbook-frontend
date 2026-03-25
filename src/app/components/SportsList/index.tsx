@@ -207,7 +207,11 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
             </div>
           )}
           {filteredSports.map((sport) => {
-            if (sport.count === 0) return null;
+            if (
+              sport.count === 0 ||
+              summarySports.value.counts[sport.name]?.total === 0
+            )
+              return null;
             return (
               <div
                 key={sport.name}

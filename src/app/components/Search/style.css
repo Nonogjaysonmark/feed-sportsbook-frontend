@@ -11,10 +11,6 @@ sl-dialog.searchDialog::part(panel) {
   max-height: min(600px, 80vh);
   border-radius: 24px;
   background-color: var(--sub-element-color);
-  @media (max-width: 768px) {
-    width: 100%;
-    max-width: 100%;
-  }
   padding: 10px 0px;
 }
 
@@ -34,4 +30,12 @@ sl-dialog.searchDialog::part(header) {
 
 sl-dialog.searchDialog .searchBar {
   height: 50px;
+}
+
+@media (max-width: 768px) {
+  sl-dialog.searchDialog::part(panel) {
+    width: 100vw;
+    max-width: 100vw;
+    border-radius: 0;
+  }
 }

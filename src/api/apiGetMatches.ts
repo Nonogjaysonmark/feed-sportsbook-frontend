@@ -15,8 +15,15 @@ export type MatchesResponse = {
 };
 
 export const apiGetMatches = async (eventIds: number[]) => {
+  const ids = [...new Set(eventIds)]
+    .map((id) => Number(id))
+    .filter((id) => Number.isFinite(id) && id > 0);
+  if (ids.length === 0) {
+    return [];
+  }
+
   const query = new URLSearchParams();
-  query.append("ids", eventIds.join(","));
+  query.append("ids", ids.join(","));
 
   const response = await instance.get<MatchesResponse>(
     // `/cybet/matches/Matches?${query.toString()}`,

@@ -60,7 +60,25 @@ export const BetSlip: FunctionComponent = () => {
   const prevExpandedRef = useRef(betSlipExpanded.value);
 
   const isExpanded = betSlipExpanded.value && selectedOdds.value.length > 0;
+  /** Collapsed mobile: floating round bet slip (FAB), not the full-width bar */
+  const isMobileFabCollapsed =
+    isMobile.value && !isExpanded && selectedOdds.value.length > 0;
   const showContent = isExpanded || isCollapsing;
+
+  const fabTotalOdds = (() => {
+    const list = selectedOdds.value;
+    const building = list.filter((b) => b.isBuilding);
+    const nonBuilding = list.filter((b) => !b.isBuilding);
+    const product = (bets: typeof list) =>
+      bets.reduce(
+        (acc, bet) =>
+          acc * (getOddsValue(bet.eventId, bet.marketId, bet.oddsId) ?? 1),
+        1,
+      );
+    if (building.length > 0) return product(building);
+    if (nonBuilding.length > 0) return product(nonBuilding);
+    return 1;
+  })();
   const { multiBetEnabled, systemBetEnabled } = useEnableBetType();
   const [anyOddsChange, setAnyOddsChange] = useState(false);
   const [settedMulti, setSettedMulti] = useState(false);
@@ -650,42 +668,68 @@ export const BetSlip: FunctionComponent = () => {
     };
   }, [isMobile.value, betSlipExpanded.value]);
 
+  if (isMobile.value && selectedOdds.value.length === 0) return null;
+
   return (
     <>
       <div
-        className={`flex flex-col max-h-[calc(100vh-200px)] ${
-          isExpanded
-            ? "rounded-t-[32px]"
-            : "rounded-[32px] border border-[var(--border-color)]"
-        } overflow-hidden w-full text-[var(--text-basic-color)] bg-[var(--sub-element-color)] relative shadow-[-8px_-8px_4px_rgba(0,0,0,0.15)] ${
+        className={`flex flex-col ${
+          isMobileFabCollapsed
+            ? "max-h-none w-auto max-w-none ml-auto items-end bg-transparent border-0 shadow-none p-0 mr-3"
+            : `max-h-[calc(100vh-200px)] w-full bg-[var(--sub-element-color)] shadow-[-8px_-8px_4px_rgba(0,0,0,0.15)] ${
+                isExpanded
+                  ? "rounded-t-[32px]"
+                  : "rounded-[32px] border border-[var(--border-color)]"
+              }`
+        } ${isMobileFabCollapsed ? "overflow-visible" : "overflow-hidden"} text-[var(--text-basic-color)] relative ${
           betSlipExpanded.value ? "z-[50]" : "z-45"
         }`}
       >
-        {/* Header */}
-        <div
-          className="flex w-full bg-[var(--primary-color)] items-center justify-between px-6 py-3 cursor-pointer"
-          onClick={() => {
-            if (selectedOdds.value.length > 0) {
-              betSlipExpanded.value = !betSlipExpanded.value;
-            }
-          }}
-        >
-          <div className="relative flex items-center h-full">
-            <img
-              src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/bet.png`}
-              alt="Bet Slip"
-              className="w-8 h-8"
-            />
-            <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[var(--sub-element-color)] text-[10px] flex items-center justify-center text-[var(--text-basic-color)] font-bold">
+        {/* Header — full bar (desktop / mobile expanded) or floating FAB (mobile collapsed) */}
+        {isMobileFabCollapsed ? (
+          <button
+            type="button"
+            className="relative flex h-[72px] w-[72px] shrink-0 cursor-pointer flex-col items-center justify-center rounded-full bg-[var(--primary-color)] text-[var(--text-basic-color)] shadow-[0_4px_14px_rgba(0,0,0,0.35)] transition-transform active:scale-95"
+            onClick={() => {
+              if (selectedOdds.value.length > 0) {
+                betSlipExpanded.value = !betSlipExpanded.value;
+              }
+            }}
+            aria-label={t("betSlip")}
+          >
+            <span className="text-[15px] font-bold leading-none tabular-nums">
+              {fabTotalOdds.toFixed(2)}
+            </span>
+            <span className="absolute -right-0.5 -top-0.5 flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[var(--background-element)] px-[5px] text-[11px] font-bold leading-none text-[var(--text-basic-color)]">
               {selectedOdds.value.length}
             </span>
+          </button>
+        ) : (
+          <div
+            className="flex w-full bg-[var(--primary-color)] items-center justify-between px-6 py-3 cursor-pointer"
+            onClick={() => {
+              if (selectedOdds.value.length > 0) {
+                betSlipExpanded.value = !betSlipExpanded.value;
+              }
+            }}
+          >
+            <div className="relative flex items-center h-full">
+              <img
+                src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/bet.png`}
+                alt="Bet Slip"
+                className="w-8 h-8"
+              />
+              <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[var(--sub-element-color)] text-[10px] flex items-center justify-center text-[var(--text-basic-color)] font-bold">
+                {selectedOdds.value.length}
+              </span>
+            </div>
+            <img
+              src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
+              alt="Toggle"
+              className={`w-6 h-6 ${isExpanded ? "rotate-90" : "-rotate-90"}`}
+            />
           </div>
-          <img
-            src={`${BASE_ASSET_PUBLIC_URL}/icons/arrow-right.png`}
-            alt="Toggle"
-            className={`w-6 h-6 ${isExpanded ? "rotate-90" : "-rotate-90"}`}
-          />
-        </div>
+        )}
 
         {/* Expandable content */}
         <div
