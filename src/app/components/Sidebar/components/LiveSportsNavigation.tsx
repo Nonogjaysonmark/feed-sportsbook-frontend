@@ -25,7 +25,7 @@ export const LiveSportsNavigation: FunctionComponent<
       newSet.add(sportName || "");
       return newSet;
     });
-  }, [pageName, sportName, summarySportsLive.value]);
+  }, [pageName, sportName]);
 
   const toggleSport = (sportName: string | null) => {
     if (sportName === null) return;

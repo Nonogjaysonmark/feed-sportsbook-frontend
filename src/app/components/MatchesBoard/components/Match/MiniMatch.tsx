@@ -8,7 +8,6 @@ import {
   useRef,
 } from "preact/hooks";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
-import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 import { useLocation } from "wouter-preact";
 import { Market as MarketComponent } from "./Market";
 import { isMobile } from "@/state/isMobile";

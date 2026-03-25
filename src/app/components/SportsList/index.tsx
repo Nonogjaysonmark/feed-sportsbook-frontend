@@ -136,7 +136,7 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
 
   return (
     <div
-      className={`relative -z-1 flex w-full py-[10px] gap-0 items-center ${"text-[var(--text-basic-color)]"} rounded-full`}
+      className={`relative -z-1 flex w-full py-[10px] gap-0 font-bold items-center ${"text-[var(--text-basic-color)]"} rounded-full`}
     >
       {/* Left Arrow */}
       {/* {showLeftArrow && (
@@ -190,13 +190,13 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
                 display: "flex",
               }}
             >
-              <div className="w-[28px] h-[24px] flex items-center justify-center">
+              <div className="w-[34px] h-[24px] flex items-center justify-center">
                 <img
                   src={`${BASE_ASSET_PUBLIC_URL}/icons/popular.png`}
                   onError={(e) => {
                     e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
                   }}
-                  className={`w-full ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
+                  className={`w-[28px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                   alt="Popular"
                 />
               </div>
@@ -207,11 +207,10 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
             </div>
           )}
           {filteredSports.map((sport) => {
-            if (
-              sport.count === 0 ||
-              summarySports.value.counts[sport.name]?.total === 0
-            )
-              return null;
+            const countZero = isLive
+              ? (summarySportsLive.value.counts[sport.name]?.total ?? 0) === 0
+              : (summarySports.value.counts[sport.name]?.total ?? 0) === 0;
+            if (sport.count === 0 || countZero) return null;
             return (
               <div
                 key={sport.name}
@@ -251,13 +250,13 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
                   //   )?.order ?? 999),
                 }}
               >
-                <div className="w-[28px] h-[24px] flex items-center justify-center">
+                <div className="w-[34px] h-[24px] flex items-center justify-center">
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${sport.name}.png`}
                     onError={(e) => {
                       e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
                     }}
-                    className={`w-[24px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
+                    className={`w-[28px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                     alt={sport.name}
                   />
                 </div>

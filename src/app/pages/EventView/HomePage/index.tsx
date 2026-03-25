@@ -62,7 +62,7 @@ export const HomePage: FunctionComponent = () => {
       {/* {loadedPrematchState.value && <LiveMatchesPanel />} */}
       {/* <PopularMatches /> */}
       {/* <StarPlayers /> */}
-      <UpcomingMatches />
+      {/* <UpcomingMatches /> */}
     </div>
   );
 };

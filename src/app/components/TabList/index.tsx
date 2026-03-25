@@ -13,7 +13,7 @@ import { showSearchState } from "@/state/showSearchState";
 import { baseColorTheme } from "@/state/baseColorTheme";
 
 export const TabList: FunctionComponent = () => {
-  const [location, setLocation] = useLocation();
+  const [, setLocation] = useLocation();
   const baseTheme = baseColorTheme.value;
   const { t } = useTranslate("navigation");
   const { pageName } = useRouteParams();
@@ -49,7 +49,7 @@ export const TabList: FunctionComponent = () => {
     if (isMobile.value && isOpenedSidebar.value) {
       return key === "menu";
     }
-    if (location === "/" && key === "pre-match") return true;
+    if (pageName !== "live" && key === "pre-match") return true;
     return pageName === key;
   };
 

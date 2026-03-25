@@ -3,7 +3,7 @@ import { Select } from "../Select";
 import { liveMarkets } from "@/state/liveMarkets";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { useTranslate } from "@/shared/i18n/i18n";
-import { summarySports } from "@/state/summarySports";
+import { summarySports, summarySportsLive } from "@/state/summarySports";
 import {
   useCallback,
   useEffect,
@@ -33,6 +33,8 @@ import { getTranslate } from "@/helpers/getTranslate";
 import { getAppConfig } from "@/shared/config/appConfig";
 import { apiGetTeamLogoByArray } from "@/api/apiGetTeamLogoByArray";
 import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
+import { MarketNavigation } from "../marketNavigation";
+import { MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
 
 export const PreMatchPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -40,6 +42,8 @@ export const PreMatchPanel: FunctionComponent = () => {
   const [, setLocation] = useLocation();
 
   const [selectedSport, setSelectedSport] = useState<string>("Popular");
+  /** upcoming = prematch (current behavior); live = in-play from summarySportsLive */
+  const [matchView, setMatchView] = useState<"upcoming" | "live">("upcoming");
 
   const [loadingMatches, setLoadingMatches] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
@@ -58,6 +62,7 @@ export const PreMatchPanel: FunctionComponent = () => {
     league: string;
     sport: string;
   };
+
   type Grouped = Record<string, Record<string, { id: number }[]>>;
 
   const fromFlat = (flat: FlatItem[]): Grouped => {
@@ -71,6 +76,7 @@ export const PreMatchPanel: FunctionComponent = () => {
   };
 
   const flatList = useMemo((): FlatItem[] => {
+    /** Popular = featured matches only; ignores Live / Upcoming toggle */
     if (selectedSport === "Popular") {
       const list: FlatItem[] = [];
       const state = popularMatchesState.value;
@@ -84,6 +90,29 @@ export const PreMatchPanel: FunctionComponent = () => {
                 region: region as string,
                 league: league as string,
                 sport: sport as string,
+              });
+            }
+          }
+        }
+      }
+      return list;
+    }
+
+    if (matchView === "live") {
+      const data = summarySportsLive.value.data?.[selectedSport];
+      const list: FlatItem[] = [];
+      if (data) {
+        const regions = Object.keys(data).filter((r) => r !== "Esoccer");
+        for (const region of regions) {
+          const leagues = Object.keys(data[region] ?? {});
+          for (const league of leagues) {
+            const events = Object.values(data[region]?.[league] ?? {});
+            for (const e of events) {
+              list.push({
+                id: e.id,
+                region: region as string,
+                league: league as string,
+                sport: selectedSport as string,
               });
             }
           }
@@ -113,22 +142,21 @@ export const PreMatchPanel: FunctionComponent = () => {
       }
     }
     return list;
-  }, [selectedSport, summarySports.value.data, popularMatchesState.value]);
+  }, [
+    matchView,
+    selectedSport,
+    summarySports.value.data,
+    summarySportsLive.value.data,
+    popularMatchesState.value,
+  ]);
 
   const groupedLimited = useMemo(
     () => fromFlat(flatList.slice(0, loadedCount[selectedSport] ?? 0)),
     [flatList, loadedCount, selectedSport],
   );
 
-  const selectedMarekts = [
-    "Winner",
-    "Total",
-    "Double Chance",
-    "Both Teams to Score",
-    "Half Time Over/Under",
-    "Corners",
-    "Handicap",
-  ];
+  const selectedMarekts = MARKET_NAV_OPTIONS;
+
   const marketLabels = {
     winner: ["W1", "X", "W2"],
     total: ["OVER", "UNDER"],
@@ -151,19 +179,27 @@ export const PreMatchPanel: FunctionComponent = () => {
     })();
   }, []);
 
+  useEffect(() => {
+    if (selectedSport === "Popular") return;
+    setLoadedCount({});
+    setLoadedSports(new Set());
+  }, [matchView, selectedSport]);
+
   // Initial load: fetch first 10 events for Popular or selected sport.
   // Do not depend on summarySports.value.data or flatList so polling does not re-run this.
   useEffect(() => {
-    if (
-      !loadedSidebarState.value ||
-      !summarySports.value.data
-      // loadedSports.has(selectedSport)
-    )
-      return;
-    if (!popularMatchesState.value && selectedSport === "Popular") return;
+    if (!loadedSidebarState.value) return;
 
-    if (selectedSport !== "Popular" && !summarySports.value.data[selectedSport])
-      return;
+    if (selectedSport === "Popular") {
+      if (!summarySports.value.data) return;
+      if (!popularMatchesState.value) return;
+    } else if (matchView === "live") {
+      if (!summarySportsLive.value.data) return;
+      if (!summarySportsLive.value.data[selectedSport]) return;
+    } else {
+      if (!summarySports.value.data) return;
+      if (!summarySports.value.data[selectedSport]) return;
+    }
 
     const list = flatList;
     const firstBatch = list.slice(0, 10);
@@ -176,7 +212,7 @@ export const PreMatchPanel: FunctionComponent = () => {
 
     setLoadedCount({ [selectedSport]: 0 });
     // setLoading(true);
-    setLoadingMatches(true);
+    setLoadingMatches(!loadedSports.has(selectedSport));
 
     const eventsTemp: Record<
       number,
@@ -187,11 +223,19 @@ export const PreMatchPanel: FunctionComponent = () => {
         { region, league, sport },
       ]),
     );
+    const missingBatch = firstBatch.filter((x) => !storeState.value[x.id]);
     let cancelled = false;
 
     (async () => {
       try {
-        const res = await apiGetMatches(firstBatch.map((x) => x.id));
+        if (missingBatch.length === 0) {
+          setLoadedCount({ [selectedSport]: firstBatch.length });
+          loadedPrematchState.value = true;
+          loadedAllMatches.value = true;
+          return;
+        }
+
+        const res = await apiGetMatches(missingBatch.map((x) => x.id));
         if (cancelled) return;
         const participantNames: Record<string, string[]> = {};
         for (const event of res ?? []) {
@@ -213,7 +257,7 @@ export const PreMatchPanel: FunctionComponent = () => {
             });
           }
         }
-        setLoadedCount({ [selectedSport]: 10 });
+        setLoadedCount({ [selectedSport]: firstBatch.length });
         loadedPrematchState.value = true;
         loadedAllMatches.value = true;
         if (
@@ -242,7 +286,13 @@ export const PreMatchPanel: FunctionComponent = () => {
     return () => {
       cancelled = true;
     };
-  }, [selectedSport, loadedSidebarState.value, popularMatchesState.value]);
+  }, [
+    selectedSport,
+    loadedSidebarState.value,
+    popularMatchesState.value,
+    matchView,
+    flatList,
+  ]);
 
   const handleShowMore = useCallback(() => {
     (async () => {
@@ -261,8 +311,17 @@ export const PreMatchPanel: FunctionComponent = () => {
         ]),
       );
 
+      const missingBatch = nextBatch.filter((x) => !storeState.value[x.id]);
+      if (missingBatch.length === 0) {
+        setLoadedCount((prev) => ({
+          ...prev,
+          [selectedSport]: prev[selectedSport] + nextBatch.length,
+        }));
+        return;
+      }
+
       setLoadingMore(true);
-      const res = await apiGetMatches(nextBatch.map((x) => x.id));
+      const res = await apiGetMatches(missingBatch.map((x) => x.id));
       setLoadingMore(false);
 
       try {
@@ -301,9 +360,28 @@ export const PreMatchPanel: FunctionComponent = () => {
         setLoadingMore(false);
       }
     })();
-  }, [loadingMore, loadedCount, flatList, selectedSport]);
+  }, [loadingMore, loadedCount, flatList, selectedSport, matchView]);
 
   useEffect(() => {
+    if (matchView === "live" && selectedSport !== "Popular") {
+      const liveData = summarySportsLive.value.data ?? {};
+      setSportsData(
+        Object.keys(liveData).map((sport) => ({
+          count: Object.values(liveData[sport] ?? {}).reduce(
+            (acc, regionObj) =>
+              acc +
+              Object.values(regionObj ?? {}).reduce(
+                (a, leagueObj) => a + Object.keys(leagueObj ?? {}).length,
+                0,
+              ),
+            0,
+          ),
+          name: sport,
+          slug: sport,
+        })),
+      );
+      return;
+    }
     setSportsData(
       Object.keys(summarySports.value.data).map((sport) => ({
         count: Object.values(summarySports.value.data[sport]).reduce(
@@ -319,22 +397,80 @@ export const PreMatchPanel: FunctionComponent = () => {
         slug: sport,
       })) || [],
     );
-  }, [summarySports.value]);
+  }, [summarySports.value, summarySportsLive.value, matchView, selectedSport]);
 
   return (
     <div
       className={`overflow-hidden flex w-full flex-col gap-2 md:p-2 rounded-[16px] bg-[var(--background-element)] transition-all duration-300 ease-in-out text-[var(--text-basic-color)]`}
     >
       <div className="flex flex-col w-full sticky top-0">
-        <div className="flex w-full pt-4 pb-2 px-2 items-center">
-          <div className="flex flex-1 items-center gap-2">
-            <img
-              src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/live.png`}
-              className="w-[24px] h-[24px] object-contain"
-            />
-            <span className="text-[20px] font-bold">
-              {t("Join-the-action")}
-            </span>
+        <div className="flex w-full pt-4 pb-2 px-2 items-center justify-between">
+          <span className="text-[20px] font-bold">{t("Join-the-action")}</span>
+          <div
+            className="flex shrink-0 items-center gap-1 rounded-[10px]  p-1"
+            role="group"
+            aria-label="Match type"
+          >
+            <div
+              className={`flex min-w-0 items-center rounded-[8px] border text-[12px] font-medium transition-colors ${
+                matchView === "live"
+                  ? "border-[#7aa7ff] bg-[var(--sub-element-color)] text-[var(--text-basic-color)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
+                  : "border-transparent bg-transparent text-[var(--text-basic-color)]"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setMatchView("live")}
+                className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5"
+              >
+                <img
+                  src={`${BASE_ASSET_PUBLIC_URL}/icons/multiple.png`}
+                  className="h-4 w-4 object-contain"
+                  alt=""
+                />
+                <span className="truncate">{t("live")}</span>
+              </button>
+              {matchView === "live" && (
+                <button
+                  type="button"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[16px] leading-none text-[var(--text-sub-color)] hover:bg-black/5 hover:text-[var(--text-basic-color)]"
+                  onClick={() => setMatchView("upcoming")}
+                  aria-label={t("upcoming")}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+            <div
+              className={`flex min-w-0 items-center rounded-[8px] border text-[12px] font-medium transition-colors ${
+                matchView === "upcoming"
+                  ? "border-[#7aa7ff] bg-[var(--sub-element-color)] text-[var(--text-basic-color)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
+                  : "border-transparent bg-transparent text-[var(--text-basic-color)]"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setMatchView("upcoming")}
+                className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5"
+              >
+                <img
+                  src={`${BASE_ASSET_PUBLIC_URL}/icons/clock.png`}
+                  className="h-4 w-4 object-contain"
+                  alt=""
+                />
+                <span className="truncate">{t("upcoming")}</span>
+              </button>
+              {matchView === "upcoming" && (
+                <button
+                  type="button"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[16px] leading-none text-[var(--text-sub-color)] hover:bg-black/5 hover:text-[var(--text-basic-color)]"
+                  onClick={() => setMatchView("live")}
+                  aria-label={t("live")}
+                >
+                  ×
+                </button>
+              )}
+            </div>
           </div>
           {/* <div className="flex items-center gap-2">
             <span className="text-[12px] text-[var(--text-secondary-color)] rounded-full cursor-default bg-[var(--sub-element-secondary)] px-2 py-1">
@@ -348,12 +484,13 @@ export const PreMatchPanel: FunctionComponent = () => {
             />
           </div> */}
         </div>
+
         <SportsList
           sportsData={sportsData}
           selectedSport={selectedSport}
           onSelectSport={(sport) => setSelectedSport(sport)}
           loading={loading}
-          isLive={true}
+          isLive={selectedSport === "Popular" ? false : matchView === "live"}
           showPopular={true}
         />
       </div>
@@ -361,38 +498,11 @@ export const PreMatchPanel: FunctionComponent = () => {
         <LiveMatchesPanelLoader showMarketTabs={false} />
       ) : (
         <>
-          {/* {
-            <div className="flex w-full rounded-[4px] px-2 gap-[2px] items-center mb-[10px]">
-              <nav
-                role="tablist"
-                aria-label="Market types"
-                className={`flex gap-6 w-full ${isMobile && "overflow-x-auto scrollbar-none"} px-4 text-[var(--text-basic-color)] snap-x snap-mandatory`}
-              >
-                {selectedMarekts.map((m) => {
-                  const isSelected = selectedMarketSlug === m;
-                  return (
-                    <button
-                      role="tab"
-                      aria-selected={isSelected}
-                      tabIndex={isSelected ? 0 : -1}
-                      title={m}
-                      key={m}
-                      className={`snap-start flex items-center ${!isMobile && "overflow-x-auto"} justify-center whitespace-nowrap transition-colors text-sm ${
-                        isSelected
-                          ? "border-b-[2px] border-[var(--primary-border-color)] font-bold"
-                          : "hover:pb-[2px]"
-                      } focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400`}
-                      onClick={() => {
-                        setSelectedMarketSlug(m);
-                      }}
-                    >
-                      <span className="truncate">{m}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-          } */}
+          {/* <MarketNavigation
+            options={selectedMarekts}
+            selectedValue={selectedMarketSlug}
+            onSelect={setSelectedMarketSlug}
+          /> */}
           <div className="flex flex-col mt-1 rounded-[4px]">
             <>
               {flatList.length === 0 ? (
@@ -418,10 +528,20 @@ export const PreMatchPanel: FunctionComponent = () => {
                                 className="flex rounded-[8px] mt-1 overflow-hidden border border-white/10"
                                 style={{
                                   order:
-                                    popularMatchesState.value?.[
-                                      selectedSport
-                                    ]?.[region]?.[league]?.indexOf(event.id) ??
-                                    999,
+                                    selectedSport === "Popular"
+                                      ? (popularMatchesState.value?.[
+                                          storeState.value[event.id]?.value
+                                            ?.sport ?? ""
+                                        ]?.[region]?.[league]?.indexOf(
+                                          event.id,
+                                        ) ?? 999)
+                                      : matchView === "upcoming"
+                                        ? (popularMatchesState.value?.[
+                                            selectedSport
+                                          ]?.[region]?.[league]?.indexOf(
+                                            event.id,
+                                          ) ?? 999)
+                                        : 999,
                                 }}
                               >
                                 {(() => {})()}

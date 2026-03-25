@@ -11,7 +11,6 @@ import qs from "qs";
 import { tEvent } from "@/types/tEvent";
 
 export const apiGetTeamLogo = async (sport: string, teamName: string) => {
-  return null;
   const response = await instance.get(
     `/cybet/matches/redis-logo/${encodeURIComponent(sport)}/${encodeURIComponent(teamName)}`,
   );

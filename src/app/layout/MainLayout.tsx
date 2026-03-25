@@ -27,15 +27,11 @@ import {
   storeState,
   willBeDeletedEventIds,
 } from "@/state/storeState";
-import { MarketStatus, Odd, OddStatus } from "@/shared/utils/types";
 import { summarySports, summarySportsLive } from "@/state/summarySports";
 import { Signal } from "@preact/signals";
 import { tOdd } from "@/types/tEvent";
 import { Search } from "../components/Search";
-import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
-import { showSearchState } from "@/state/showSearchState";
-import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
-import { QueryClient, useQuery } from "@tanstack/preact-query";
+import { getAppConfig } from "@/shared/config/appConfig";
 import { CashoutDialog } from "../components/BetSlip/CashoutDialog";
 import { useLocation } from "wouter-preact";
 

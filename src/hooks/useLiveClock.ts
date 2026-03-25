@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from "preact/hooks";
+import { useRouteParams } from "./useRotueParams";
 
 function parseToSeconds(raw: any): number | null {
   if (raw == null) return null;
@@ -28,10 +29,12 @@ export function useImperativeLiveClock(
   ref: preact.RefObject<HTMLSpanElement>,
   rawTime: any,
   enabled: boolean,
-  labelWhenDisabled = "00:00",
+  // labelWhenDisabled = "00:00",
 ) {
   const intervalRef = useRef<number | null>(null);
   const secsRef = useRef<number | null>(null);
+  const { eventId } = useRouteParams();
+  if (eventId) console.log("eventId", eventId, rawTime, enabled, ref);
 
   useEffect(() => {
     const el = ref.current;
@@ -46,8 +49,7 @@ export function useImperativeLiveClock(
     if (!enabled) {
       secsRef.current = null;
       const staticSecs = parseToSeconds(rawTime);
-      el.textContent =
-        staticSecs != null ? mmss(staticSecs) : labelWhenDisabled;
+      el.textContent = mmss(staticSecs ?? 0);
       return;
     }
 
@@ -73,5 +75,5 @@ export function useImperativeLiveClock(
         intervalRef.current = null;
       }
     };
-  }, [ref, rawTime, enabled, labelWhenDisabled]);
+  }, [ref, rawTime, enabled]);
 }

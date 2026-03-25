@@ -92,6 +92,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
 
   useEffect(() => {
     pendingDeleteRef.current = [];
+    console.log("isexpanded", isExpanded);
     if (!isExpanded || !sportName || !loadedSidebarState.value) {
       setLoadingMatches(false);
       return;
@@ -124,9 +125,16 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
       try {
         const participantNames: string[] = [];
         setLoadingMatches(true);
-        const res = await Promise.all(promises);
-        res.forEach((result) =>
-          result.forEach((event) => {
+        const results = await Promise.allSettled(promises);
+        results.forEach((result) => {
+          if (result.status === "rejected") {
+            console.error(
+              "Error fetching one live matches batch:",
+              result.reason,
+            );
+            return;
+          }
+          result.value.forEach((event) => {
             if (event) {
               storeEvent({
                 ...event,
@@ -139,8 +147,8 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                 }
               });
             }
-          }),
-        );
+          });
+        });
         setLoadingMatches(false);
         getTeamlogosByArray(selectedSportName, participantNames);
         getTranslate(participantNames);

@@ -18,28 +18,35 @@ import { baseColorTheme } from "@/state/baseColorTheme";
 const slides = [
   {
     id: "1",
-    image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-1.webp`,
+    image:
+      "https://assets.gmlinteractive.com/2026/03/PAOK-imago-2026-144x160.webp",
+    // image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-1.webp`,
     title: "100% Welcome Bonus",
     overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
   },
   {
+    id: "5",
+    overImg:
+      "https://assets.gmlinteractive.com/2026/03/4f0f32786935_389850-400x200.webp",
+    // overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-5.webp`,
+  },
+  {
     id: "2",
-    image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-2.webp`,
+    image: `https://assets.gmlinteractive.com/2026/03/Baskonia-Crvena-Zvezda-Collage-180x200.webp`,
+    // image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-2.webp`,
     overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
   },
   {
-    id: "5",
-    overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-5.webp`,
-  },
-  {
     id: "3",
-    image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-3.webp`,
+    image: `https://assets.gmlinteractive.com/2026/03/Greece-U19-imago-2025-180x200.webp`,
+    // image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-3.webp`,
     overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
   },
   {
     id: "4",
-    image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-4.webp`,
-    overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
+    // image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-4.webp`,
+    overImg: `https://assets.gmlinteractive.com/2026/03/96b1cfb26135_390004-400x200.webp`,
+    // overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
   },
 ];
 

@@ -29,7 +29,6 @@ import {
   normalizeScoreboardFast,
 } from "@/helpers/normalizeScoreboard";
 import { useImperativeLiveClock } from "@/hooks/useLiveClock";
-import { apiGetTeamLogo } from "@/api/apiGetTeamLogo";
 import { HorizontalTabs } from "../HorizontalTabs";
 import { Switch } from "@/app/components/Switch";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
@@ -132,9 +131,14 @@ export const MarketsBoard: FunctionComponent = () => {
     !!eventData &&
     rawTime !== null &&
     eventData?.live?.clock?.clock_status !== "stopped";
-
+  // console.log(
+  //   "kkkkkkkkkkk marketsBoard rawTime",
+  //   clockRef,
+  //   rawTime,
+  //   showClock,
+  //   live,
+  // );
   useImperativeLiveClock(clockRef, rawTime, showClock);
-  console.log("111111111marketsBoard rawTime", rawTime, showClock);
 
   const sortMarketsBySort = (
     markets: tMarketModel[] | undefined,
