@@ -1,4 +1,5 @@
-import { configState, summarySports } from "@/state/summarySports";
+import { summarySports } from "@/state/summarySports";
+import { orderConfigState } from "@/state/orderConfigState";
 import { FunctionComponent } from "preact";
 import { useState, useEffect } from "preact/hooks";
 import { useLocation } from "wouter-preact";
@@ -89,9 +90,11 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
               key={sport}
               className={`flex flex-col overflow-hidden rounded-[4px]`}
               style={{
-                order: configState.value[sport]?.order || 999,
+                order: orderConfigState.value[sport]?.order || 999,
                 display:
-                  configState.value[sport]?.enabled === false ? "none" : "flex",
+                  orderConfigState.value[sport]?.enabled === false
+                    ? "none"
+                    : "flex",
                 // summarySports.value.config.find(
                 //   (item) =>
                 //     item.sport ===
@@ -194,10 +197,10 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                             className={`flex flex-col ${isRegionExpanded ? "pb-[5px]" : ""}`}
                             style={{
                               order:
-                                configState.value[sport]?.regions?.[region]
+                                orderConfigState.value[sport]?.regions?.[region]
                                   ?.order || 999,
                               display:
-                                configState.value[sport]?.regions?.[region]
+                                orderConfigState.value[sport]?.regions?.[region]
                                   ?.enabled === false
                                   ? "none"
                                   : "flex",
@@ -275,13 +278,13 @@ export const PrematchSportsNavigation: FunctionComponent = () => {
                                     // }}
                                     style={{
                                       order:
-                                        configState.value[sport]?.regions?.[
-                                          region
-                                        ]?.leagues?.[league]?.order || 999,
+                                        orderConfigState.value[sport]
+                                          ?.regions?.[region]?.leagues?.[league]
+                                          ?.order || 999,
                                       display:
-                                        configState.value[sport]?.regions?.[
-                                          region
-                                        ]?.leagues?.[league]?.enabled === false
+                                        orderConfigState.value[sport]
+                                          ?.regions?.[region]?.leagues?.[league]
+                                          ?.enabled === false
                                           ? "none"
                                           : "flex",
                                       // summarySports.value.config

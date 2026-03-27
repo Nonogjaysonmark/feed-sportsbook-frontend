@@ -38,13 +38,13 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
   const { name, properties } = market || {};
   const { column } = properties || {};
   const oddsIdList = market?.odds?.oddIdList || [];
-  const odds = (oddsIdList as string[])
-    .map((id) => market?.odds?.[id])
-    .filter(
-      (o): o is Signal<tOdd> =>
-        o != null && typeof o === "object" && "value" in o,
-    )
-    .map((sig) => sig.value);
+  // const odds = (oddsIdList as string[])
+  //   .map((id) => market?.odds?.[id])
+  //   .filter(
+  //     (o): o is Signal<tOdd> =>
+  //       o != null && typeof o === "object" && "value" in o,
+  //   )
+  //   .map((sig) => sig.value);
 
   if (market?.status === "deleted") {
     return null;
@@ -125,7 +125,7 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
               if (odd.status === "suspended") {
                 return (
                   <div
-                    key={odd.properties.uuid}
+                    key={odd.id}
                     className="flex items-center border bg-[var(--sub-element-secondary)] border-[var(--border-color)] justify-center px-[10px] py-2  text-[12px] rounded-[8px] min-w-0"
                   >
                     <img
@@ -148,9 +148,9 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
 
               return (
                 <div
-                  key={odd.properties.uuid}
+                  key={odd.id}
                   className={`relative flex items-center border border-[var(--border-color)] justify-between group/m cursor-pointer px-[10px] py-2 text-[12px] rounded-[8px] min-w-0 ${
-                    isSelected(odd.properties.uuid)
+                    isSelected(odd.id)
                       ? "bg-[var(--primary-color)] text-black"
                       : "bg-[var(--sub-element-secondary)]"
                   } ${isMobile.value ? "" : " hover:bg-[var(--primary-color)] hover:text-black"}`}
@@ -160,7 +160,7 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
                       marketId: marketId,
                       marketName: market?.name || "",
                       participants: event.participants || [],
-                      oddId: odd.properties.uuid,
+                      oddId: odd.id,
                       oddName: odd.name || "",
                       startDate: event.startDate || 0,
                       sportSlug: event.sport || "",
@@ -169,7 +169,7 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
                 >
                   <span
                     className={`truncate ${
-                      isSelected(odd.properties.uuid)
+                      isSelected(odd.id)
                         ? "text-black"
                         : "group-hover/m:text-black"
                     } mr-2`}
@@ -179,7 +179,7 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
 
                   <div
                     className={`flex items-center justify-center px-[10px] text-[12px] rounded-[8px] ${
-                      isSelected(odd.properties.uuid)
+                      isSelected(odd.id)
                         ? "text-[var(--text-basic-color)]"
                         : "text-[var(--text-primary-color)] group-hover/m:text-black"
                     } shrink-0`}
@@ -189,7 +189,7 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
 
                   {odd.mv === 1 && (
                     <span
-                      key={`up-${odd.properties.uuid}`}
+                      key={`up-${odd.id}`}
                       className="absolute odd-move-mark top-1 right-[2px] w-0 h-0 market-indicator-up"
                       style={{
                         borderStyle: "solid",
@@ -207,7 +207,7 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
 
                   {odd?.mv === -1 && (
                     <span
-                      key={`down-${odd.properties.uuid}`}
+                      key={`down-${odd.id}`}
                       className="absolute odd-move-mark bottom-1 right-[2px] w-0 h-0 market-indicator-down"
                       style={{
                         borderStyle: "solid",

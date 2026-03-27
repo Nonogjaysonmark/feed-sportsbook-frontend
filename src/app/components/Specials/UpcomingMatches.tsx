@@ -60,14 +60,6 @@ export const UpcomingMatches: FunctionComponent = () => {
     const now = Date.now();
     const filterTo = now + selectedTimeFilter * 60 * 60 * 1000;
 
-    // console.log(
-    //   "2222222UpcomingDebug",
-    //   now,
-    //   filterTo,
-    //   selectedTimeFilter,
-    //   selectedSport,
-    //   data[selectedSport],
-    // );
     const result: FlatItem[] = [];
     const sport = data[selectedSport];
 
@@ -78,10 +70,8 @@ export const UpcomingMatches: FunctionComponent = () => {
           string,
           { id?: number; startDate?: number }
         >;
-        // console.log("333333leagueObj", leagueObj);
         for (const eventIdStr of Object.keys(leagueObj)) {
           const match = leagueObj[eventIdStr];
-          // console.log("444444match", match);
           const startDate = match?.startDate;
           if (startDate != null && startDate >= now && startDate <= filterTo) {
             result.push({
@@ -93,7 +83,6 @@ export const UpcomingMatches: FunctionComponent = () => {
         }
       }
     }
-    // console.log("555555result", result);
     return result;
   }, [selectedTimeFilter, selectedSport, data]);
 
@@ -142,7 +131,6 @@ export const UpcomingMatches: FunctionComponent = () => {
         console.error("Error fetching upcoming matches:", error);
       } finally {
         setLoading(false);
-        // setLoadingMatches(false);
         setLoadingSummary(false);
       }
     })();
@@ -280,16 +268,6 @@ export const UpcomingMatches: FunctionComponent = () => {
     >
       <div className="flex flex-col w-full gap-[10px]">
         <div className="flex w-full items-center gap-2 p-3 rounded-[4px]">
-          {/* {Object.values(timeFilterOptions).map((option) => (
-            <button
-              onClick={() => handleTimeFilterClick(option.id)}
-              className={`h-[28px] px-2 text-[13px] rounded-[4px] border border-white/60 focus:outline-none ${
-                selectedTimeFilter === option.id ? "bg-white text-black" : ""
-              } ${!isMobile.value ? "hover:bg-white/20" : ""}`}
-            >
-              {option.name}
-            </button>
-          ))} */}
           <Select
             value={selectedTimeFilter}
             onSelect={(key: any) => {
@@ -404,7 +382,6 @@ export const UpcomingMatches: FunctionComponent = () => {
                   <div
                     key={`${item.eventId}-upcoming-match`}
                     className="flex w-full"
-                    // style={{ height: "-webkit-fill-available" }}
                   >
                     <UpcomingMatchComponent
                       eventId={item.eventId}

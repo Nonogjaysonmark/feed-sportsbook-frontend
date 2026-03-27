@@ -17,7 +17,7 @@ export const MarketNavigation: FunctionComponent<MarketNavigationProps> = ({
   onSelect,
   className,
 }) => {
-  getTranslate(options.map((option) => option.label));
+  // getTranslate(options.map((option) => option.label));
   return (
     <div className={`flex w-full text-[var(--text-basic-color)] ${className}`}>
       <HorizontalTabs

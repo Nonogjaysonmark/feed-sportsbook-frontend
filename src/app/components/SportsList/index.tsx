@@ -4,15 +4,12 @@ import { isMobile } from "@/state/isMobile";
 import { FunctionComponent } from "preact";
 import { useTranslate } from "@/shared/i18n/i18n";
 // import { SportsListLoader } from "@/app/components/Loading";
-import {
-  configState,
-  summarySports,
-  summarySportsLive,
-} from "@/state/summarySports";
+import { summarySports, summarySportsLive } from "@/state/summarySports";
 import { HorizontalTabs } from "../HorizontalTabs";
 import { getTranslatedText } from "@/helpers/getTranslate";
 import { baseColorTheme } from "@/state/baseColorTheme";
 import { SportsListLoader } from "../Loading";
+import { orderConfigState } from "@/state/orderConfigState";
 
 interface SportsListProps {
   sportsData: { count: number; name: string; slug: string }[];
@@ -225,9 +222,9 @@ export const SportsList: FunctionComponent<SportsListProps> = ({
                     : ""
                 } rounded-full px-2 py-1 gap-1 items-center justify-center cursor-pointer`}
                 style={{
-                  order: configState.value[sport.name]?.order || 999,
+                  order: orderConfigState.value[sport.name]?.order || 999,
                   display:
-                    configState.value[sport.name]?.enabled === false
+                    orderConfigState.value[sport.name]?.enabled === false
                       ? "none"
                       : "flex", // (summarySportsLive.value.config.find(
                   //     (s) =>

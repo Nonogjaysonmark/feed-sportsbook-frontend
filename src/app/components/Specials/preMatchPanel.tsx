@@ -1,6 +1,4 @@
 import { FunctionComponent } from "preact";
-import { Select } from "../Select";
-import { liveMarkets } from "@/state/liveMarkets";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { summarySports, summarySportsLive } from "@/state/summarySports";
@@ -11,7 +9,6 @@ import {
   useRef,
   useState,
 } from "preact/hooks";
-import { isMobile } from "@/state/isMobile";
 import { SportsList } from "../SportsList";
 import {
   LiveMatchesPanelLoader,
@@ -19,31 +16,27 @@ import {
 } from "@/app/components/Loading";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { storeEvent } from "@/helpers/storeEvent";
-import { useLocation } from "wouter-preact";
 import { storeState } from "@/state/storeState";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
 import { Match } from "../MatchesBoard/components/Match";
-import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { popularMatchesState } from "@/state/popularMatchesState";
 import { apiGetFeaturedMatches } from "@/api/special-matches/apiGetFeaturedMatches";
 import { loadedMatchesState } from "@/state/loadedMatchesState";
 import { loadedPrematchState } from "@/state/loadedPrematch";
 import { getTranslate } from "@/helpers/getTranslate";
 import { getAppConfig } from "@/shared/config/appConfig";
-import { apiGetTeamLogoByArray } from "@/api/apiGetTeamLogoByArray";
 import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
-import { MarketNavigation } from "../marketNavigation";
 import { MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
+import { baseColorTheme } from "@/state/baseColorTheme";
 
 export const PreMatchPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
   const { t } = useTranslate("navigation");
-  const [, setLocation] = useLocation();
 
   const [selectedSport, setSelectedSport] = useState<string>("Popular");
   /** upcoming = prematch (current behavior); live = in-play from summarySportsLive */
-  const [matchView, setMatchView] = useState<"upcoming" | "live">("upcoming");
+  const [matchView, setMatchView] = useState<"upcoming" | "live" | "">("");
 
   const [loadingMatches, setLoadingMatches] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
@@ -54,7 +47,9 @@ export const PreMatchPanel: FunctionComponent = () => {
   >([]);
   const [loadedCount, setLoadedCount] = useState<Record<string, number>>({});
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
-  const [loadedSports, setLoadedSports] = useState<Set<string>>(new Set());
+  const [loadedSports, setLoadedSports] = useState<Record<string, Set<string>>>(
+    {},
+  );
 
   type FlatItem = {
     id: number;
@@ -94,6 +89,36 @@ export const PreMatchPanel: FunctionComponent = () => {
             }
           }
         }
+      }
+      if (matchView === "live") {
+        console.log(`====live`, list);
+        for (const item of list) {
+          console.log(
+            `====summarySportsLive.value.data?.[${item.sport}]?.[${item.region}]?.[${item.league}]?.[${item.id}]`,
+            summarySportsLive.value.data?.[item.sport]?.[item.region]?.[
+              item.league
+            ],
+          );
+        }
+        const filteredList = list.filter(
+          (item) =>
+            !!summarySportsLive.value.data?.[item.sport]?.[item.region]?.[
+              item.league
+            ]?.[item.id],
+        );
+        console.log(`====filteredList`, filteredList);
+        return filteredList;
+      }
+      if (matchView === "upcoming") {
+        console.log(`====upcoming`, list);
+        const filteredList = list.filter(
+          (item) =>
+            !!summarySports.value.data?.[item.sport]?.[item.region]?.[
+              item.league
+            ]?.[item.id],
+        );
+        console.log(`====filteredList`, filteredList);
+        return filteredList;
       }
       return list;
     }
@@ -182,7 +207,7 @@ export const PreMatchPanel: FunctionComponent = () => {
   useEffect(() => {
     if (selectedSport === "Popular") return;
     setLoadedCount({});
-    setLoadedSports(new Set());
+    setLoadedSports({});
   }, [matchView, selectedSport]);
 
   // Initial load: fetch first 10 events for Popular or selected sport.
@@ -209,11 +234,6 @@ export const PreMatchPanel: FunctionComponent = () => {
       setLoadedCount({ [selectedSport]: 0 });
       return;
     }
-
-    setLoadedCount({ [selectedSport]: 0 });
-    // setLoading(true);
-    setLoadingMatches(!loadedSports.has(selectedSport));
-
     const eventsTemp: Record<
       number,
       { region: string; league: string; sport: string }
@@ -223,7 +243,17 @@ export const PreMatchPanel: FunctionComponent = () => {
         { region, league, sport },
       ]),
     );
+
+    setLoadedCount({ [selectedSport]: 0 });
+    // setLoading(true);
+    setLoadingMatches(
+      !loadedSports[matchView === "live" ? "live" : "upcoming"]?.has(
+        selectedSport,
+      ),
+    );
+
     const missingBatch = firstBatch.filter((x) => !storeState.value[x.id]);
+
     let cancelled = false;
 
     (async () => {
@@ -277,7 +307,12 @@ export const PreMatchPanel: FunctionComponent = () => {
         if (!cancelled) {
           setLoadingMatches(false);
           setLoading(false);
-          setLoadedSports((prev) => prev.add(selectedSport));
+          setLoadedSports((prev) => ({
+            ...prev,
+            [matchView === "live" ? "live" : "upcoming"]: (
+              prev[matchView === "live" ? "live" : "upcoming"] ?? new Set()
+            ).add(selectedSport),
+          }));
           loadedMatchesState.value = true;
         }
       }
@@ -414,8 +449,8 @@ export const PreMatchPanel: FunctionComponent = () => {
             <div
               className={`flex min-w-0 items-center rounded-[8px] border text-[12px] font-medium transition-colors ${
                 matchView === "live"
-                  ? "border-[#7aa7ff] bg-[var(--sub-element-color)] text-[var(--text-basic-color)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
-                  : "border-transparent bg-transparent text-[var(--text-basic-color)]"
+                  ? "border-[var(--primary-color)] bg-[var(--sub-element-color)] text-[var(--text-basic-color)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
+                  : "border-[var(--primary-border-color)] bg-transparent text-[var(--text-basic-color)]"
               }`}
             >
               <button
@@ -428,13 +463,15 @@ export const PreMatchPanel: FunctionComponent = () => {
                   className="h-4 w-4 object-contain"
                   alt=""
                 />
-                <span className="truncate">{t("live")}</span>
+                {matchView !== "upcoming" && (
+                  <span className="truncate">{t("live")}</span>
+                )}
               </button>
               {matchView === "live" && (
                 <button
                   type="button"
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[16px] leading-none text-[var(--text-sub-color)] hover:bg-black/5 hover:text-[var(--text-basic-color)]"
-                  onClick={() => setMatchView("upcoming")}
+                  onClick={() => setMatchView("")}
                   aria-label={t("upcoming")}
                 >
                   ×
@@ -444,8 +481,8 @@ export const PreMatchPanel: FunctionComponent = () => {
             <div
               className={`flex min-w-0 items-center rounded-[8px] border text-[12px] font-medium transition-colors ${
                 matchView === "upcoming"
-                  ? "border-[#7aa7ff] bg-[var(--sub-element-color)] text-[var(--text-basic-color)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
-                  : "border-transparent bg-transparent text-[var(--text-basic-color)]"
+                  ? "border-[var(--primary-color)] bg-[var(--sub-element-color)] text-[var(--text-basic-color)] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
+                  : "border-[var(--primary-border-color)] bg-transparent text-[var(--text-basic-color)]"
               }`}
             >
               <button
@@ -455,16 +492,18 @@ export const PreMatchPanel: FunctionComponent = () => {
               >
                 <img
                   src={`${BASE_ASSET_PUBLIC_URL}/icons/clock.png`}
-                  className="h-4 w-4 object-contain"
+                  className={`h-4 w-4 object-contain ${baseColorTheme.value === "dark" ? "brightness-0 invert" : "brightness-0"}`}
                   alt=""
                 />
-                <span className="truncate">{t("upcoming")}</span>
+                {matchView !== "live" && (
+                  <span className="truncate">{t("upcoming")}</span>
+                )}
               </button>
               {matchView === "upcoming" && (
                 <button
                   type="button"
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[16px] leading-none text-[var(--text-sub-color)] hover:bg-black/5 hover:text-[var(--text-basic-color)]"
-                  onClick={() => setMatchView("live")}
+                  onClick={() => setMatchView("")}
                   aria-label={t("live")}
                 >
                   ×

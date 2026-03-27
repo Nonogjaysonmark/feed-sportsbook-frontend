@@ -1,6 +1,4 @@
 import { instance } from "../instance";
-import { getAppConfig } from "@/shared/config/appConfig";
-import { BetHistoryResponseDto } from "./betHistory";
 import { BetItemType } from "@/shared/utils/bet";
 
 export interface CashoutOfferResponse {

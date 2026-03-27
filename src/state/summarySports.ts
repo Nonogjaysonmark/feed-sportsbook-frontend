@@ -26,7 +26,6 @@ export const summarySportsLive = signal<tLiveSidebarData>({
   liveTotalCount: 0,
 });
 
-export const configState = signal<tOrderConfigration>({});
 export const liveCount = signal<number>(0);
 export const prematchCount = signal<number>(0);
 export const testData = signal<GroupedData>({});

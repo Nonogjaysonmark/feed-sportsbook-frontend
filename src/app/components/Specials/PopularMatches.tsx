@@ -1,7 +1,6 @@
 import { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
-import { MarketInfoType, MarketTypes } from "@/shared/utils/Market";
 import { UpcomingMatchComponent } from "@/app/components/Specials/components/UpcomingMatchComponent";
 import { UpcomingMatchSkeleton } from "@/app/components/Loading";
 import { useTranslate } from "@/shared/i18n/i18n";
@@ -22,9 +21,11 @@ export const PopularMatches: FunctionComponent = () => {
     { count: number; name: string; slug: string }[]
   >([]);
 
-  // console.log("rendering PopularMatches");
-
   const getPopularMatches = async () => {
+    if (!!popularMatchesState.value) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const res = await apiGetFeaturedMatches();

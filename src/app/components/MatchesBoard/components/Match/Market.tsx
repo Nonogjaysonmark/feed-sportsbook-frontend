@@ -179,7 +179,6 @@ export const Market: FunctionComponent<MarketProps> = ({
           ? "handicap"
           : undefined;
 
-  // console.log("render market", eventId, marketId, oddsIdList, odds);
   if (status === "deleted") {
     <div
       className={`flex w-full gap-[2px] ${isMobile.value ? "h-full" : "h-[34px]"}`}
@@ -196,7 +195,7 @@ export const Market: FunctionComponent<MarketProps> = ({
   return (
     <>
       <div
-        className={`flex w-full text-[14px] gap-2 overflow-hidden ${isHightFull ? "h-full" : "h-[36px]"}`}
+        className={`flex w-full font-bold text-[14px] gap-2 overflow-hidden ${isHightFull ? "h-full" : "h-[36px]"}`}
       >
         {Array.from({
           length: column === 3 ? 3 : 2,
@@ -206,7 +205,7 @@ export const Market: FunctionComponent<MarketProps> = ({
             oddSig && typeof oddSig === "object" && "value" in oddSig
               ? (oddSig as { value: tOdd }).value
               : undefined;
-          const uuid = odd?.properties?.uuid || "";
+          const uuid = odd?.id || "";
           const isSuspended = odd?.status === "suspended";
           const isDeleted = odd?.status === "deleted";
 
@@ -229,7 +228,7 @@ export const Market: FunctionComponent<MarketProps> = ({
               >
                 <img
                   src={`${BASE_ASSET_PUBLIC_URL}/icons/lock.png`}
-                  className="w-[16px] h-[16px] brightness-0 invert"
+                  className="w-[16px] max-w-[16px] max-h-[16px] brightness-0 invert"
                   alt="lock"
                 />
               </div>
@@ -256,7 +255,7 @@ export const Market: FunctionComponent<MarketProps> = ({
                   marketName: name,
                   participants: event?.participants,
                   startDate: event?.startDate,
-                  oddId: odd.properties.uuid || "",
+                  oddId: odd.id || "",
                   oddName: odd.name || "",
                   sportSlug: event?.sport || "",
                 })
@@ -274,7 +273,6 @@ export const Market: FunctionComponent<MarketProps> = ({
                       ? `${labels[marketLabel][index]} ${odd?.properties?.h}`
                       : odd?.name
                   : odd?.name}
-                {/* // ""} */}
               </span>
               <span
                 className={`flex ${

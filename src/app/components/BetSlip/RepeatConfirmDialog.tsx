@@ -51,25 +51,6 @@ export const RepeatConfirmDialog: FunctionComponent = () => {
     const eventIds = selectedRepeatBet.value?.legs
       .map((leg) => leg.eventId)
       .join(",");
-    // const eventsData: Event[] = await apiGetMatchData(eventIds);
-    // if (eventsData.length === 0) {
-    //   notify("No events found", "error", "x-circle", 2500);
-    //   setIsLoading(false);
-    //   return;
-    // }
-    // selectedOdds.value = [];
-
-    // selectedRepeatBet.value?.legs.forEach((leg) => {
-    //   const event = eventsData.find((event) => event.id === oddWithValue.eventId);
-    //   // const market: MarketType | undefined = event?.markets?.find((market) => market.properties.id === oddWithValue.marketId);
-    //   const market: MarketType | undefined = event?.markets?.find((market) =>
-    //     market.odds?.some((odd) => odd.properties.uuid === oddWithValue.oddId)
-    //   );
-    //   const odd: OddType | undefined = market?.odds?.find((odd) => odd.properties.uuid === oddWithValue.oddId);
-    //   if (event && market && odd) {
-    //     selectedOdds.value = [...selectedOdds.value, { oddId: oddWithValue.oddId, name: odd?.name ?? '', market: market, event: event, isBuilding: selectedRepeatBet.value?.betType === 'system', odd: odd, value: odd.odd, amount: 0 }];
-    //   }
-    // });
     selectedBetslipTab.value = "bet-slip";
     betSlipExpanded.value = true;
     isRepeatConfirmOpen.value = false;

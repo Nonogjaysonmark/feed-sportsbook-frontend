@@ -1,5 +1,5 @@
 import { FunctionComponent } from "preact";
-import { configState, outRightSummarySports } from "@/state/summarySports";
+import { outRightSummarySports } from "@/state/summarySports";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
@@ -9,6 +9,7 @@ import { storeState } from "@/state/storeState";
 import { MarketComponent } from "../MarketsBoard/components/MarketComponent";
 import { UpcomingMatchesLoader } from "../Loading";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
+import { orderConfigState } from "@/state/orderConfigState";
 
 export const OutrightMatches: FunctionComponent = () => {
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
@@ -164,7 +165,7 @@ export const OutrightMatches: FunctionComponent = () => {
                   className="flex flex-col w-full"
                   style={{
                     order:
-                      configState.value[selectedSport]?.regions?.[region]
+                      orderConfigState.value[selectedSport]?.regions?.[region]
                         ?.order ?? 999,
                   }}
                 >
@@ -186,8 +187,9 @@ export const OutrightMatches: FunctionComponent = () => {
                         className="flex flex-col w-full gap-2 group/l"
                         style={{
                           order:
-                            configState.value[selectedSport]?.regions?.[region]
-                              ?.leagues?.[league]?.order ?? 999,
+                            orderConfigState.value[selectedSport]?.regions?.[
+                              region
+                            ]?.leagues?.[league]?.order ?? 999,
                         }}
                       >
                         <summary className="flex w-full justify-between items-center gap-2 py-2 px-3 rounded-lg bg-[var(--sub-element-color)] cursor-pointer">

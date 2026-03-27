@@ -4,6 +4,8 @@ import type {
   SportsbookInstance,
 } from "@/core/sportsbookInit";
 import { initThemeColors } from "./core/theme";
+import { loadedSportsbookState } from "./state/loadedSportsbookState";
+import { effect } from "@preact/signals";
 
 // Export SDK
 export { initSportsbookApp };
@@ -16,7 +18,7 @@ if (import.meta.env.DEV && typeof document !== "undefined") {
     initSportsbookApp({
       host: import.meta.env.VITE_API_HOST || "https://api.example.com",
       cid: import.meta.env.VITE_PARTNER_ID || "dev-partner-id",
-      lang: "en",
+      lang: "tr",
       containerId: "sportsbook-placeholder",
       themeEditorData: import.meta.env.VITE_THEME_COLORS as string,
       disallowUrlChange: true,
@@ -33,11 +35,10 @@ if (import.meta.env.DEV && typeof document !== "undefined") {
       bottomLayoutHeight: 64,
       baseTheme: "dark",
     });
-    console.log("baseTheme from env", import.meta.env.VITE_BASE_THEME);
-    // initThemeColors(
-    //   container.shadowRoot || document,
-    //   import.meta.env.VITE_THEME_COLORS as string,
-    // );
+    initThemeColors(
+      container.shadowRoot || document,
+      import.meta.env.VITE_THEME_COLORS as string,
+    );
   }
 }
 

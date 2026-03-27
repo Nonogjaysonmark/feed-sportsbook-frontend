@@ -73,7 +73,7 @@ export type BetItemType = {
   systemType: string;
   remainingStake: number;
   autoCashoutSettings: any | null;
-  amount: number;
+  stakeAmount: number;
   status: string;
   cashoutHistory: any[];
   cashoutAmount: number | null;

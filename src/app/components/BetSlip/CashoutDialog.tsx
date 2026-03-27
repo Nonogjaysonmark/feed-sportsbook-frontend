@@ -81,7 +81,8 @@ export const CashoutDialog: FunctionComponent = () => {
   const bet: BetItemType | null = offer?.betHistory ?? null;
   const canAct = Boolean(offer?.canCashout);
   const available = offer?.availableCashout ?? 0;
-  const possibleWin = bet ? bet.amount * bet.startingOdds : 0;
+  const possibleWin = bet ? bet.stakeAmount * bet.startingOdds : 0;
+
   const shortBetId = bet
     ? bet.betId.split("_")[1] || bet.betId
     : betId?.split("_")[1] || betId || "—";
@@ -214,7 +215,7 @@ export const CashoutDialog: FunctionComponent = () => {
             <div className="mt-3 rounded-lg bg-black/20 px-3 py-1">
               <InfoRow
                 label={t("stakePlaceholder")}
-                value={formatCurrency(bet.amount)}
+                value={formatCurrency(bet.stakeAmount)}
               />
               <InfoRow
                 label={t("oddsDecimal")}
@@ -226,7 +227,7 @@ export const CashoutDialog: FunctionComponent = () => {
                 value={formatCurrency(possibleWin)}
                 emphasize
               />
-              {bet.remainingStake < bet.amount ? (
+              {bet.remainingStake < bet.stakeAmount ? (
                 <InfoRow
                   label={`${t("stake")} · remaining`}
                   value={formatCurrency(bet.remainingStake)}

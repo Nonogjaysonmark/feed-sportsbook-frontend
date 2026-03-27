@@ -2,7 +2,8 @@ import { FunctionComponent } from "preact";
 import { useEffect, useState, useCallback, useMemo } from "preact/hooks";
 import { isMobile } from "@/state/isMobile";
 import { useRouteParams } from "@/hooks/useRotueParams";
-import { configState, summarySports } from "@/state/summarySports";
+import { summarySports } from "@/state/summarySports";
+import { orderConfigState } from "@/state/orderConfigState";
 import { Match } from "./components/Match";
 import { UpcomingMatchSkeleton } from "../Loading";
 import { storeEvent } from "@/helpers/storeEvent";
@@ -144,7 +145,7 @@ export const RegionMatchesBoard: FunctionComponent = () => {
                   onClick={() => setSelectedLeague(league)}
                   style={{
                     order:
-                      configState.value[sportName || ""]?.regions?.[
+                      orderConfigState.value[sportName || ""]?.regions?.[
                         regionName || ""
                       ]?.leagues?.[league || ""]?.order || 999,
                   }}

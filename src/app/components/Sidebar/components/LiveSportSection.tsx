@@ -3,7 +3,8 @@ import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { isMobile } from "@/state/isMobile";
 import { MiniMatch } from "@/app/components/MatchesBoard/components/Match/MiniMatch";
 import { useState, useEffect, useMemo, useRef } from "preact/hooks";
-import { configState, summarySportsLive } from "@/state/summarySports";
+import { summarySportsLive } from "@/state/summarySports";
+import { orderConfigState } from "@/state/orderConfigState";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { useTranslate } from "@/shared/i18n/i18n";
@@ -92,7 +93,6 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
 
   useEffect(() => {
     pendingDeleteRef.current = [];
-    console.log("isexpanded", isExpanded);
     if (!isExpanded || !sportName || !loadedSidebarState.value) {
       setLoadingMatches(false);
       return;
@@ -269,8 +269,9 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                     if (
                       summarySportsLive.value.counts[selectedSportName]
                         ?.regions?.[region]?.total === 0 ||
-                      configState.value[selectedSportName]?.regions?.[region]
-                        ?.enabled === false
+                      orderConfigState.value[selectedSportName]?.regions?.[
+                        region
+                      ]?.enabled === false
                     )
                       return null;
                     return (
@@ -278,18 +279,17 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                         key={region}
                         style={{
                           order:
-                            configState.value[selectedSportName]?.regions?.[
-                              region
-                            ]?.order || 999,
+                            orderConfigState.value[selectedSportName]
+                              ?.regions?.[region]?.order || 999,
                         }}
                       >
                         {Object.keys(sport.value[region]).map((league) => {
                           if (
                             summarySportsLive.value.counts[selectedSportName]
                               ?.regions?.[region]?.leagues?.[league] === 0 ||
-                            configState.value[selectedSportName]?.regions?.[
-                              region
-                            ]?.leagues?.[league]?.enabled === false
+                            orderConfigState.value[selectedSportName]
+                              ?.regions?.[region]?.leagues?.[league]
+                              ?.enabled === false
                           )
                             return null;
                           const eventIds = Object.values(
@@ -305,12 +305,12 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                               key={`${region}-${league || ""}`}
                               className={`flex flex-col px-[5px] ${!unExpandedLeagues.has(league || "") ? "pb-[5px]" : ""}`}
                               style={{
-                                // display: configState.value[selectedSportName]
+                                // display: orderConfigState.value[selectedSportName]
                                 //   ?.regions?.[region]?.leagues?.[league]?.enabled
                                 //   ? "flex"
                                 //   : "none",
                                 order:
-                                  configState.value[selectedSportName]
+                                  orderConfigState.value[selectedSportName]
                                     ?.regions?.[region]?.leagues?.[league]
                                     ?.order || 999,
                               }}

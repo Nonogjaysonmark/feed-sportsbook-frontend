@@ -26,7 +26,10 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
     if (market === "handicap")
       return name.includes("handicap") && !name.includes("3-");
     if (!isWinner) return name.includes(market.toLowerCase());
-    return ["winner", "match result"].some((s) => name.includes(s));
+    return (
+      ["winner", "match result"].some((s) => name.includes(s)) ||
+      Object.values(event?.markets || {})[0].value
+    );
   });
   const column = MarketData?.value?.properties?.column || 3;
   const isTwoColumn = column === 2;
@@ -90,7 +93,7 @@ export const LiveCalendarMarket: FunctionComponent<LiveCalendarMarketProps> = ({
       {isWinner &&
         (isTwoColumn ? (
           <div className="flex w-full min-h-full border-[1px] border-[var(--border-color)] rounded-[8px] items-center justify-center bg-[var(--sub-element-secondary)]">
-            <span className={`text-[var(--primary-color)]`}>-</span>
+            <span className={`text-[var(--text-primary-color)]`}>-</span>
           </div>
         ) : (
           <div

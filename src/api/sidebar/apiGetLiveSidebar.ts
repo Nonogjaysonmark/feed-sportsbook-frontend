@@ -3,9 +3,9 @@ import { instance } from "../instance";
 
 export type tSummaryEventResponse = {
   id: number;
-  status: string;
-  startDate: number;
-  type: 1 | 2;
+  // status: string;
+  // startDate: number;
+  // type: 1 | 2;
   outright: boolean;
 };
 
@@ -15,9 +15,9 @@ export type tLiveSportResponse = {
       [leagueName: string]: {
         [eventId: number]: {
           id: number;
-          status: string;
-          startDate: number;
-          type: 1 | 2;
+          // status: string;
+          // startDate: number;
+          // type: 1 | 2;
           outright: boolean;
         };
       };
@@ -65,9 +65,9 @@ export type tLiveSidebarData = {
         [leagueName: string]: {
           [eventId: number]: {
             id: number;
-            status: string;
-            startDate: number;
-            type: 1 | 2;
+            // status: string;
+            // startDate: number;
+            // type: 1 | 2;
             outright: boolean;
           };
         };
@@ -109,7 +109,6 @@ export const apiGetLiveSidebar = async () => {
 
   const resData = response.data.data;
   const counts = {} as tCounts;
-  const currentTime = Date.now();
   for (const sport in resData) {
     const SportObj = resData[sport];
     if (!SportObj) {
@@ -127,13 +126,6 @@ export const apiGetLiveSidebar = async () => {
       const leagueCounts: Record<string, number> = {};
       for (const league in regionObj) {
         const leagueObj = regionObj[league];
-        for (const event in leagueObj) {
-          const eventObj = leagueObj[event];
-          if (eventObj.startDate < currentTime - 1000 * 60 * 60 * 10) {
-            delete leagueObj[event];
-          }
-        }
-
         if (!leagueObj) {
           delete regionObj[league];
           continue;

@@ -13,9 +13,11 @@ import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { MiniMatchLoader } from "../Loading";
 import { isOpenedSidebar } from "@/state/isOpenedSidebar";
 import { apiGetOrderConfigration } from "@/api/sidebar/apiGetOrderConfigration";
-import { configState } from "@/state/summarySports";
 import { getAppConfig } from "@/shared/config/appConfig";
 import { getTranslate } from "@/helpers/getTranslate";
+import { orderConfigState } from "@/state/orderConfigState";
+import { useOrderConfig } from "@/hooks/useOrderConfig";
+import { loadedSportsbookState } from "@/state/loadedSportsbookState";
 
 export const Sidebar: FunctionComponent = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -68,18 +70,18 @@ export const Sidebar: FunctionComponent = () => {
         summarySports.value = { ...summarySports.value };
         summarySportsLive.value = res2;
         summarySportsLive.value = { ...summarySportsLive.value };
-        configState.value = configRes;
+        orderConfigState.value = configRes;
         setLoading(false);
-        // const timeOut = setTimeout(() => {
-        //   loadedAllMatches.value = true;
-        // }, 1 * 1000);
-        // return () => clearTimeout(timeOut);
+        useOrderConfig({
+          includeRegionPlaceholders: true,
+        });
       } catch (error) {
         console.error("Error fetching summary or oders:", error);
         setLoading(false);
       } finally {
         setLoading(false);
         loadedSidebarState.value = true;
+        loadedSportsbookState.value = true;
       }
     })();
   }, []);
@@ -100,22 +102,6 @@ export const Sidebar: FunctionComponent = () => {
       await getTranslate(sourceTexts);
     })();
   }, [summarySports.value]);
-  useEffect(() => {
-    (async () => {
-      const lang = getAppConfig().lang;
-      if (lang === "en") return;
-      const sourceTexts = [
-        ...Object.keys(summarySportsLive.value.data),
-        ...Object.values(summarySportsLive.value.data).flatMap((sport) =>
-          Object.keys(sport),
-        ),
-        ...Object.values(summarySportsLive.value.data).flatMap((sport) =>
-          Object.values(sport).flatMap((region) => Object.keys(region)),
-        ),
-      ];
-      await getTranslate(sourceTexts);
-    })();
-  }, [summarySportsLive.value]);
 
   const fetchSidebar = useCallback(async () => {
     if (loading) return;

@@ -1,4 +1,5 @@
-import { configState, summarySportsLive } from "@/state/summarySports";
+import { summarySportsLive } from "@/state/summarySports";
+import { orderConfigState } from "@/state/orderConfigState";
 import { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { isMobile } from "@/state/isMobile";
@@ -55,13 +56,11 @@ export const LiveSportsNavigation: FunctionComponent<
             className="flex w-full"
             key={sport}
             style={{
-              order: configState.value[sport]?.order || 999,
+              order: orderConfigState.value[sport]?.order || 999,
               display:
-                configState.value[sport]?.enabled === false ? "none" : "flex",
-              // summarySportsLive.value.config.find(
-              //   (item) =>
-              //     item.sportSlug === slugify(sport, { lower: true, trim: true, strict: true }),
-              // )?.order ?? 999,
+                orderConfigState.value[sport]?.enabled === false
+                  ? "none"
+                  : "flex",
             }}
           >
             <LiveSportSection

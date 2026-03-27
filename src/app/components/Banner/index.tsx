@@ -12,7 +12,7 @@ import { tEventModel } from "@/types/typesForSocket.ts/tEventModel";
 import { loadedMatchesState } from "@/state/loadedMatchesState";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { useLocation } from "wouter-preact";
-import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
+import { getTranslatedText } from "@/helpers/getTranslate";
 import { baseColorTheme } from "@/state/baseColorTheme";
 
 const slides = [
@@ -143,19 +143,6 @@ export const EmblaBanner = () => {
     storeState.value,
     loadedMatchesState.value,
   ]);
-
-  useEffect(() => {
-    if (getAppConfig().lang === "en") return;
-    const ids = events.length ? events : [];
-    const names = new Set<string>();
-    for (const id of ids) {
-      const ev = storeState.value[id]?.value;
-      ev?.participants?.forEach((p) => {
-        if (p?.name) names.add(p.name);
-      });
-    }
-    if (names.size) getTranslate([...names]);
-  }, [events, storeState.value]);
 
   return (
     <div class="embla">

@@ -10,7 +10,7 @@ body {
 }
 
 body {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   background-color: var(--background-color);
 }
 
@@ -21,7 +21,7 @@ body {
 .overflow-scroll::-webkit-scrollbar,
 .overflow-y-scroll::-webkit-scrollbar,
 .overflow-x-scroll::-webkit-scrollbar {
-  width: 4px !important;   /* set to 2px if you still want super thin */
+  width: 4px !important; /* set to 2px if you still want super thin */
   height: 4px !important;
 }
 
@@ -31,7 +31,7 @@ body {
 .overflow-scroll::-webkit-scrollbar-track,
 .overflow-y-scroll::-webkit-scrollbar-track,
 .overflow-x-scroll::-webkit-scrollbar-track {
-  background: #2b2d31;      /* dark track like your image */
+  background: var(--scrollbar-track, #e2e6ef);
 }
 
 .overflow-auto::-webkit-scrollbar-thumb,
@@ -40,9 +40,8 @@ body {
 .overflow-scroll::-webkit-scrollbar-thumb,
 .overflow-y-scroll::-webkit-scrollbar-thumb,
 .overflow-x-scroll::-webkit-scrollbar-thumb {
-  background: #6b6f76;      /* grey thumb */
+  background: var(--scrollbar-thumb, #b8c0d0);
   border-radius: 999px;
-  // border: 2px solid #2b2d31; /* creates spacing like a “gutter” */
 }
 
 .overflow-auto::-webkit-scrollbar-thumb:hover,
@@ -51,7 +50,7 @@ body {
 .overflow-scroll::-webkit-scrollbar-thumb:hover,
 .overflow-y-scroll::-webkit-scrollbar-thumb:hover,
 .overflow-x-scroll::-webkit-scrollbar-thumb:hover {
-  background: #858a92;
+  background: var(--scrollbar-thumb-hover, #9aa6b8);
 }
 
 // /* Optional: arrows/buttons (Chromium/WebKit only) */
@@ -73,7 +72,7 @@ body {
 .overflow-scroll::-webkit-scrollbar-corner,
 .overflow-y-scroll::-webkit-scrollbar-corner,
 .overflow-x-scroll::-webkit-scrollbar-corner {
-  background: #2b2d31;
+  background: var(--scrollbar-corner, var(--scrollbar-track, #e2e6ef));
 }
 
 /* ===== Firefox ONLY ===== */
@@ -86,7 +85,8 @@ body {
   .overflow-x-scroll,
   .overflow-y-scroll {
     scrollbar-width: thin; /* Firefox can't do 2px */
-    scrollbar-color: #6b6f76 #2b2d31;
+    scrollbar-color: var(--scrollbar-thumb, #b8c0d0)
+      var(--scrollbar-track, #e2e6ef);
   }
 }
 
@@ -99,5 +99,3 @@ body {
   width: 0;
   height: 0;
 }
-
-

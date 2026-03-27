@@ -1,4 +1,4 @@
-import { FunctionComponent } from "preact";
+                     import { FunctionComponent } from "preact";
 import {
   useState,
   useRef,
@@ -50,9 +50,6 @@ export const MarketsBoard: FunctionComponent = () => {
   const [allCollapsed, setAllCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [showSearch, setShowSearch] = useState(false);
-  const [showLeftArrow, setShowLeftArrow] = useState(false);
-  const [showRightArrow, setShowRightArrow] = useState(true);
-  const tabListRef = useRef<HTMLDivElement>(null);
   const { pageName, sportName, regionName, leagueName, eventId, sportName2 } =
     useRouteParams();
   const [marketGroups, setMarketGroups] = useState<any>(null);
@@ -83,13 +80,6 @@ export const MarketsBoard: FunctionComponent = () => {
 
   useEffect(() => {
     if (getAppConfig().lang !== "en") {
-      console.log("translateList", [
-        ...(eventData?.participants?.map((p: any) => p.name) ?? []),
-        eventData?.region ?? "",
-        eventData?.league ?? "",
-        ...(markets?.map((m: any) => m.name) ?? []),
-        ...(marketGroups?.map((g: any) => g.name) ?? []),
-      ]);
       (async () => {
         await Promise.all([
           getTranslate([
@@ -131,13 +121,7 @@ export const MarketsBoard: FunctionComponent = () => {
     !!eventData &&
     rawTime !== null &&
     eventData?.live?.clock?.clock_status !== "stopped";
-  // console.log(
-  //   "kkkkkkkkkkk marketsBoard rawTime",
-  //   clockRef,
-  //   rawTime,
-  //   showClock,
-  //   live,
-  // );
+
   useImperativeLiveClock(clockRef, rawTime, showClock);
 
   const sortMarketsBySort = (
@@ -241,39 +225,6 @@ export const MarketsBoard: FunctionComponent = () => {
     if (sourceTexts.length) getTranslate(sourceTexts);
   }, [marketGroups]);
 
-  const checkScrollPosition = () => {
-    if (!tabListRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = tabListRef.current;
-    setShowLeftArrow(scrollLeft > 0);
-    setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 1);
-  };
-
-  useEffect(() => {
-    const tabList = tabListRef.current;
-    if (tabList) {
-      // Hide webkit scrollbar
-      const style = document.createElement("style");
-      style.textContent = `
-        .tablist-scroll::-webkit-scrollbar {
-          display: none;
-        }
-      `;
-      document.head.appendChild(style);
-
-      // Check initial scroll position after a brief delay to ensure layout is complete
-      setTimeout(() => checkScrollPosition(), 0);
-      tabList.addEventListener("scroll", checkScrollPosition);
-      const resizeObserver = new ResizeObserver(() => checkScrollPosition());
-      resizeObserver.observe(tabList);
-
-      return () => {
-        tabList.removeEventListener("scroll", checkScrollPosition);
-        resizeObserver.disconnect();
-        document.head.removeChild(style);
-      };
-    }
-  }, []);
-
   useEffect(() => {
     if (searchQuery) {
       const filteredMarkets = Object.values(eventData?.markets ?? {})
@@ -284,15 +235,6 @@ export const MarketsBoard: FunctionComponent = () => {
       setSearchResultMarkets(sortMarketsBySort(filteredMarkets));
     }
   }, [searchQuery]);
-
-  const scrollTabs = (direction: "left" | "right") => {
-    if (!tabListRef.current) return;
-    const scrollAmount = 200;
-    const newScrollLeft =
-      tabListRef.current.scrollLeft +
-      (direction === "right" ? scrollAmount : -scrollAmount);
-    tabListRef.current.scrollTo({ left: newScrollLeft, behavior: "smooth" });
-  };
 
   return (
     <div

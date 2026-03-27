@@ -6,6 +6,7 @@ import { OpenBets } from "../components/BetSlip/OpenBets";
 import { isMobile } from "@/state/isMobile";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { useRouteParams } from "@/hooks/useRotueParams";
+import { loadedSidebarState } from "@/state/loadedSidebarState";
 
 export const RightSidebar: FunctionComponent = () => {
   const { pageName, regionName, leagueName, eventId } = useRouteParams();
@@ -34,7 +35,7 @@ export const RightSidebar: FunctionComponent = () => {
       window.removeEventListener("resize", recalculateBottom);
       el?.removeEventListener("scroll", recalculateBottom);
     };
-  }, [isMobile.value, regionName, leagueName, eventId]);
+  }, [isMobile.value, regionName, leagueName, eventId, pageName, loadedSidebarState.value]);
 
   return (
     <div ref={sidebarRef} className="relative flex flex-col w-full h-full">

@@ -11,6 +11,8 @@ import {
   currentPageState,
   totalPagesState,
 } from "@/state/betHistoryState";
+import { loadedAllMatches } from "@/state/loadedAllMatches";
+import { getTranslate } from "@/helpers/getTranslate";
 
 export const OpenBets: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -24,7 +26,7 @@ export const OpenBets: FunctionComponent = () => {
   const lastRequestKeyRef = useRef<string>("");
 
   const fetchPendingBets = useCallback(async () => {
-    if (!xUserId || !page || !selectedTab) return;
+    if (!xUserId || !page || !selectedTab || !loadedAllMatches.value) return;
 
     const status =
       selectedTab === "open"
@@ -57,10 +59,10 @@ export const OpenBets: FunctionComponent = () => {
     } finally {
       setLoading(false);
     }
-  }, [xUserId, selectedTab, page]);
+  }, [xUserId, selectedTab, page, loadedAllMatches.value]);
 
   const fetchAfterCashout = useCallback(async () => {
-    if (!xUserId || !page || !selectedTab) return;
+    if (!xUserId || !page || !selectedTab || !loadedAllMatches.value) return;
 
     const status =
       selectedTab === "open"
@@ -80,6 +82,7 @@ export const OpenBets: FunctionComponent = () => {
 
       betHistoryState.value = response?.bets || [];
       totalPagesState.value = response?.totalPages || 1;
+      console.log("openBets", getAppConfig().lang);
     } catch (err) {
       console.error("Error fetching pending bets:", err);
       setError("An error occurred while fetching pending bets");
@@ -88,6 +91,29 @@ export const OpenBets: FunctionComponent = () => {
       setLoading(false);
     }
   }, [xUserId, selectedTab, page]);
+
+  useEffect(() => {
+    if (getAppConfig().lang !== "en") {
+      const sourceTexts = new Set<string>();
+      for (const bet of betHistoryState.value) {
+        if (bet.legs?.length) {
+          for (const leg of bet.legs) {
+            if (leg.league?.name) sourceTexts.add(leg.league.name);
+            if (leg.market?.name) sourceTexts.add(leg.market.name);
+
+            leg.participants?.forEach((p) => {
+              if (p?.name) sourceTexts.add(p.name);
+            });
+            leg.odds?.forEach((o) => {
+              if (o?.name) sourceTexts.add(o.name);
+            });
+          }
+        }
+      }
+      console.log("sourceTexts", sourceTexts);
+      if (sourceTexts.size) getTranslate([...sourceTexts]);
+    }
+  }, [betHistoryState.value]);
 
   useEffect(() => {
     fetchPendingBets();

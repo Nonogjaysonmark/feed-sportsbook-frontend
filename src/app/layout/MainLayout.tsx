@@ -111,8 +111,8 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
   }, [isMobile.value]);
 
   useEffect(() => {
-    console.log("Socket connected:", socketConnected);
-    console.log("Socket instance:", socket);
+    // console.log("Socket connected:", socketConnected);
+    // console.log("Socket instance:", socket);
   }, [socketConnected, socket]);
 
   // console.log(

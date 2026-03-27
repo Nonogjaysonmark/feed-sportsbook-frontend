@@ -1,7 +1,7 @@
 import { FunctionComponent } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { BetItemType } from "@/shared/utils/bet";
-import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
+import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import {
   formatCurrency,
   formatDate,
@@ -15,12 +15,12 @@ import {
 } from "@/state/betState";
 import { isMobile } from "@/state/isMobile";
 import { notify } from "@/shared/toast";
-import { getCashoutOffer, CashoutOfferResponse } from "@/api/bet/cashout";
+import { getCashoutOffer } from "@/api/bet/cashout";
 import Loader from "../Loading/Loader";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { cashOutOfferState } from "@/state/betHistoryState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
-import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
+import { getTranslatedText } from "@/helpers/getTranslate";
 import {
   cashoutDialogOnSuccess,
   isOpenedCashoutDialog,
@@ -39,9 +39,6 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
   isMyBet,
 }) => {
   const { t } = useTranslate("betslip");
-  // const [cashoutOffer, setCashoutOffer] = useState<CashoutOfferResponse | null>(
-  //   null,
-  // );
   const [loading, setLoading] = useState<boolean>(true);
   const [showDetail, setShowDetail] = useState<boolean>(false);
 
@@ -75,23 +72,6 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
     // if (!loadedAllMatches.value) return;
     fetchCashoutOffer();
   }, [bet.betId, loadedAllMatches.value]);
-
-  useEffect(() => {
-    if (getAppConfig().lang === "en") return;
-    const sourceTexts = new Set<string>();
-    bet.legs?.forEach((leg) => {
-      if (leg.league?.name) sourceTexts.add(leg.league.name);
-      if (leg.market?.name) sourceTexts.add(leg.market.name);
-      leg.participants?.forEach((p) => {
-        const n = p?.name || p?.providerName;
-        if (n) sourceTexts.add(n);
-      });
-    });
-    selectedOddsByLeg.forEach((o) => {
-      if (o?.name) sourceTexts.add(o.name);
-    });
-    if (sourceTexts.size) getTranslate([...sourceTexts]);
-  }, [bet]);
 
   const handleCashoutClick = () => {
     if (bet.status === "pending" || bet.status === "partially_cashed_out") {
@@ -192,12 +172,12 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
     if (bet.status === "pending" || bet.status === "unsettled") {
       return {
         label: t("possibleWin"),
-        amount: bet.amount * bet.startingOdds,
+        amount: bet.stakeAmount * bet.startingOdds,
       };
     } else if (bet.status === "won") {
       return {
         label: t("outcome"),
-        amount: bet.amount * bet.startingOdds, // or bet.outcomeAmount if available
+        amount: bet.stakeAmount * bet.startingOdds, // or bet.outcomeAmount if available
       };
     } else if (bet.status === "lost") {
       return {
@@ -496,12 +476,20 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
             <span>{t("stakePlaceholder")}</span>
-            <span>{formatCurrency(bet.amount)}</span>
+            <span>
+              {formatCurrency(
+                cashOutOfferState.value[bet.betId]?.betHistory?.stakeAmount ??
+                  0,
+              )}
+            </span>
           </div>
           <div className="flex items-center justify-between">
             <span>{t("oddsDecimal")}</span>
             <span className="text-[var(--primary-color)]">
-              {Number(bet.startingOdds).toFixed(2)}
+              {Number(
+                cashOutOfferState.value[bet.betId]?.betHistory?.startingOdds ??
+                  0,
+              ).toFixed(2)}
             </span>
           </div>
         </div>
@@ -509,7 +497,10 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
         <div className="flex items-center justify-between w-full">
           <span>{t("possibleWin")}</span>
           <span className="text-[var(--primary-color)]">
-            {formatCurrency(bet.amount * bet.startingOdds)}
+            {formatCurrency(
+              cashOutOfferState.value[bet.betId]?.betHistory?.stakeAmount *
+                cashOutOfferState.value[bet.betId]?.betHistory?.startingOdds,
+            )}
           </span>
         </div>
         {(bet.status === "pending" ||
@@ -529,7 +520,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
                   <Loader />
                 </div>
               )}
-              <span className="uppercase">{t("cashout")}</span>
+              <span>{t("cashout")}</span>
               <span className="text-black">
                 {formatCurrency(
                   cashOutOfferState.value[bet.betId]?.availableCashout ?? 0,
@@ -540,7 +531,7 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
         )}
         {bet.status !== "pending" && bet.status !== "partially_cashed_out" && (
           <div className="flex items-center justify-between w-full bg-white/10 px-3 py-2 rounded-[4px]">
-            <span className="uppercase">{t("cashout")}</span>
+            <span>{t("cashout")}</span>
             <span className="">
               {formatCurrency(
                 cashOutOfferState.value[bet.betId]?.availableCashout ?? 0,
@@ -565,22 +556,22 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
         </button>
         {showDetail &&
           bet.legs.map((leg, i) => (
-            <div className="flex items-center bg-[var(--sub-element-color)] border-[1px] border-[var(--border-color)] p-2 justify-between gap-[2px] w-full">
-              <div className="flex flex-col gap-[2px]">
-                <span className="flex items-center">
+            <div className="flex w-full items-start justify-between gap-2 border-[1px] border-[var(--border-color)] bg-[var(--sub-element-color)] p-2">
+              <div className="flex min-w-0 flex-1 flex-col gap-[4px] pr-1 text-left">
+                <span className="break-words text-[11px] leading-snug">
                   {formatDate(bet.placedAt)},{" "}
                   {formatTime(new Date(bet.placedAt).getTime())}
                 </span>
-                <span className="flex items-center">
+                <span className="break-words text-[11px] leading-snug">
                   {getTranslatedText(leg.league.name || "")}
                 </span>
-                <div className="flex items-center gap-1">
+                <div className="flex min-w-0 items-start gap-1">
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/sportsicons/${leg.sport.name}.png`}
                     alt="sport"
-                    className="w-4 h-4 brightness-0 invert"
+                    className="mt-0.5 h-4 w-4 shrink-0 brightness-0 invert"
                   />
-                  <span className="flex items-center">
+                  <span className="min-w-0 break-words text-[11px] leading-snug">
                     {getTranslatedText(
                       leg.participants[0]?.name ||
                         leg.participants[0]?.providerName ||
@@ -595,21 +586,21 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
                   </span>
                 </div>
 
-                <span className="flex items-center text-[var(--primary-color)]">
-                  {bet.status}
+                <span className="break-words text-[11px] leading-snug text-[var(--primary-color)]">
+                  {bet.status.replace("_", " ")}
                 </span>
               </div>
-              <div className="flex flex-col items-end">
-                <span className="flex ietms-cneter truncate">
+              <div className="flex min-w-0 flex-1 flex-col items-end gap-[4px] pl-1 text-right">
+                <span className="line-clamp-3 w-full max-w-full break-words text-right text-[11px] leading-snug">
                   {getTranslatedText(leg.market.name || "")}
                 </span>
-                <span className="flex items-center">
+                <span className="line-clamp-3 w-full max-w-full break-words text-right text-[11px] leading-snug">
                   {selectedOddsByLeg[i]?.name}
                 </span>
-                <span className="flex items-center">
+                <span className="w-full shrink-0 whitespace-normal break-words text-[11px] leading-snug">
                   {t("startOdds")}: {selectedOddsByLeg[i]?.value}
                 </span>
-                <span className="flex items-center text-[var(--primary-color)]">
+                <span className="w-full shrink-0 whitespace-normal break-words text-[11px] leading-snug text-[var(--primary-color)]">
                   {t("currentOdds")}: {selectedOddsByLeg[i]?.currentValue}
                 </span>
               </div>

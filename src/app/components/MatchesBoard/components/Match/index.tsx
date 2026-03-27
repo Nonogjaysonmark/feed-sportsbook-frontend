@@ -8,7 +8,7 @@ import {
   panelCompactState,
 } from "@/state/panelCompactState";
 import { storeState } from "@/state/storeState";
-import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
+import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { popularMatchesState } from "@/state/popularMatchesState";
 import { getTranslatedText } from "@/helpers/getTranslate";
 import { getTeamlogo } from "@/helpers/getTeamlogos";
@@ -53,7 +53,6 @@ export const Match: FunctionComponent<MatchProps> = ({
 }) => {
   const event = storeState.value[eventId]?.value;
   const isLive = event?.status === "In progress";
-  // console.log("match event", event);
 
   const [, setLocation] = useLocation();
   const live = event?.live;
@@ -264,6 +263,10 @@ export const Match: FunctionComponent<MatchProps> = ({
               alt="live"
             />
             <span ref={clockRef}>00:00</span>
+            <>
+              <span>{formatStartDate(event?.startDate || 0)}</span>
+              <span>{formatStartTime(event?.startDate || 0)}</span>
+            </>
           </>
         ) : (
           <>

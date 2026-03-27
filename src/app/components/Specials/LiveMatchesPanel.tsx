@@ -1,6 +1,4 @@
 import { FunctionComponent } from "preact";
-import { Select } from "../Select";
-import { liveMarkets } from "@/state/liveMarkets";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { summarySportsLive } from "@/state/summarySports";
@@ -11,7 +9,6 @@ import {
   useRef,
   useState,
 } from "preact/hooks";
-import { isMobile } from "@/state/isMobile";
 import { SportsList } from "../SportsList";
 import {
   LiveMatchesPanelLoader,
@@ -25,7 +22,6 @@ import { storeState } from "@/state/storeState";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
 import { Match } from "../MatchesBoard/components/Match";
-import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import InfiniteScroll from "react-infinite-scroll-component";

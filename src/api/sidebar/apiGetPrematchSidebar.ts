@@ -17,11 +17,11 @@ export type tSportResponse = {
       [leagueName: string]: {
         [eventId: number]: {
           id: number;
-          status: string;
-          startDate: number;
+          // status: string;
+          // startDate: number;
           participants?: tParticipant[];
           outright: boolean;
-          type?: 1 | 2;
+          // type?: 1 | 2;
         };
       };
     };
@@ -74,11 +74,11 @@ export type tPrematchSidebarData = {
         [leagueName: string]: {
           [eventId: number]: {
             id: number;
-            status: string;
+            // status: string;
             participants?: tParticipant[];
-            startDate: number;
+            // startDate: number;
             outright: boolean;
-            type?: 1 | 2;
+            // type?: 1 | 2;
           };
         };
       };
