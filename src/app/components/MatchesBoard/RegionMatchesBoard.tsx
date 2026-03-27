@@ -48,7 +48,7 @@ export const RegionMatchesBoard: FunctionComponent = () => {
     const leagueMatches =
       summarySports.value?.data?.[sportName]?.[regionName]?.[selectedLeague] ||
       {};
-    return Object.values(leagueMatches).map((m) => m.id);
+    return Object.values(leagueMatches).map((m) => m[0]);
   }, [sportName, regionName, selectedLeague]);
 
   const regionLeaguesKey = regionLeagues.join(",");
@@ -60,7 +60,7 @@ export const RegionMatchesBoard: FunctionComponent = () => {
       const promises = regionLeagues.map((league) => {
         const leagueMatches =
           summarySports.value?.data?.[sportName]?.[regionName]?.[league] || {};
-        const ids = Object.values(leagueMatches).map((m) => m.id);
+        const ids = Object.values(leagueMatches).map((m) => m[0]);
         if (ids.length === 0)
           return Promise.resolve(
             [] as Awaited<ReturnType<typeof apiGetMatches>>,

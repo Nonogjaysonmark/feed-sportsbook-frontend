@@ -72,13 +72,12 @@ export const LiveMatchesPanel: FunctionComponent = () => {
     const data = summarySportsLive.value.data?.[selectedSport];
     if (!data) return [];
     const regions = Object.keys(data).filter((r) => r !== "Esoccer");
-    const flat: { event: { id: number }; region: string; league: string }[] =
-      [];
+    const flat: { id: number; region: string; league: string }[] = [];
     for (const region of regions) {
       const leagues = Object.keys(data[region] ?? {});
       for (const league of leagues) {
         const events = Object.values(data[region]?.[league] ?? {});
-        for (const event of events) flat.push({ event, region, league });
+        for (const e of events) flat.push({ id: e[0], region, league });
       }
     }
     return flat;
@@ -87,10 +86,10 @@ export const LiveMatchesPanel: FunctionComponent = () => {
   const groupedLimited = useMemo(() => {
     const limited = flatList.slice(0, loadedCount);
     const grouped: Record<string, Record<string, { id: number }[]>> = {};
-    for (const { event, region, league } of limited) {
+    for (const { id, region, league } of limited) {
       if (!grouped[region]) grouped[region] = {};
       if (!grouped[region][league]) grouped[region][league] = [];
-      grouped[region][league].push(event);
+      grouped[region][league].push({ id });
     }
     return grouped;
   }, [flatList, loadedCount]);
@@ -125,24 +124,20 @@ export const LiveMatchesPanel: FunctionComponent = () => {
     if (!data) return;
 
     const regions = Object.keys(data).filter((r) => r !== "Esoccer");
-    const flat: { event: { id: number }; region: string; league: string }[] =
-      [];
+    const flat: { id: number; region: string; league: string }[] = [];
     for (const region of regions) {
       const leagues = Object.keys(data[region] ?? {});
       for (const league of leagues) {
         const events = Object.values(data[region]?.[league] ?? {});
-        for (const event of events) flat.push({ event, region, league });
+        for (const e of events) flat.push({ id: e[0], region, league });
       }
     }
 
     const firstBatch = flat.slice(0, 10);
-    const eventIds = firstBatch.map((x) => x.event.id);
+    const eventIds = firstBatch.map((x) => x.id);
     const eventsTemp: Record<number, { region: string; league: string }> =
       Object.fromEntries(
-        firstBatch.map(({ event, region, league }) => [
-          event.id,
-          { region, league },
-        ]),
+        firstBatch.map(({ id, region, league }) => [id, { region, league }]),
       );
 
     setLoadedCount(0);
@@ -234,13 +229,10 @@ export const LiveMatchesPanel: FunctionComponent = () => {
     if (loadingMore || loadedCount >= flatList.length) return;
     const nextBatch = flatList.slice(loadedCount, loadedCount + 10);
     if (nextBatch.length === 0) return;
-    const eventIds = nextBatch.map((x) => x.event.id);
+    const eventIds = nextBatch.map((x) => x.id);
     const eventsTemp: Record<number, { region: string; league: string }> =
       Object.fromEntries(
-        nextBatch.map(({ event, region, league }) => [
-          event.id,
-          { region, league },
-        ]),
+        nextBatch.map(({ id, region, league }) => [id, { region, league }]),
       );
     setLoadingMore(true);
     apiGetMatches(eventIds)

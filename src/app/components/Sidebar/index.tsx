@@ -2,7 +2,11 @@ import { FunctionComponent } from "preact";
 import { isMobile } from "@/state/isMobile";
 import { LiveSidebar } from "@/app/components/Sidebar/liveSidebar";
 import { PrematchSportsNavigation } from "./components/PrematchSportsNavigation";
-import { summarySports, summarySportsLive } from "@/state/summarySports";
+import {
+  outRightSummarySports,
+  summarySports,
+  summarySportsLive,
+} from "@/state/summarySports";
 import { SpecialNavigation } from "@/app/components/Sidebar/components/SpecialNavigation";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { apiGetPrematchSidebar } from "@/api/sidebar/apiGetPrematchSidebar";
@@ -54,11 +58,7 @@ export const Sidebar: FunctionComponent = () => {
 
   useEffect(() => {
     (async () => {
-      if (
-        Object.keys(summarySports.value.data).length > 0 ||
-        Object.keys(summarySportsLive.value.data).length > 0
-      )
-        return;
+      if (loadedSidebarState.value) return;
       try {
         setLoading(true);
         const [res1, res2, configRes] = await Promise.all([
@@ -71,6 +71,10 @@ export const Sidebar: FunctionComponent = () => {
         summarySportsLive.value = res2;
         summarySportsLive.value = { ...summarySportsLive.value };
         orderConfigState.value = configRes;
+        console.log("summarySports", summarySports.value);
+        console.log("summarySportsLive", summarySportsLive.value);
+        console.log("configRes", configRes);
+        console.log("outRightSummarySports", outRightSummarySports.value);
         setLoading(false);
         useOrderConfig({
           includeRegionPlaceholders: true,
@@ -122,9 +126,12 @@ export const Sidebar: FunctionComponent = () => {
   }, [loading]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      fetchSidebar();
-    }, 60 * 1000);
+    const interval = setInterval(
+      () => {
+        fetchSidebar();
+      },
+      60 * 1000 * 5,
+    );
     return () => clearInterval(interval);
   }, [fetchSidebar]);
 

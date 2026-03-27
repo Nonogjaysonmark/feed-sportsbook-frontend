@@ -33,7 +33,7 @@ export const TabList: FunctionComponent = () => {
   };
 
   const tabs = [
-    { id: 1, label: t("sport"), key: "pre-match", route: "/" },
+    { id: 1, label: t("sport"), key: "pre-match", route: "/event-view" },
     {
       id: 2,
       label: t("live-betting"),

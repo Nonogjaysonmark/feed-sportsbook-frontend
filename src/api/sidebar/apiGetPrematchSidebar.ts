@@ -3,101 +3,26 @@ import { outRightSummarySports } from "@/state/summarySports";
 import { tParticipant } from "@/types/tEvent";
 import { isEmpty } from "@/helpers/isEmpty";
 
-export type tSummaryEventResponse = {
-  id: number;
-  status: string;
-  startDate: number;
-  type: 1 | 2;
-  outright: boolean;
-};
-
-export type tSportResponse = {
-  [sportName: string]: {
-    [regionName: string]: {
-      [leagueName: string]: {
-        [eventId: number]: {
-          id: number;
-          // status: string;
-          // startDate: number;
-          participants?: tParticipant[];
-          outright: boolean;
-          // type?: 1 | 2;
-        };
-      };
-    };
-  };
-};
-
-export type tConfigResponse = {
-  sport: string;
-  order: number;
-  regions: {
-    region: string;
-    order: number;
-    leagues: {
-      league: string;
-      order: number;
-    }[];
-  }[];
-  markets: {
-    market: string;
-    order: number;
-  }[]; // market slugs
-}[];
-
-type tSidebarResponse = {
-  // config: tConfigResponse;
-  data: tSportResponse;
-};
+export type tSportResponse = Record<
+  string,
+  Record<string, Record<string, [number, boolean][]>>
+>;
 
 export type tPrematchSidebarData = {
-  // config: {
-  //   sport: string;
-  //   order: number;
-  //   regions: {
-  //     region: string;
-  //     order: number;
-  //     leagues: {
-  //       league: string;
-  //       order: number;
-  //     }[];
-  //   }[];
-  //   markets: {
-  //     market: string;
-  //     order: number;
-  //   }[]; // market slugs
-  // }[];
-
-  data: {
-    [sportName: string]: {
-      [regionName: string]: {
-        [leagueName: string]: {
-          [eventId: number]: {
-            id: number;
-            // status: string;
-            participants?: tParticipant[];
-            // startDate: number;
-            outright: boolean;
-            // type?: 1 | 2;
-          };
-        };
-      };
-    };
-  };
+  data: tSportResponse;
   counts: tCounts;
   permatchTotalCount: number;
 };
 
 export type tCountTree = {
   total: number;
-  regions?: {
-    [regionName: string]: {
+  regions?: Record<
+    string,
+    {
       total: number;
-      leagues: {
-        [leagueName: string]: number; // match count in that league
-      };
-    };
-  };
+      leagues: Record<string, number>;
+    }
+  >;
 };
 
 export type tCounts = {
@@ -105,8 +30,8 @@ export type tCounts = {
 };
 
 export const apiGetPrematchSidebar = async () => {
-  const response = await instance.get<tSidebarResponse>(
-    `/cybet/matches/PreMatch`,
+  const response = await instance.get<{ data: tSportResponse }>(
+    `/cybet/matches/PING-SIDEBAR?type=2`,
   );
 
   // const config = [...response.data.config].sort((a, b) => a.order - b.order);
@@ -148,15 +73,14 @@ export const apiGetPrematchSidebar = async () => {
         }
 
         // remove outrights (same as you already do)
-        for (const eventIdStr in leagueObj) {
-          const id = Number(eventIdStr);
-          const ev = leagueObj[id];
-          if (ev?.outright === true) {
+        for (const eventIdStr of leagueObj) {
+          const id = eventIdStr[0];
+          const ev = eventIdStr[1];
+          if (ev) {
             outrights[sport] ??= {};
             outrights[sport][region] ??= {};
-            outrights[sport][region][league] ??= {};
-            outrights[sport][region][league][id] = ev;
-            delete leagueObj[id];
+            outrights[sport][region][league] ??= [];
+            outrights[sport][region][league].push([id, ev]);
           }
         }
 

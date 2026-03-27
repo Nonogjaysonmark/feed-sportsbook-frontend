@@ -294,7 +294,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                             return null;
                           const eventIds = Object.values(
                             sport.value[region]?.[league] || {},
-                          ).map((match) => match.id);
+                          ).map((match) => match[0]);
                           const existingEventIds = Object.keys(
                             storeState.value,
                           ).filter((id) => eventIds.includes(parseInt(id)));
@@ -368,10 +368,10 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                                         sport.value[region]?.[league] || {},
                                       ).map((match) => {
                                         const isSelectedMatch =
-                                          match.id === parseInt(eventId ?? "0");
+                                          match[0] === parseInt(eventId ?? "0");
                                         return (
                                           <div
-                                            key={match.id}
+                                            key={match[0]}
                                             ref={(el) => {
                                               if (el && isSelectedMatch) {
                                                 const scrollParent = el.closest(
@@ -392,7 +392,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
                                             }}
                                           >
                                             <MiniMatch
-                                              selectedEventId={match.id}
+                                              selectedEventId={match[0]}
                                               marketSlug={"match-result"}
                                               loading={loadingMatches}
                                             />

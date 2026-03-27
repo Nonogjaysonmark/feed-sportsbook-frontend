@@ -37,7 +37,7 @@ export const MatchesBoard: FunctionComponent = () => {
       summarySports.value?.data?.[sportName || ""]?.[regionName || ""]?.[
         leagueName || ""
       ] || {},
-    )?.map((m) => m?.id) || ([] as number[]);
+    )?.map((m) => m[0]) || ([] as number[]);
 
   // useEffect(() => {
   //   setSelectedMarketSlug(
@@ -124,7 +124,7 @@ export const MatchesBoard: FunctionComponent = () => {
           summarySports.value.data[sportName || ""]?.[regionName || ""]?.[
             leagueName || ""
           ] || {},
-        ).map((m) => m.id) || ([] as number[]);
+        ).map((m) => m[0]) || ([] as number[]);
 
       const res = await apiGetMatches(eventIds);
       const newEvents = res.sort(

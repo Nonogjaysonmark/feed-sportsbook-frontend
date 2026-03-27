@@ -78,7 +78,7 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
 
   useEffect(() => {
     if (!pageName) setLocation("/event-view");
-  }, [pageName, eventId]);
+  }, [pageName]);
 
   const getSBetsData = () => {
     const selectedBetsData = window.localStorage.getItem("selectedBets");

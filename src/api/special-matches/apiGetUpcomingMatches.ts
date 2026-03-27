@@ -1,9 +1,25 @@
 import { tMarket, tParticipant } from "@/types/tEvent";
 import { instance } from "../instance";
-import { tSportResponse } from "../sidebar/apiGetPrematchSidebar";
+
+export type tUpcomingSportResponse = {
+  [sportName: string]: {
+    [regionName: string]: {
+      [leagueName: string]: {
+        [eventId: number]: {
+          id: number;
+          status: string;
+          startDate: number;
+          participants?: tParticipant[];
+          outright: boolean;
+          type?: 1 | 2;
+        };
+      };
+    };
+  };
+};
 
 export type tGetUpcomingEventIdsResponse = {
-  out: tSportResponse;
+  out: tUpcomingSportResponse;
 };
 
 type tParam = {

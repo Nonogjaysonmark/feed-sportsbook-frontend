@@ -208,8 +208,8 @@ export const OutrightMatches: FunctionComponent = () => {
                               league
                             ] || {},
                           ).map((match) => {
-                            const markets =
-                              storeState.value?.[match.id]?.value.markets;
+                            const eventSig = storeState.value?.[match[0]];
+                            const markets = eventSig?.value.markets;
                             if (!markets)
                               return (
                                 <span className="flex items-center justify-center w-full py-4 text-[12px]">
@@ -218,14 +218,15 @@ export const OutrightMatches: FunctionComponent = () => {
                               );
                             return (
                               <details
-                                key={match}
+                                key={match[0]}
                                 open={true}
                                 className="flex flex-col w-full gap-1 bg-[var(--sub-element-color)] text-[var(--text-basic-color)] rounded-lg border border-[var(--border-color)] group p-2 group/e"
                               >
                                 <summary className="flex w-full items-center gap-2 cursor-pointer justify-between">
                                   <span className="text-[14px]">
                                     {getTranslatedText(
-                                      match.participants?.[0]?.name || "",
+                                      eventSig?.value?.participants?.[0]
+                                        ?.name || "",
                                     )}
                                   </span>
                                   <sl-icon
@@ -239,7 +240,7 @@ export const OutrightMatches: FunctionComponent = () => {
                                       <MarketComponent
                                         key={marketSig.value.id}
                                         marketId={marketSig.value.id}
-                                        eventId={match.id}
+                                        eventId={match[0]}
                                       />
                                     ),
                                   )}

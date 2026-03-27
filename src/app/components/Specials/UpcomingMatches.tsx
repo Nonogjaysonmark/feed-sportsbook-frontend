@@ -1,22 +1,20 @@
 import { FunctionComponent } from "preact";
 import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
-import { Select, SelectItem } from "@/app/components/Select";
-import { SportsList } from "@/app/components/SportsList";
-import { UpcomingMatchComponent } from "@/app/components/Specials/components/UpcomingMatchComponent";
-import {
-  UpcomingMatchesLoader,
-  UpcomingMatchSkeleton,
-} from "@/app/components/Loading";
+
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { apiGetUpcomingMatches } from "@/api/special-matches/apiGetUpcomingMatches";
 import { storeEvent } from "@/helpers/storeEvent";
-import { tSportResponse } from "@/api/sidebar/apiGetPrematchSidebar";
+import { tUpcomingSportResponse } from "@/api/special-matches/apiGetUpcomingMatches";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { getTranslate } from "@/helpers/getTranslate";
 import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import { getAppConfig } from "@/shared/config/appConfig";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
+import { Select, SelectItem } from "../Select";
+import { SportsList } from "../SportsList";
+import { UpcomingMatchesLoader, UpcomingMatchSkeleton } from "../Loading";
+import { UpcomingMatchComponent } from "./components/UpcomingMatchComponent";
 
 const marketSelectOptions = ["winner", "total", "handicap"];
 const marketLabels = {
@@ -43,7 +41,9 @@ export const UpcomingMatches: FunctionComponent = () => {
   const [selectedMarket, setSelectedMarket] = useState<string>("winner");
   const [loading, setLoading] = useState<boolean>(true);
   const [loadingMatches, setLoadingMatches] = useState<boolean>(false);
-  const [data, setData] = useState<tSportResponse>({} as tSportResponse);
+  const [data, setData] = useState<tUpcomingSportResponse>(
+    {} as tUpcomingSportResponse,
+  );
   const [upcomingSummaryCount, setUpcomingSummaryCount] = useState<
     { count: number; name: string; slug: string }[]
   >([]);

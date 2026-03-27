@@ -9,40 +9,10 @@ export type tSummaryEventResponse = {
   outright: boolean;
 };
 
-export type tLiveSportResponse = {
-  [sportName: string]: {
-    [regionName: string]: {
-      [leagueName: string]: {
-        [eventId: number]: {
-          id: number;
-          // status: string;
-          // startDate: number;
-          // type: 1 | 2;
-          outright: boolean;
-        };
-      };
-    };
-  };
-};
-
-export type tLiveConfigResponse = {
-  sportSlug: string;
-  order: number;
-  regions: {
-    regionSlug: string;
-    order: number;
-    leagues: {
-      leagueSlug: string;
-      order: number;
-    }[];
-  }[];
-  selectedMarkets: string[]; // market slugs
-}[];
-
-type tLiveSidebarResponse = {
-  config: tLiveConfigResponse;
-  data: tLiveSportResponse;
-};
+export type tSportResponse = Record<
+  string,
+  Record<string, Record<string, [number, boolean][]>>
+>;
 
 export type tLiveSidebarData = {
   // config: {
@@ -59,21 +29,7 @@ export type tLiveSidebarData = {
   //   selectedMarkets: string[]; // market slugs
   // }[];
 
-  data: {
-    [sportName: string]: {
-      [regionName: string]: {
-        [leagueName: string]: {
-          [eventId: number]: {
-            id: number;
-            // status: string;
-            // startDate: number;
-            // type: 1 | 2;
-            outright: boolean;
-          };
-        };
-      };
-    };
-  };
+  data: tSportResponse;
   counts: tCounts;
   liveTotalCount: number;
 };
@@ -95,8 +51,8 @@ export type tCounts = {
 };
 
 export const apiGetLiveSidebar = async () => {
-  const response = await instance.get<tLiveSidebarResponse>(
-    `/cybet/matches/InPlay`,
+  const response = await instance.get<{ data: tSportResponse }>(
+    `/cybet/matches/PING-SIDEBAR?type=1`,
   );
 
   // const config = [...response.data.config].sort((a, b) => a.order - b.order);

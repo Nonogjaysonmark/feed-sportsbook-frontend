@@ -29,6 +29,7 @@ import { getAppConfig } from "@/shared/config/appConfig";
 import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import { MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
 import { baseColorTheme } from "@/state/baseColorTheme";
+import { useRouteParams } from "@/hooks/useRotueParams";
 
 export const PreMatchPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -50,6 +51,7 @@ export const PreMatchPanel: FunctionComponent = () => {
   const [loadedSports, setLoadedSports] = useState<Record<string, Set<string>>>(
     {},
   );
+  const { pageName } = useRouteParams();
 
   type FlatItem = {
     id: number;
@@ -134,7 +136,7 @@ export const PreMatchPanel: FunctionComponent = () => {
             const events = Object.values(data[region]?.[league] ?? {});
             for (const e of events) {
               list.push({
-                id: e.id,
+                id: e[0],
                 region: region as string,
                 league: league as string,
                 sport: selectedSport as string,
@@ -157,7 +159,7 @@ export const PreMatchPanel: FunctionComponent = () => {
           const events = Object.values(data[region]?.[league] ?? {});
           for (const e of events) {
             list.push({
-              id: e.id,
+              id: e[0],
               region: region as string,
               league: league as string,
               sport: selectedSport as string,
@@ -265,6 +267,14 @@ export const PreMatchPanel: FunctionComponent = () => {
           return;
         }
 
+        if (
+          !loadedSidebarState.value ||
+          !popularMatchesState.value ||
+          pageName
+        ) {
+          return;
+        }
+
         const res = await apiGetMatches(missingBatch.map((x) => x.id));
         if (cancelled) return;
         const participantNames: Record<string, string[]> = {};
@@ -327,6 +337,7 @@ export const PreMatchPanel: FunctionComponent = () => {
     popularMatchesState.value,
     matchView,
     flatList,
+    pageName,
   ]);
 
   const handleShowMore = useCallback(() => {
