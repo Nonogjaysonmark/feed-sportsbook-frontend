@@ -1,4 +1,4 @@
-export const MARKET_NAMES = [
+export const MARKET_NAMES: string[] = [
   "Winner",
   "Total",
   "Double Chance",
@@ -6,7 +6,7 @@ export const MARKET_NAMES = [
   "Half Time Over/Under",
   "Corners",
   "Handicap",
-] as const;
+];
 
 export type MarketName = (typeof MARKET_NAMES)[number];
 
@@ -15,12 +15,7 @@ export type MarketNavOption = {
   value: string;
 };
 
-export const MARKET_NAV_OPTIONS: MarketNavOption[] = MARKET_NAMES.map(
-  (name) => ({
-    label: name,
-    value: name,
-  }),
-);
+export const MARKET_NAV_OPTIONS: string[] = MARKET_NAMES.map((name) => name);
 
 export const POPULAR_MARKET_NAV_OPTIONS: MarketNavOption[] = [
   { label: "Winner", value: "winner" },

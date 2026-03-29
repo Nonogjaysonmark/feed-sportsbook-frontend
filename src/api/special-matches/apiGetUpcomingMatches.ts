@@ -35,7 +35,18 @@ type tFilters = {
 };
 
 export const apiGetUpcomingMatches = async (
-  { from, to }: { from?: number; to?: number },
+  {
+    from,
+    to,
+  }: {
+    from?: number;
+    to?: number;
+    sport?: string;
+    region?: string;
+    competition?: string;
+    limit?: number;
+    offset?: number;
+  },
   filters?: tFilters,
 ) => {
   const body = {
@@ -43,7 +54,7 @@ export const apiGetUpcomingMatches = async (
   };
 
   const response = await instance.get<tGetUpcomingEventIdsResponse>(
-    `cybet/matches/Upcoming`,
+    `cybet/matches/upcoming-fixtures`,
     {
       params: {
         from: from?.toString() || "",

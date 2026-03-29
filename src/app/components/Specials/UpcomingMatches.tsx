@@ -4,17 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { apiGetUpcomingMatches } from "@/api/special-matches/apiGetUpcomingMatches";
-import { storeEvent } from "@/helpers/storeEvent";
 import { tUpcomingSportResponse } from "@/api/special-matches/apiGetUpcomingMatches";
 import { apiGetMatches } from "@/api/apiGetMatches";
-import { getTranslate } from "@/helpers/getTranslate";
-import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
-import { getAppConfig } from "@/shared/config/appConfig";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { Select, SelectItem } from "../Select";
 import { SportsList } from "../SportsList";
 import { UpcomingMatchesLoader, UpcomingMatchSkeleton } from "../Loading";
 import { UpcomingMatchComponent } from "./components/UpcomingMatchComponent";
+import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 
 const marketSelectOptions = ["winner", "total", "handicap"];
 const marketLabels = {
@@ -151,50 +148,14 @@ export const UpcomingMatches: FunctionComponent = () => {
 
     setLoadedCount(0);
     setLoadingMatches(true);
-    const eventsTemp = Object.fromEntries(
-      firstBatch.map((x) => [
-        x.eventId,
-        { region: x.region, league: x.league },
-      ]),
-    );
     let cancelled = false;
 
     (async () => {
       try {
         const res = await apiGetMatches(firstBatch.map((x) => x.eventId));
         if (cancelled) return;
-        const participantNames: Record<string, string[]> = {};
-        for (const element of res ?? []) {
-          const meta = eventsTemp[element.id];
-          if (meta) {
-            storeEvent({
-              ...element,
-              sport: selectedSport,
-              region: meta.region,
-              league: meta.league,
-            });
-            (element.participants ?? []).forEach((p) => {
-              if (p?.name) {
-                if (!participantNames[selectedSport]) {
-                  participantNames[selectedSport] = [];
-                }
-                participantNames[selectedSport].push(p.name);
-              }
-            });
-          }
-        }
+        convertAndStoreEvent(res.data);
         setLoadedCount(10);
-        if (
-          getAppConfig().lang !== "en" &&
-          Object.values(participantNames).flat().length > 0
-        ) {
-          getTranslate(Object.values(participantNames).flat());
-        }
-        for (const sport of Object.keys(participantNames)) {
-          if (participantNames[sport].length > 0) {
-            void getTeamlogosByArray(sport, participantNames[sport]);
-          }
-        }
       } catch (error) {
         console.error("Error fetching upcoming matches:", error);
       } finally {
@@ -217,43 +178,10 @@ export const UpcomingMatches: FunctionComponent = () => {
     const nextBatch = flatListByTime.slice(loadedCount, loadedCount + 10);
     if (nextBatch.length === 0) return;
 
-    const eventsTemp = Object.fromEntries(
-      nextBatch.map((x) => [x.eventId, { region: x.region, league: x.league }]),
-    );
     setLoadingMore(true);
     apiGetMatches(nextBatch.map((x) => x.eventId))
       .then((res) => {
-        const participantNames: Record<string, string[]> = {};
-        for (const element of res ?? []) {
-          const meta = eventsTemp[element.id];
-          if (meta) {
-            storeEvent({
-              ...element,
-              sport: selectedSport,
-              region: meta.region,
-              league: meta.league,
-            });
-            (element.participants ?? []).forEach((p) => {
-              if (p?.name) {
-                if (!participantNames[selectedSport]) {
-                  participantNames[selectedSport] = [];
-                }
-                participantNames[selectedSport].push(p.name);
-              }
-            });
-          }
-        }
-        if (
-          getAppConfig().lang !== "en" &&
-          Object.values(participantNames).flat().length > 0
-        ) {
-          getTranslate(Object.values(participantNames).flat());
-        }
-        for (const sport of Object.keys(participantNames)) {
-          if (participantNames[sport].length > 0) {
-            void getTeamlogosByArray(sport, participantNames[sport]);
-          }
-        }
+        convertAndStoreEvent(res.data);
         setLoadedCount((prev) => prev + nextBatch.length);
       })
       .catch((err) =>

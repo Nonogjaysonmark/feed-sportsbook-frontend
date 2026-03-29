@@ -107,12 +107,10 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
 
   // if (!Array.isArray(markets) || markets.length === 0) return undefined;
 
-  const desiredId = liveMarketsState.value[marketSlug]?.marketInfo?.id;
+  // const desiredId = liveMarketsState.value[marketSlug]?.marketInfo?.id;
   const marketsList = Object.values(markets || {}).map((sig) => sig.value);
   const selectedMarket =
     marketsList.find((m) => {
-      const idMatch = desiredId != null && m?.properties?.id === desiredId;
-
       const name = (m?.name || "").toLowerCase();
       const slug = (marketSlug || "").toLowerCase();
 
@@ -121,7 +119,6 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
         name.includes(slug);
       // const winnerMarket = name.includes("match result") || name.includes("winner");
       return (
-        idMatch ||
         nameMatch ||
         name.includes("match result") ||
         name.includes("winner") ||

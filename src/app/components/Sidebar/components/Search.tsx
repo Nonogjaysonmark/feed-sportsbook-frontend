@@ -53,6 +53,8 @@ export const Search: FunctionComponent = () => {
 
       const path = (event.composedPath?.() ?? []) as EventTarget[];
 
+      console.log("composed path", path);
+
       const clickedInside = path.includes(container) || path.includes(panel);
 
       if (!clickedInside) {

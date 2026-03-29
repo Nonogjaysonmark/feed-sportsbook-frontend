@@ -230,7 +230,7 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
         ...prev,
         status: data.s,
         startDate: data.sd,
-        type: data.t,
+        // type: data.t,
       };
     },
   );

@@ -1,28 +1,24 @@
 import { FunctionComponent } from "preact";
 import { useEffect, useState, useCallback, useMemo } from "preact/hooks";
-import { isMobile } from "@/state/isMobile";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { summarySports } from "@/state/summarySports";
 import { orderConfigState } from "@/state/orderConfigState";
 import { Match } from "./components/Match";
 import { UpcomingMatchSkeleton } from "../Loading";
-import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { HorizontalTabs } from "../HorizontalTabs";
-import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
-import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
-import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
+import { getTranslatedText } from "@/helpers/getTranslate";
 import { MarketNavigation } from "../marketNavigation";
-import { MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
+import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 
 export const RegionMatchesBoard: FunctionComponent = () => {
   const { sportName, regionName } = useRouteParams();
   const [selectedMarketSlug, setSelectedMarketSlug] =
     useState<string>("Winner");
   const [loading, setLoading] = useState(true);
-
+  const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   const regionData =
     summarySports.value?.data?.[sportName || ""]?.[regionName || ""];
   const regionLeagues = useMemo(
@@ -40,8 +36,6 @@ export const RegionMatchesBoard: FunctionComponent = () => {
       setSelectedLeague(regionLeagues[0]);
     }
   }, [regionLeagues, selectedLeague]);
-
-  const selectedMarketLabels = MARKET_NAV_OPTIONS;
 
   const eventIdsForSelectedLeague = useMemo((): number[] => {
     if (!sportName || !regionName || !selectedLeague) return [];
@@ -62,35 +56,22 @@ export const RegionMatchesBoard: FunctionComponent = () => {
           summarySports.value?.data?.[sportName]?.[regionName]?.[league] || {};
         const ids = Object.values(leagueMatches).map((m) => m[0]);
         if (ids.length === 0)
-          return Promise.resolve(
-            [] as Awaited<ReturnType<typeof apiGetMatches>>,
-          );
-        return apiGetMatches(ids);
+          return Promise.resolve({ data: [], marketsMeta: [] } as Awaited<
+            ReturnType<typeof apiGetMatches>
+          >);
+        return apiGetMatches(ids).then((res) => ({
+          data: res.data.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0)),
+          marketsMeta: res.marketsMeta,
+        }));
       });
       const results = await Promise.all(promises);
-      const participantNames: string[] = [];
       results.forEach((events, index) => {
         const league = regionLeagues[index];
-        events
-          .sort((a, b) => (a.startDate ?? 0) - (b.startDate ?? 0))
-          .forEach((event) =>
-            storeEvent({
-              ...event,
-              sport: sportName,
-              region: regionName,
-              league,
-            }),
-          );
-        events.forEach((event) => {
-          (event.participants ?? []).forEach((p) => {
-            if (p?.name) {
-              participantNames.push(p.name);
-            }
-          });
-        });
+        convertAndStoreEvent(
+          events.data.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0)),
+        );
+        setSelectedMarkets(events.marketsMeta);
       });
-      getTeamlogosByArray(sportName, participantNames);
-      getTranslate(participantNames as string[]);
     } catch (error) {
       console.error("Error fetching region matches board:", error);
     } finally {
@@ -165,7 +146,7 @@ export const RegionMatchesBoard: FunctionComponent = () => {
         </nav>
 
         <MarketNavigation
-          options={selectedMarketLabels}
+          options={selectedMarkets}
           selectedValue={selectedMarketSlug}
           onSelect={setSelectedMarketSlug}
         />

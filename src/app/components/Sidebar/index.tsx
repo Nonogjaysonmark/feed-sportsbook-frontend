@@ -54,8 +54,7 @@ export const Sidebar: FunctionComponent = () => {
   //       inFlight.current = false;
   //     }
   //   })();
-  // }, [pageName]);
-
+  // }, [pageName])
   useEffect(() => {
     (async () => {
       if (loadedSidebarState.value) return;

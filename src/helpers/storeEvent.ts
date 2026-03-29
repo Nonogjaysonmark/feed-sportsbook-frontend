@@ -23,10 +23,12 @@ export const storeEvent = (event: tEvent) => {
       odds[odd.id] = signal({
         id: odd.id,
         value: odd.value,
+        impliedOdd: odd.impliedOdd,
         status: odd.status,
         mv: odd.mv,
+        column: odd.column,
+        sort: odd.sort,
         name: odd.name,
-        properties: odd.properties ?? { uuid: odd.id },
       }) as tOddSignal;
     }
     // odds.oddIdList.sort((a, b) => {
@@ -44,7 +46,9 @@ export const storeEvent = (event: tEvent) => {
       id: market.id,
       status: market.status,
       name: market.name,
-      properties: market.properties,
+      column: market.column,
+      groups: market.groups,
+      sort: market.sort,
       odds,
     };
     marketsRecord[market.id] = signal(marketData);
@@ -57,13 +61,10 @@ export const storeEvent = (event: tEvent) => {
     region: evSig.value.region || event.region || "",
     league: evSig.value.league || event.league || "",
     participants: event.participants ?? [],
-    type: event.type ?? 2,
     startDate: event.startDate ?? 0,
     status: event.status ?? "",
     sportRadarId: String(event.sportRadarId ?? ""),
-    racing: event.racing ?? false,
     outright: event.outright ?? false,
-    marketTotalCount: event.marketTotalCount ?? 0,
     markets: {
       ...evSig.value.markets,
       ...marketsRecord,

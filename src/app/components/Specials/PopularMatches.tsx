@@ -10,16 +10,21 @@ import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { popularMatchesState } from "@/state/popularMatchesState";
 import { MarketNavigation } from "../marketNavigation";
-import { POPULAR_MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
+import {
+  MARKET_NAMES,
+  POPULAR_MARKET_NAV_OPTIONS,
+} from "@/shared/utils/marketNames";
+import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 
 export const PopularMatches: FunctionComponent = () => {
   const { t } = useTranslate("liveCalendar");
-  const [selectedMarket, setSelectedMarket] = useState<string>("winner");
+  const [selectedMarket, setSelectedMarket] = useState<string>("Winner");
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
   const [sportsData, setSportsData] = useState<
     { count: number; name: string; slug: string }[]
   >([]);
+  const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
 
   const getPopularMatches = async () => {
     if (!!popularMatchesState.value) {
@@ -53,21 +58,15 @@ export const PopularMatches: FunctionComponent = () => {
       }
       const eventIds = flat.map((x) => x.id);
       const BATCH = 25;
-      const allEvents: Awaited<ReturnType<typeof apiGetMatches>> = [];
+      const allEvents: Awaited<ReturnType<typeof apiGetMatches>>[] = [];
       for (let i = 0; i < eventIds.length; i += BATCH) {
         const slice = eventIds.slice(i, i + BATCH);
         const batch = await apiGetMatches(slice);
-        allEvents.push(...(batch ?? []));
+        allEvents.push(batch);
       }
 
-      for (const event of allEvents) {
-        storeEvent({
-          ...event,
-          sport: event.sport,
-          region: event.region,
-          league: event.league,
-        });
-      }
+      convertAndStoreEvent(allEvents.flatMap((x) => x.data));
+      setSelectedMarkets(allEvents.flatMap((x) => x.marketsMeta));
     } catch (error) {
       console.error("Error fetching upcoming matches:", error);
     } finally {
@@ -129,8 +128,8 @@ export const PopularMatches: FunctionComponent = () => {
         />
       </div>
       <MarketNavigation
-        options={POPULAR_MARKET_NAV_OPTIONS}
-        selectedValue={selectedMarket}
+        options={selectedMarkets}
+        selectedValue={selectedMarket || "Winner"}
         onSelect={setSelectedMarket}
       />
 

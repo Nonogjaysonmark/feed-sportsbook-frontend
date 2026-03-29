@@ -8,6 +8,7 @@ import { notify } from "@/shared/toast";
 import { storeState } from "@/state/storeState";
 import { tOdd, tParticipant } from "@/types/tEvent";
 import { removeFromOddsStore, storeOdd } from "@/helpers/storeEvent";
+import { getOddName, getOnlyNumber } from "@/helpers/getOnlyNumber";
 
 interface MarketProps {
   marketId: string;
@@ -153,7 +154,7 @@ export const Market: FunctionComponent<MarketProps> = ({
   const status = market?.status;
   const name = market?.name;
   const lowerName = name?.toLowerCase() || "";
-  const column = market?.properties?.column;
+  const column = market?.column;
   const oddsIdList = market?.odds?.oddIdList ?? [];
   const odds = market?.odds ?? {};
 
@@ -205,6 +206,16 @@ export const Market: FunctionComponent<MarketProps> = ({
             oddSig && typeof oddSig === "object" && "value" in oddSig
               ? (oddSig as { value: tOdd }).value
               : undefined;
+          const oddName = getOddName(
+            odd?.name as
+              | string
+              | {
+                  h: string | null;
+                  e: string | null;
+                  o: string | null;
+                }
+              | null,
+          );
           const uuid = odd?.id || "";
           const isSuspended = odd?.status === "suspended";
           const isDeleted = odd?.status === "deleted";
@@ -256,7 +267,7 @@ export const Market: FunctionComponent<MarketProps> = ({
                   participants: event?.participants,
                   startDate: event?.startDate,
                   oddId: odd.id || "",
-                  oddName: odd.name || "",
+                  oddName: oddName || "",
                   sportSlug: event?.sport || "",
                 })
               }
@@ -269,10 +280,10 @@ export const Market: FunctionComponent<MarketProps> = ({
                 {marketLabel
                   ? marketLabel === "winner" || marketLabel === "winnerTwo"
                     ? labels[marketLabel][index]
-                    : odd?.properties?.h
-                      ? `${labels[marketLabel][index]} ${odd?.properties?.h}`
-                      : odd?.name
-                  : odd?.name}
+                    : getOnlyNumber(oddName)
+                      ? `${labels[marketLabel][index]} ${getOnlyNumber(oddName as string)}`
+                      : oddName
+                  : oddName}
               </span>
               <span
                 className={`flex ${
@@ -295,5 +306,4 @@ export const Market: FunctionComponent<MarketProps> = ({
       </div>
     </>
   );
-  // }
 };

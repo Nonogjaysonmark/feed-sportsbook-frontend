@@ -16,18 +16,16 @@ import {
 } from "@/app/components/Loading";
 import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { useRouteParams } from "@/hooks/useRotueParams";
-import { storeEvent } from "@/helpers/storeEvent";
 import { useLocation } from "wouter-preact";
 import { storeState } from "@/state/storeState";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
 import { Match } from "../MatchesBoard/components/Match";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
-import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { MarketNavigation } from "../marketNavigation";
-import { MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
 import { baseColorTheme } from "@/state/baseColorTheme";
+import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 
 /** React lib used under Preact; cast for JSX compatibility */
 const InfiniteScrollComponent = InfiniteScroll as any;
@@ -46,11 +44,14 @@ export const LiveMatchesPanel: FunctionComponent = () => {
   const [sportsData, setSportsData] = useState<
     { count: number; name: string; slug: string }[]
   >([]);
-  const [loadedAll, setLoadedAll] = useState<boolean>(false);
   const { pageName } = useRouteParams();
   const [loadedCount, setLoadedCount] = useState<number>(0);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
+  const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
 
+  // useEffect(() => {
+  //   setSelectedMarketSlug(selectedMarkets[0] || "Winner");
+  // }, [selectedMarkets]);
   useEffect(() => {
     (async () => {
       const lang = getAppConfig().lang;
@@ -94,12 +95,6 @@ export const LiveMatchesPanel: FunctionComponent = () => {
     return grouped;
   }, [flatList, loadedCount]);
 
-  const selectedMarekts = MARKET_NAV_OPTIONS;
-  const marketLabels = {
-    winner: ["W1", "X", "W2"],
-    total: ["OVER", "UNDER"],
-    handicap: ["HOME", "AWAY"],
-  };
   // const selectedMarkets = useMemo(() => {
   //   return (
   //     summarySportsLive.value.config.find(
@@ -135,10 +130,6 @@ export const LiveMatchesPanel: FunctionComponent = () => {
 
     const firstBatch = flat.slice(0, 10);
     const eventIds = firstBatch.map((x) => x.id);
-    const eventsTemp: Record<number, { region: string; league: string }> =
-      Object.fromEntries(
-        firstBatch.map(({ id, region, league }) => [id, { region, league }]),
-      );
 
     setLoadedCount(0);
     if (eventIds.length === 0) {
@@ -155,38 +146,11 @@ export const LiveMatchesPanel: FunctionComponent = () => {
       try {
         const res = await apiGetMatches(eventIds);
         if (cancelled) return;
-        const participantNames: Record<string, string[]> = {};
-        for (const event of res || []) {
-          const meta = eventsTemp[event.id];
-          if (meta) {
-            storeEvent({
-              ...event,
-              ...meta,
-              sport: selectedSport,
-            });
-            (event.participants ?? []).forEach((p) => {
-              if (p?.name) {
-                if (!participantNames[selectedSport]) {
-                  participantNames[selectedSport] = [];
-                }
-                participantNames[selectedSport].push(p.name);
-              }
-            });
-          }
-        }
-        if (
-          getAppConfig().lang !== "en" &&
-          Object.values(participantNames).flat().length > 0
-        ) {
-          getTranslate(Object.values(participantNames).flat());
-        }
-        for (const sport of Object.keys(participantNames)) {
-          if (participantNames[sport].length > 0) {
-            void getTeamlogosByArray(sport, participantNames[sport]);
-          }
-        }
+        convertAndStoreEvent(
+          res.data.sort((a, b) => (b[9] ?? 0) - (a[9] ?? 0)),
+        );
+        setSelectedMarkets(res.marketsMeta);
         setLoadedCount(10);
-        setLoadedAll(true);
         loadedAllMatches.value = true;
       } catch (err) {
         console.error("Error fetching live matches:", err);
@@ -230,43 +194,13 @@ export const LiveMatchesPanel: FunctionComponent = () => {
     const nextBatch = flatList.slice(loadedCount, loadedCount + 10);
     if (nextBatch.length === 0) return;
     const eventIds = nextBatch.map((x) => x.id);
-    const eventsTemp: Record<number, { region: string; league: string }> =
-      Object.fromEntries(
-        nextBatch.map(({ id, region, league }) => [id, { region, league }]),
-      );
     setLoadingMore(true);
     apiGetMatches(eventIds)
       .then((res) => {
-        const participantNames: Record<string, string[]> = {};
-        for (const event of res || []) {
-          const meta = eventsTemp[event.id];
-          if (meta) {
-            storeEvent({
-              ...event,
-              ...meta,
-              sport: selectedSport,
-            });
-            (event.participants ?? []).forEach((p) => {
-              if (p?.name) {
-                if (!participantNames[selectedSport]) {
-                  participantNames[selectedSport] = [];
-                }
-                participantNames[selectedSport].push(p.name);
-              }
-            });
-          }
-        }
-        if (
-          getAppConfig().lang !== "en" &&
-          Object.values(participantNames).flat().length > 0
-        ) {
-          getTranslate(Object.values(participantNames).flat());
-        }
-        for (const sport of Object.keys(participantNames)) {
-          if (participantNames[sport].length > 0) {
-            getTeamlogosByArray(sport, participantNames[sport]);
-          }
-        }
+        convertAndStoreEvent(
+          res.data.sort((a, b) => (b[9] ?? 0) - (a[9] ?? 0)),
+        );
+        setSelectedMarkets(res.marketsMeta);
         setLoadedCount((prev) => prev + nextBatch.length);
       })
       .catch((err) => console.error("Error fetching more live matches:", err))
@@ -335,7 +269,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
         ) : (
           <>
             <MarketNavigation
-              options={selectedMarekts}
+              options={selectedMarkets}
               selectedValue={selectedMarketSlug}
               onSelect={setSelectedMarketSlug}
             />

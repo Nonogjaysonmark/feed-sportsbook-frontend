@@ -10,6 +10,7 @@ import { MarketComponent } from "../MarketsBoard/components/MarketComponent";
 import { UpcomingMatchesLoader } from "../Loading";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { orderConfigState } from "@/state/orderConfigState";
+import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 
 export const OutrightMatches: FunctionComponent = () => {
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
@@ -98,13 +99,7 @@ export const OutrightMatches: FunctionComponent = () => {
         const results = await Promise.all(promises);
         // if (cancelled) return;
         results.forEach(({ events }) => {
-          events.forEach((event) => {
-            storeEvent({
-              ...event,
-              ...eventsTemp[event.id],
-              sport: selectedSport,
-            });
-          });
+          convertAndStoreEvent(events.data);
         });
       } catch (error) {
         console.error("Error fetching outright matches:", error);

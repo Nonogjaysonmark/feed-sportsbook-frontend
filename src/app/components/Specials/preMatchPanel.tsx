@@ -27,15 +27,17 @@ import { loadedPrematchState } from "@/state/loadedPrematch";
 import { getTranslate } from "@/helpers/getTranslate";
 import { getAppConfig } from "@/shared/config/appConfig";
 import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
-import { MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
 import { baseColorTheme } from "@/state/baseColorTheme";
 import { useRouteParams } from "@/hooks/useRotueParams";
+import { tMarket, tOdd, tParticipant } from "@/types/tEvent";
+import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
+import { MarketNavigation } from "../marketNavigation";
 
 export const PreMatchPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
   const { t } = useTranslate("navigation");
 
-  const [selectedSport, setSelectedSport] = useState<string>("Popular");
+  const [selectedSport, setSelectedSport] = useState<string>("Soccer");
   /** upcoming = prematch (current behavior); live = in-play from summarySportsLive */
   const [matchView, setMatchView] = useState<"upcoming" | "live" | "">("");
 
@@ -43,6 +45,7 @@ export const PreMatchPanel: FunctionComponent = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedMarketSlug, setSelectedMarketSlug] =
     useState<string>("Winner");
+  const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   const [sportsData, setSportsData] = useState<
     { count: number; name: string; slug: string }[]
   >([]);
@@ -182,14 +185,6 @@ export const PreMatchPanel: FunctionComponent = () => {
     [flatList, loadedCount, selectedSport],
   );
 
-  const selectedMarekts = MARKET_NAV_OPTIONS;
-
-  const marketLabels = {
-    winner: ["W1", "X", "W2"],
-    total: ["OVER", "UNDER"],
-    handicap: ["HOME", "AWAY"],
-  };
-
   useEffect(() => {
     if (Object.keys(popularMatchesState.value).length > 0) return;
     (async () => {
@@ -254,7 +249,8 @@ export const PreMatchPanel: FunctionComponent = () => {
       ),
     );
 
-    const missingBatch = firstBatch.filter((x) => !storeState.value[x.id]);
+    const missingBatch = firstBatch;
+    // const missingBatch = firstBatch.filter((x) => !storeState.value[x.id]);
 
     let cancelled = false;
 
@@ -277,40 +273,11 @@ export const PreMatchPanel: FunctionComponent = () => {
 
         const res = await apiGetMatches(missingBatch.map((x) => x.id));
         if (cancelled) return;
-        const participantNames: Record<string, string[]> = {};
-        for (const event of res ?? []) {
-          const meta = eventsTemp[event.id];
-          if (meta) {
-            storeEvent({
-              ...event,
-              sport: meta.sport,
-              region: meta.region,
-              league: meta.league,
-            });
-            (event.participants ?? []).forEach((p) => {
-              if (p?.name) {
-                if (!participantNames[meta.sport]) {
-                  participantNames[eventsTemp[event.id].sport] = [];
-                }
-                participantNames[eventsTemp[event.id].sport].push(p.name);
-              }
-            });
-          }
-        }
+        convertAndStoreEvent(res.data);
+        setSelectedMarkets(res.marketsMeta);
         setLoadedCount({ [selectedSport]: firstBatch.length });
         loadedPrematchState.value = true;
         loadedAllMatches.value = true;
-        if (
-          getAppConfig().lang !== "en" &&
-          Object.values(participantNames).flat().length > 0
-        ) {
-          getTranslate(Object.values(participantNames).flat());
-        }
-        for (const sport of Object.keys(participantNames)) {
-          if (participantNames[sport].length > 0) {
-            void getTeamlogosByArray(sport, participantNames[sport]);
-          }
-        }
       } catch (err) {
         console.error("Error fetching prematch matches:", err);
       } finally {
@@ -347,17 +314,8 @@ export const PreMatchPanel: FunctionComponent = () => {
       const nextBatch = flatList.slice(current, current + 10);
       if (nextBatch.length === 0) return;
 
-      const eventsTemp: Record<
-        number,
-        { region: string; league: string; sport: string }
-      > = Object.fromEntries(
-        nextBatch.map(({ id, region, league, sport }) => [
-          id,
-          { region, league, sport },
-        ]),
-      );
-
-      const missingBatch = nextBatch.filter((x) => !storeState.value[x.id]);
+      const missingBatch = nextBatch;
+      // const missingBatch = nextBatch.filter((x) => !storeState.value[x.id]);
       if (missingBatch.length === 0) {
         setLoadedCount((prev) => ({
           ...prev,
@@ -372,30 +330,7 @@ export const PreMatchPanel: FunctionComponent = () => {
 
       try {
         if (!res) return;
-        const participantNamesBySport: Record<string, string[]> = {};
-        for (const event of res ?? []) {
-          const meta = eventsTemp[event.id];
-          storeEvent({ ...event, ...meta });
-          const sport = meta?.sport ?? "";
-          if (!sport) continue;
-          (event.participants ?? []).forEach((p) => {
-            if (!p?.name) return;
-            if (!participantNamesBySport[sport]) {
-              participantNamesBySport[sport] = [];
-            }
-            participantNamesBySport[sport].push(p.name);
-          });
-        }
-        const allParticipantNames: string[] = [];
-        for (const names of Object.values(participantNamesBySport)) {
-          allParticipantNames.push(...names);
-        }
-        for (const sport of Object.keys(participantNamesBySport)) {
-          const names = participantNamesBySport[sport] ?? [];
-          if (names.length > 0) {
-            void getTeamlogosByArray(sport, names as string[]);
-          }
-        }
+        convertAndStoreEvent(res.data);
         setLoadedCount((prev) => ({
           ...prev,
           [selectedSport]: prev[selectedSport] + nextBatch.length,
@@ -542,6 +477,11 @@ export const PreMatchPanel: FunctionComponent = () => {
           loading={loading}
           isLive={selectedSport === "Popular" ? false : matchView === "live"}
           showPopular={true}
+        />
+        <MarketNavigation
+          options={selectedMarkets}
+          selectedValue={selectedMarketSlug}
+          onSelect={setSelectedMarketSlug}
         />
       </div>
       {loadingMatches && (loadedCount[selectedSport] ?? 0) === 0 ? (

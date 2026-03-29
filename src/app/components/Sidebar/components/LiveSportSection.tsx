@@ -1,24 +1,22 @@
 import { FunctionComponent } from "preact";
-import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
+import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { isMobile } from "@/state/isMobile";
 import { MiniMatch } from "@/app/components/MatchesBoard/components/Match/MiniMatch";
-import { useState, useEffect, useMemo, useRef } from "preact/hooks";
+import { useState, useEffect, useRef } from "preact/hooks";
 import { summarySportsLive } from "@/state/summarySports";
 import { orderConfigState } from "@/state/orderConfigState";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { useTranslate } from "@/shared/i18n/i18n";
-import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
-import { storeState, willBeDeletedEventIds } from "@/state/storeState";
-import { set } from "date-fns";
+import { storeState } from "@/state/storeState";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
-import { computed, useSignal } from "@preact/signals";
+import { computed } from "@preact/signals";
 import { MiniMatchLoader } from "../../Loading";
 import { liveScrollPos } from "@/state/liveScrollPos";
-import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
-import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
+import { getTranslatedText } from "@/helpers/getTranslate";
 import { baseColorTheme } from "@/state/baseColorTheme";
+import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 
 interface LiveSportSectionProps {
   selectedSportName: string;
@@ -39,7 +37,6 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
   const sport = computed(
     () => summarySportsLive.value.data?.[selectedSportName] || {},
   );
-  const selectedMarkets = computed(() => sport.value?.selectedMarkets || []);
   const [expandedRegions, setExpandedRegions] = useState<Set<string>>(
     new Set([]),
   );
@@ -49,20 +46,11 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
   const { regionName, leagueName, eventId } = useRouteParams();
   const [loadingMatches, setLoadingMatches] = useState<boolean>(true);
   const pendingDeleteRef = useRef<number[]>([]);
-
+  const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   // Horizontal tablist scroll controls
   const navRef = useRef<HTMLDivElement>(null);
   const [leftDisabled, setLeftDisabled] = useState(true);
   const [rightDisabled, setRightDisabled] = useState(false);
-
-  // const eventIds = useMemo(() => {
-  //   return Object.values(sport)?.flatMap(
-  //     (region) =>
-  //       Object.values(region || {}).flatMap((league) =>
-  //         Object.values(league || {}).map((match) => match.id),
-  //       ) || [],
-  //   );
-  // }, [sport]);
 
   const updateNavButtons = () => {
     const el = navRef.current;
@@ -99,7 +87,6 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
     }
     (async () => {
       setLoadingMatches(true);
-      const eventsTemp: Record<number, { region: string; league: string }> = {};
       const promises = Object.keys(
         summarySportsLive.value.data?.[selectedSportName] || {},
       ).flatMap((r) => {
@@ -109,7 +96,6 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
           Object.keys(
             summarySportsLive.value?.data?.[selectedSportName]?.[r]?.[l] || {},
           ).map((m) => {
-            eventsTemp[parseInt(m)] = { region: r, league: l };
             return parseInt(m);
           }),
         );
@@ -134,24 +120,12 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
             );
             return;
           }
-          result.value.forEach((event) => {
-            if (event) {
-              storeEvent({
-                ...event,
-                ...eventsTemp[event.id],
-                sport: selectedSportName,
-              });
-              (event.participants ?? []).forEach((p) => {
-                if (p?.name) {
-                  participantNames.push(p.name);
-                }
-              });
-            }
-          });
+          setLoadingMatches(false);
+          convertAndStoreEvent(
+            result.value.data.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0)),
+          );
+          setSelectedMarkets(result.value.marketsMeta);
         });
-        setLoadingMatches(false);
-        getTeamlogosByArray(selectedSportName, participantNames);
-        getTranslate(participantNames);
       } catch (error) {
         console.error("Error fetching live matches:", error);
       } finally {

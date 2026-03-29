@@ -13,6 +13,7 @@ import { storeState } from "@/state/storeState";
 import { tOdd } from "@/types/tEvent";
 import { Signal } from "@preact/signals";
 import { getTranslatedText } from "@/helpers/getTranslate";
+import { getOddName, getOnlyNumber } from "@/helpers/getOnlyNumber";
 
 // type MarketWithTick = MarketType & { __tick?: number };
 
@@ -35,8 +36,7 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
 
   const event = storeState.value[eventId]?.value;
   const market = event?.markets?.[marketId]?.value;
-  const { name, properties } = market || {};
-  const { column } = properties || {};
+  const { name, column } = market || {};
   const oddsIdList = market?.odds?.oddIdList || [];
   // const odds = (oddsIdList as string[])
   //   .map((id) => market?.odds?.[id])
@@ -159,10 +159,10 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
                       eventId: eventId,
                       marketId: marketId,
                       marketName: market?.name || "",
-                      participants: event.participants || [],
+                      participants: event?.participants || [],
                       oddId: odd.id,
-                      oddName: odd.name || "",
-                      startDate: event.startDate || 0,
+                      oddName: getOddName(odd.name) || "",
+                      startDate: event?.startDate || 0,
                       sportSlug: event.sport || "",
                     })
                   }
@@ -174,7 +174,7 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
                         : "group-hover/m:text-black"
                     } mr-2`}
                   >
-                    {odd.name || odd.properties?.o || odd.properties?.e}
+                    {getOddName(odd.name)}
                   </span>
 
                   <div

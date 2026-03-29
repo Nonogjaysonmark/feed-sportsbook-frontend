@@ -18,6 +18,8 @@ import { HorizontalTabs } from "../HorizontalTabs";
 import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import { MarketNavigation } from "../marketNavigation";
 import { MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
+import { tEvent } from "@/types/tEvent";
+import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 
 export const MatchesBoard: FunctionComponent = () => {
   const { t } = useTranslate("markets");
@@ -25,6 +27,7 @@ export const MatchesBoard: FunctionComponent = () => {
   const [, setLocation] = useLocation();
   const [selectedMarketSlug, setSelectedMarketSlug] =
     useState<string>("Winner");
+  const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   // config.value[sportName]?.markets?.[0]?.market || "",
   //   ?.market || "",
   // );
@@ -46,12 +49,6 @@ export const MatchesBoard: FunctionComponent = () => {
   //   );
   // }, [sportName, summarySports.value.config.length]);
 
-  const selectedMarekts = MARKET_NAV_OPTIONS;
-  const marketLabels = {
-    winner: ["W1", "X", "W2"],
-    total: ["OVER", "UNDER"],
-    handicap: ["HOME", "AWAY"],
-  };
   // summarySports.value.config.find((s) => s.sport === sportName)?.markets ||
   // [];
 
@@ -127,28 +124,20 @@ export const MatchesBoard: FunctionComponent = () => {
         ).map((m) => m[0]) || ([] as number[]);
 
       const res = await apiGetMatches(eventIds);
-      const newEvents = res.sort(
-        (a, b) => (a.startDate ?? 0) - (b.startDate ?? 0),
-      );
+      const newEvents = res.data?.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0));
+      console.log("newEvents", newEvents);
+      convertAndStoreEvent(newEvents);
+      setSelectedMarkets(res.marketsMeta);
 
-      const participantNames: string[] = [];
-      newEvents.forEach((event) =>
-        storeEvent({
-          ...event,
-          sport: sportName,
-          region: regionName,
-          league: leagueName,
-        }),
-      );
-      res.forEach((event) => {
-        (event.participants ?? []).forEach((p) => {
-          if (p?.name) {
-            participantNames.push(p.name);
-          }
-        });
-      });
-      getTeamlogosByArray(sportName || "", participantNames);
-      getTranslate(participantNames);
+      // res.forEach((event) => {
+      //   (event.participants ?? []).forEach((p) => {
+      //     if (p?.name) {
+      //       participantNames.push(p.name);
+      //     }
+      //   });
+      // });
+      // getTeamlogosByArray(sportName || "", participantNames);
+      // getTranslate(participantNames);
     } catch (error) {
       console.error("Error fetching matches board:", error);
     }
@@ -264,7 +253,7 @@ export const MatchesBoard: FunctionComponent = () => {
           </Select>
         </div>
         <MarketNavigation
-          options={selectedMarekts}
+          options={selectedMarkets}
           selectedValue={selectedMarketSlug}
           onSelect={setSelectedMarketSlug}
           className="text-[var(--text-notheme-color)]"

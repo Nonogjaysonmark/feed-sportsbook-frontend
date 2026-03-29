@@ -93,55 +93,62 @@ export const Match: FunctionComponent<MatchProps> = ({
 
   useImperativeLiveClock(clockRef, rawTime, showClock);
 
-  const getSelectedMarket = (marketSlug: string): string => {
-    return (
-      markets.find(
-        (m) => {
-          const name = m.name?.toLocaleLowerCase();
-          if (
-            marketSlug === "winner" &&
-            (name === "match result" || name === "match winner")
-          ) {
-            return true;
-          }
+  const getSelectedMarket = useCallback(
+    (marketSlug: string): string => {
+      const marketId = markets.find((m) => m.name === marketSlug)?.id ?? "";
+      if (marketId) return marketId;
+      if (allowAutoSelect) return markets[0]?.id ?? "";
+      return "";
+      // return (
+      //   markets.find(
+      //     (m) => {
+      //       const name = m.name?.toLocaleLowerCase();
+      //       if (
+      //         marketSlug === "winner" &&
+      //         (name === "match result" || name === "match winner")
+      //       ) {
+      //         return true;
+      //       }
 
-          if (
-            marketSlug === "total" &&
-            name.includes("total goals over/under") &&
-            m.properties.column === 2
-          ) {
-            return true;
-          }
+      //       if (
+      //         marketSlug === "total" &&
+      //         name.includes("total goals over/under") &&
+      //         m.column === 2
+      //       ) {
+      //         return true;
+      //       }
 
-          if (
-            marketSlug === "handicap" &&
-            name.includes("handicap") &&
-            !name.includes("3-")
-          ) {
-            return true;
-          }
-          return name.includes(marketSlug || "");
-        },
-        // liveMarkets.value[marketSlug]?.marketInfo.id === m.properties?.id ||
-        // m.name
-        //   ?.toLocaleLowerCase()
-        //   .includes(
-        //     marketSlug === "winner" ? "match result" : marketSlug || "",
-        //   ) ||
-        // m.name
-        //   ?.toLocaleLowerCase()
-        //   .includes(
-        //     marketSlug === "winner" ? "match winner" : marketSlug || "",
-        //   ) ||
-        // (marketSlug === "handicap" &&
-        //   m.name?.toLocaleLowerCase().includes("handicap") &&
-        //   !m.name?.toLocaleLowerCase().includes("3-")),
-      )?.id ||
-      // markets?.[0]?.id ||
-      (allowAutoSelect ? markets?.[0]?.id : "") ||
-      ""
-    );
-  };
+      //       if (
+      //         marketSlug === "handicap" &&
+      //         name.includes("handicap") &&
+      //         !name.includes("3-")
+      //       ) {
+      //         return true;
+      //       }
+      //       return name.includes(marketSlug || "");
+      //     },
+      //     // liveMarkets.value[marketSlug]?.marketInfo.id === m.properties?.id ||
+      //     // m.name
+      //     //   ?.toLocaleLowerCase()
+      //     //   .includes(
+      //     //     marketSlug === "winner" ? "match result" : marketSlug || "",
+      //     //   ) ||
+      //     // m.name
+      //     //   ?.toLocaleLowerCase()
+      //     //   .includes(
+      //     //     marketSlug === "winner" ? "match winner" : marketSlug || "",
+      //     //   ) ||
+      //     // (marketSlug === "handicap" &&
+      //     //   m.name?.toLocaleLowerCase().includes("handicap") &&
+      //     //   !m.name?.toLocaleLowerCase().includes("3-")),
+      //   )?.id ||
+      //   // markets?.[0]?.id ||
+      //   (allowAutoSelect ? markets?.[0]?.id : "") ||
+      //   ""
+      // );
+    },
+    [markets, allowAutoSelect],
+  );
 
   // Get winner market (usually the first market)
   const selectedMarket = getSelectedMarket(

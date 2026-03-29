@@ -1,4 +1,4 @@
-                     import { FunctionComponent } from "preact";
+import { FunctionComponent } from "preact";
 import {
   useState,
   useRef,
@@ -126,15 +126,14 @@ export const MarketsBoard: FunctionComponent = () => {
 
   const sortMarketsBySort = (
     markets: tMarketModel[] | undefined,
-  ): tMarketModel[] =>
-    (markets ?? []).sort((a, b) => a.properties?.sort - b.properties?.sort);
+  ): tMarketModel[] => (markets ?? []).sort((a, b) => a.sort - b.sort);
 
   const sortMarketsByGroup = (
     grouped: Record<number, tMarketModel[]> | undefined,
   ): void => {
     if (!grouped) return;
     (Object.values(grouped) as tMarketModel[][]).forEach((arr) =>
-      arr.sort((a, b) => a.properties?.sort - b.properties?.sort),
+      arr.sort((a, b) => a.sort - b.sort),
     );
   };
 
@@ -202,7 +201,7 @@ export const MarketsBoard: FunctionComponent = () => {
     const newMarketsByGroup = markets?.reduce(
       (acc: Record<number, tMarketModel[]>, market: tMarketModel) => {
         if (!market) return acc;
-        const groupId = market?.properties?.groups?.[0] || 0;
+        const groupId = market?.groups?.[0] || 0;
         if (!acc[groupId]) {
           acc[groupId] = [];
         }
