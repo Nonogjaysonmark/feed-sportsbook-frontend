@@ -11,10 +11,7 @@ import { LiveCalendarEventComponent } from "@/app/pages/LiveCalendar/components/
 import { LiveCalendarLoader } from "@/app/pages/LiveCalendar/components/LiveCalendarLoader";
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
-import {
-  apiGetUpcomingMatches,
-  tGetUpcomingEventIdsResponse,
-} from "@/api/special-matches/apiGetUpcomingMatches";
+import { apiGetUpcomingMatches } from "@/api/special-matches/apiGetUpcomingMatches";
 import { tBasicEvent } from "@/types/tBasicEvent";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { apiGetSports } from "@/api/entities/apiGetSports";

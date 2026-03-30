@@ -1,19 +1,20 @@
 /** @jsxImportSource preact */
 import { FunctionComponent } from "preact";
-import { useState, useEffect, useRef, useMemo } from "preact/hooks";
-import { useLocation } from "wouter-preact";
-import { showSearchState } from "@/state/showSearchState";
 import {
-  searchSummarySports,
-  SearchMatchItem,
-  SearchSummaryResult,
-} from "@/helpers/searchSummarySports";
+  useState,
+  useEffect,
+  useRef,
+  useMemo,
+  useCallback,
+} from "preact/hooks";
+import { useLocation } from "wouter-preact";
+import debounce from "lodash.debounce";
+import { showSearchState } from "@/state/showSearchState";
 import {
   baseUrl,
   BASE_ASSET_PUBLIC_URL,
   getAppConfig,
 } from "@/shared/config/appConfig";
-import { isMobile } from "@/state/isMobile";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import "@shoelace-style/shoelace/dist/components/dialog/dialog.js";
 import "./style.css";
@@ -21,80 +22,131 @@ import { isOpenedMyBet } from "@/state/betState";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { PopularMatches } from "../Specials/PopularMatches";
 import { isOpenedSidebar } from "@/state/isOpenedSidebar";
+import { apiSearchEvents, tSearchEvent } from "@/api/apiSearchEvents";
 
-const INITIAL_RESULTS_COUNT = 10;
-const STEP_VIEW_MORE = 10;
+const PAGE_SIZE = 10;
 
-function formatEventDate(ts?: number): string {
-  if (ts == null) return "";
-  const d = new Date(ts);
-  return d.toLocaleDateString("en-US", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+function formatDate(ts: number): string {
+  const date = new Date(ts);
+  const day = date.getDate().toString().padStart(2, "0");
+  const month = (date.getMonth() + 1).toString().padStart(2, "0");
+  const year = date.getFullYear();
+  return `${day}.${month}.${year}`;
+}
+
+function formatTime(ts: number): string {
+  const date = new Date(ts);
+  const hours = date.getHours().toString().padStart(2, "0");
+  const minutes = date.getMinutes().toString().padStart(2, "0");
+  return `${hours}:${minutes}`;
 }
 
 export const Search: FunctionComponent = () => {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [searchResults, setSearchResults] =
-    useState<SearchSummaryResult | null>(null);
-  const [hasSearched, setHasSearched] = useState<boolean>(false);
-  const [visibleCount, setVisibleCount] = useState<number>(
-    INITIAL_RESULTS_COUNT,
-  );
+  const [searchResults, setSearchResults] = useState<tSearchEvent[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
+  const [hasMore, setHasMore] = useState<boolean>(false);
   const [selectedSport, setSelectedSport] = useState<string>("All");
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<any>(null);
+  const searchRequestIdRef = useRef(0);
+
+  const debouncedSearchRef = useRef(
+    debounce(async (query: string) => {
+      const q = query.trim();
+      if (q.length <= 2) {
+        setSearchResults([]);
+        setHasMore(false);
+        setLoading(false);
+        return;
+      }
+      const requestId = ++searchRequestIdRef.current;
+      setLoading(true);
+      try {
+        const results = await apiSearchEvents({
+          q,
+          limit: PAGE_SIZE,
+          offset: 0,
+        });
+        if (requestId !== searchRequestIdRef.current) return;
+        setSearchResults(results);
+        setHasMore(results.length === PAGE_SIZE);
+        setSelectedSport("All");
+      } catch (error) {
+        if (requestId !== searchRequestIdRef.current) return;
+        console.error("Error searching events:", error);
+        setSearchResults([]);
+        setHasMore(false);
+      } finally {
+        if (requestId === searchRequestIdRef.current) {
+          setLoading(false);
+        }
+      }
+    }, 300),
+  );
+
   useEffect(() => {
     if (showSearchState.value) {
       setTimeout(() => inputRef.current?.focus(), 100);
     } else {
       setSearchQuery("");
-      setSearchResults(null);
-      setHasSearched(false);
-      setVisibleCount(INITIAL_RESULTS_COUNT);
+      setSearchResults([]);
+      setHasMore(false);
+      setLoading(false);
+      setSelectedSport("All");
+      searchRequestIdRef.current += 1;
+      debouncedSearchRef.current.cancel();
     }
   }, [showSearchState.value]);
 
-  const handleSearch = (query: string) => {
-    if (!query.trim()) {
-      setSearchResults(null);
-      setHasSearched(false);
-      return;
-    }
-    setHasSearched(true);
-    const result = searchSummarySports(query);
-    setSearchResults(result);
-    setVisibleCount(INITIAL_RESULTS_COUNT);
-    setSelectedSport("All");
-  };
+  useEffect(() => {
+    debouncedSearchRef.current(searchQuery);
+    return () => {
+      debouncedSearchRef.current.cancel();
+    };
+  }, [searchQuery]);
 
-  const handleKeyPress = (e: KeyboardEvent) => {
-    if (e.key === "Enter") {
-      handleSearch(searchQuery);
-    }
-  };
+  const isQueryActive = searchQuery.trim().length > 2;
 
   const listMatches = useMemo(() => {
-    if (!searchResults) return [];
-    if (selectedSport === "All") return searchResults.matches;
-    return searchResults.matches.filter((m) => m.sport === selectedSport);
+    if (!searchResults.length) return [];
+    if (selectedSport === "All") return searchResults;
+    return searchResults.filter((m) => m.sport?.name === selectedSport);
   }, [searchResults, selectedSport]);
 
-  const visibleMatches = useMemo(
-    () => listMatches.slice(0, visibleCount),
-    [listMatches, visibleCount],
-  );
-  const hasMore = listMatches.length > visibleCount;
   const sportFilterList = useMemo(() => {
-    if (!searchResults?.sports.length) return [];
-    return ["All", ...[...searchResults.sports].sort()];
+    if (!searchResults.length) return [];
+    const sports = new Set<string>();
+    searchResults.forEach((r) => {
+      if (r.sport?.name) sports.add(r.sport.name);
+    });
+    return ["All", ...[...sports].sort()];
   }, [searchResults]);
+
+  const handleViewMore = useCallback(async () => {
+    const q = searchQuery.trim();
+    if (q.length <= 2 || !hasMore || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const next = await apiSearchEvents({
+        q,
+        limit: PAGE_SIZE,
+        offset: searchResults.length,
+      });
+      if (next.length === 0) {
+        setHasMore(false);
+        return;
+      }
+      setSearchResults((prev) => [...prev, ...next]);
+      setHasMore(next.length === PAGE_SIZE);
+    } catch (error) {
+      console.error("Error loading more search results:", error);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [searchQuery, hasMore, loadingMore, searchResults.length]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -125,18 +177,17 @@ export const Search: FunctionComponent = () => {
 
   useEffect(() => {
     if (getAppConfig().lang === "en") return;
-    if (!listMatches.length && !searchResults?.sports?.length) return;
+    if (!listMatches.length) return;
     const sourceTexts = new Set<string>();
-    if (searchResults?.sports?.length) {
-      searchResults.sports.forEach((s) => sourceTexts.add(s));
-    }
     listMatches.forEach((m) => {
-      if (m.sport) sourceTexts.add(m.sport);
-      if (m.league) sourceTexts.add(m.league);
-      if (m.participants) m.participants.forEach((p) => sourceTexts.add(p));
+      if (m.sport?.name) sourceTexts.add(m.sport.name);
+      if (m.league?.name) sourceTexts.add(m.league.name);
+      m.participants?.forEach((p) => {
+        if (p?.name) sourceTexts.add(p.name);
+      });
     });
     if (sourceTexts.size) getTranslate([...sourceTexts]);
-  }, [listMatches, searchResults, getTranslate, getAppConfig().lang]);
+  }, [listMatches, getAppConfig().lang]);
 
   return (
     <>
@@ -149,7 +200,6 @@ export const Search: FunctionComponent = () => {
         className="searchDialog mx-auto my-auto rounded-[24px] pb-4 flex flex-col"
       >
         <div className="flex flex-col gap-4 flex-1 overflow-hidden text-[var(--text-basic-color)]">
-          {/* Search Bar */}
           <div className="flex searchBar items-center w-full gap-2">
             <div className="flex items-center w-full border border-[var(--border-color)] rounded-full py-2 bg-[var(--sub-element-color)] px-4">
               <img
@@ -164,20 +214,18 @@ export const Search: FunctionComponent = () => {
                 onInput={(e) =>
                   setSearchQuery((e.target as HTMLInputElement).value)
                 }
-                onKeyPress={handleKeyPress}
                 className="flex-1 w-full border-none text-[var(--text-basic-color)] bg-[var(--sub-element-color)] outline-none text-[14px]"
                 placeholder="Search matches, leagues, sports, region..."
               />
             </div>
-            {/* <ModalClose /> */}
           </div>
 
-          {/* Sport filter (when searched) */}
-          {hasSearched && sportFilterList.length > 0 && (
+          {isQueryActive && sportFilterList.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap">
               {sportFilterList.map((sport) => (
                 <button
                   key={sport}
+                  type="button"
                   onClick={() => setSelectedSport(sport)}
                   className={`px-3 py-1.5 rounded-full text-[14px] font-medium transition-all ${
                     selectedSport === sport
@@ -192,82 +240,78 @@ export const Search: FunctionComponent = () => {
           )}
 
           <div className="flex-1 overflow-y-auto min-h-0 scrollbar-none">
-            {!hasSearched ? (
-              // <div className="flex justify-center py-8 text-gray-500 text-[14px]">
-              //   {/* Type to search matches, leagues, sports, region */}
-              //   <PopularMatches />
-              // </div>
+            {!isQueryActive ? (
               <PopularMatches />
+            ) : loading ? (
+              <div className="flex justify-center py-8 text-[14px] text-[var(--text-sub-color)]">
+                Searching…
+              </div>
             ) : listMatches.length === 0 ? (
               <div className="flex justify-center py-8 text-center text-gray-500">
-                <p className="text-[16px]">No results found</p>
-                <p className="text-[14px] mt-2">Try a different search term</p>
+                <p>No results found for "{searchQuery}" &nbsp;</p>
+                <p> Try a different search term</p>
               </div>
             ) : (
               <div className="flex w-full flex-col gap-1">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-[16px] font-semibold">
                     Results: {listMatches.length}
+                    {selectedSport !== "All" &&
+                    searchResults.length !== listMatches.length
+                      ? ` (of ${searchResults.length})`
+                      : ""}
                   </h3>
                 </div>
-                {visibleMatches.map((m: SearchMatchItem) => {
-                  return (
-                    <button
-                      key={`${m.eventId}-${m.sport}-${m.league}`}
-                      type="button"
-                      onClick={(e) => {
-                        linkButtonOnClick(
-                          e,
-                          `/event-view/pre-match/${m.sport}/${m.region}/${m.league}/${m.eventId}`,
-                          setLocation,
-                        );
-                        showSearchState.value = false;
-                        dialogRef.current?.hide();
-                        isOpenedMyBet.value = false;
-                        isOpenedSidebar.value = false;
+                {listMatches.map((m) => (
+                  <button
+                    key={`${m.eventId}-${m.sportSlug}-${m.leagueSlug}`}
+                    type="button"
+                    onClick={(e) => {
+                      linkButtonOnClick(
+                        e,
+                        `/event-view/pre-match/${m.sportSlug}/${m.regionSlug}/${m.leagueSlug}/${m.eventId}`,
+                        setLocation,
+                      );
+                      showSearchState.value = false;
+                      dialogRef.current?.hide();
+                      isOpenedMyBet.value = false;
+                      isOpenedSidebar.value = false;
+                    }}
+                    className="flex items-start gap-2 w-full text-left rounded-lg p-3 hover:bg-[var(--highlight-background)] border border-[var(--border-color)] bg-[var(--sub-element-secondary)] transition-colors"
+                  >
+                    <img
+                      src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${m.sportSlug}.png`}
+                      alt=""
+                      className="w-5 h-5 object-contain flex-shrink-0 mt-0.5 brightness-0 invert"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = "none";
                       }}
-                      className="flex items-start gap-2 w-full text-left rounded-lg p-3 hover:bg-[var(--highlight-background)] border border-[var(--border-color)] bg-[var(--sub-element-secondary)] transition-colors"
-                    >
-                      <img
-                        src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${m.sport}.png`}
-                        alt=""
-                        className="w-5 h-5 object-contain flex-shrink-0 mt-0.5 brightness-0 invert"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = "none";
-                        }}
-                      />
-                      <div className="flex flex-col min-w-0 flex-1">
-                        <span className="text-[14px] font-medium text-[var(--text-basic-color)] truncate">
-                          {m.participants ? (
-                            <>
-                              {m.participants
-                                .map((p) => getTranslatedText(p))
-                                .join(" - ")}{" "}
-                              | {getTranslatedText(m.league || "")}
-                            </>
-                          ) : (
-                            getTranslatedText(m.league || "")
-                          )}
-                        </span>
-                        {m.startDate != null && (
-                          <span className="text-[12px] text-[var(--text-sub-color)] mt-0.5">
-                            {formatEventDate(m.startDate)}
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
+                    />
+                    <div className="flex flex-col min-w-0 flex-1">
+                      <span className="text-[12px] text-[var(--text-sub-color)] truncate">
+                        {getTranslatedText(m.league?.name ?? "")}
+                      </span>
+                      <span className="text-[14px] font-medium text-[var(--text-basic-color)] truncate mt-0.5">
+                        {m.participants?.[0] && m.participants?.[1]
+                          ? `${getTranslatedText(m.participants[0].name ?? "")} - ${getTranslatedText(m.participants[1].name ?? "")}`
+                          : getTranslatedText(m.properties?.eventName ?? "")}
+                      </span>
+                      <span className="text-[12px] text-[var(--text-sub-color)] mt-0.5">
+                        {formatDate(m.startDate)}, {formatTime(m.startDate)}
+                      </span>
+                    </div>
+                  </button>
+                ))}
                 {hasMore && (
                   <div className="flex justify-center pt-2 pb-2">
                     <button
                       type="button"
-                      onClick={() => setVisibleCount((c) => c + STEP_VIEW_MORE)}
-                      className="text-[14px] font-medium text-[var(--text-basic-color)] hover:text-[var(--text-primary-color)]"
+                      disabled={loadingMore}
+                      onClick={() => void handleViewMore()}
+                      className="text-[14px] font-medium text-[var(--text-basic-color)] hover:text-[var(--text-primary-color)] disabled:opacity-50"
                     >
-                      View more...
+                      {loadingMore ? "Loading…" : "View more…"}
                     </button>
-                    s
                   </div>
                 )}
               </div>

@@ -5,6 +5,10 @@ import {
   Participant,
   Live,
   Market,
+  ScoreBoard,
+  Clock,
+  LiveStats,
+  LiveStatus,
 } from "@/shared/utils/types";
 import { instance } from "./instance";
 import qs from "qs";
@@ -46,6 +50,9 @@ export type responseEvent = [
   responseMarkets[] | null, // markets
   string | null, // status
   number | null, // startDate
+  ScoreBoard | null, // scoreBoard
+  Clock | null, // clock
+  LiveStatus | null, // status
 ];
 
 export type MatchesResponse = {

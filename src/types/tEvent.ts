@@ -34,7 +34,7 @@ export type tEvent = {
   participants: tParticipant[];
   sportRadarId: number;
   outright: boolean;
-  live?: Live[] | {}[];
+  live?: Live | undefined;
   markets: tMarket[];
 };
 

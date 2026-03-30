@@ -83,7 +83,7 @@ export const Match: FunctionComponent<MatchProps> = ({
     live?.clock?.clock_seconds ||
     normalizeScoreboard?.clock?.seconds ||
     null;
-
+  console.log("match rawTime", rawTime, live);
   const showClock =
     event?.status !== "Finished" &&
     event?.status !== "Coverage lost" &&
@@ -152,7 +152,7 @@ export const Match: FunctionComponent<MatchProps> = ({
 
   // Get winner market (usually the first market)
   const selectedMarket = getSelectedMarket(
-    (marketSlug || "match-result" || "winner").toLowerCase(),
+    marketSlug || "match-result" || "winner",
   );
 
   const [compact, setCompact] = useState<number>();
@@ -246,7 +246,7 @@ export const Match: FunctionComponent<MatchProps> = ({
 
   const eventPath = `/event-view/${isLive ? "live" : "pre-match"}/${event?.sport}/${event?.region}/${event?.league}/${event?.id}`;
 
-  if (!event) return null;
+  if (!event || !selectedMarket) return null;
 
   return (
     <div

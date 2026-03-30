@@ -4,6 +4,13 @@ import { MatchesResponse, responseEvent } from "@/api/apiGetMatches";
 import { getTeamlogosByArray } from "./getTeamlogos";
 import { getAppConfig } from "@/shared/config/appConfig";
 import { getTranslate } from "./getTranslate";
+import {
+  Clock,
+  LiveStatus,
+  Live,
+  ScoreBoard,
+  JerseyColors,
+} from "@/shared/utils/types";
 
 export const convertAndStoreEvent = (res: responseEvent[] | null) => {
   const participantNames: Record<string, string[]> = {};
@@ -18,6 +25,9 @@ export const convertAndStoreEvent = (res: responseEvent[] | null) => {
     markets,
     status,
     startDate,
+    scoreBoard,
+    clock,
+    liveStatus,
   ] of res ?? []) {
     const participantsTemp: tParticipant[] = [];
     for (const [name, home] of participants ?? []) {
@@ -66,6 +76,16 @@ export const convertAndStoreEvent = (res: responseEvent[] | null) => {
         odds: oddsTemp ?? [],
       });
     }
+    const liveTemp: Live | undefined = {
+      scoreBoard: scoreBoard as ScoreBoard,
+      clock: clock as Clock,
+      status: liveStatus as LiveStatus,
+      stats: null,
+      timeline: [],
+      jerseyColors: {} as JerseyColors,
+      incidents: [],
+    } as Live;
+
     storeEvent({
       id: id ?? 0,
       sport: sport ?? "",
@@ -77,7 +97,9 @@ export const convertAndStoreEvent = (res: responseEvent[] | null) => {
       markets: marketsTemp ?? [],
       status: status ?? "",
       startDate: startDate ?? 0,
+      live: liveTemp ? liveTemp : undefined,
     });
+    console.log(liveTemp);
     (participantsTemp ?? []).forEach((p) => {
       if (p?.name) {
         if (!participantNames[sport]) {

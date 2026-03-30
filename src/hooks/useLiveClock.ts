@@ -34,7 +34,6 @@ export function useImperativeLiveClock(
   const intervalRef = useRef<number | null>(null);
   const secsRef = useRef<number | null>(null);
   const { eventId } = useRouteParams();
-  if (eventId) console.log("eventId", eventId, rawTime, enabled, ref);
 
   useEffect(() => {
     const el = ref.current;

@@ -41,11 +41,12 @@ type tSearchEventResponse = tSearchEvent[];
 type tParam = {
   q?: string;
   limit?: number;
+  offset?: number;
 };
 
 export const apiSearchEvents = async (params: tParam) => {
   const response = await instance.get<tSearchEventResponse>(
-    `/cybet/matches/search?${qs.stringify(params)}`,
+    `/cybet/matches/search-keyword?${qs.stringify(params)}`,
   );
   return response.data;
 };

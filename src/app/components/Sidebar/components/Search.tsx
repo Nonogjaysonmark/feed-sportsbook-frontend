@@ -20,7 +20,11 @@ export const Search: FunctionComponent = () => {
   const debouncedSearchRef = useRef(
     debounce(async (query: string) => {
       if (query.length > 2) {
-        const results = await apiSearchEvents({ q: query, limit: 10 });
+        const results = await apiSearchEvents({
+          q: query,
+          limit: 10,
+          offset: 0,
+        });
         setSearchResults(results);
         setShowSearchResults(results.length > 0);
       } else {

@@ -6,14 +6,14 @@ import {
 
 declare global {
   interface Window {
-    SportsbookDatabetrix?: {
+    SportsbookOdds88?: {
       init: (options: SportsbookInitOptions) => SportsbookInstance;
     };
   }
 }
 
 if (typeof window !== "undefined") {
-  window.SportsbookDatabetrix = {
+  window.SportsbookOdds88 = {
     init: initSportsbookApp,
   };
 }

@@ -110,7 +110,6 @@ export const OpenBets: FunctionComponent = () => {
           }
         }
       }
-      console.log("sourceTexts", sourceTexts);
       if (sourceTexts.size) getTranslate([...sourceTexts]);
     }
   }, [betHistoryState.value]);

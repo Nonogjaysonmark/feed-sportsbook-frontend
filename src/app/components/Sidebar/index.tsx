@@ -22,6 +22,7 @@ import { getTranslate } from "@/helpers/getTranslate";
 import { orderConfigState } from "@/state/orderConfigState";
 import { useOrderConfig } from "@/hooks/useOrderConfig";
 import { loadedSportsbookState } from "@/state/loadedSportsbookState";
+import { apiGetOutright } from "@/api/sidebar/apiGetOutright";
 
 export const Sidebar: FunctionComponent = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -60,20 +61,18 @@ export const Sidebar: FunctionComponent = () => {
       if (loadedSidebarState.value) return;
       try {
         setLoading(true);
-        const [res1, res2, configRes] = await Promise.all([
+        const [res1, res2, res3, configRes] = await Promise.all([
           apiGetPrematchSidebar(),
           apiGetLiveSidebar(),
+          apiGetOutright(),
           apiGetOrderConfigration(),
         ]);
         summarySports.value = res1;
         summarySports.value = { ...summarySports.value };
         summarySportsLive.value = res2;
         summarySportsLive.value = { ...summarySportsLive.value };
+        outRightSummarySports.value = res3;
         orderConfigState.value = configRes;
-        console.log("summarySports", summarySports.value);
-        console.log("summarySportsLive", summarySportsLive.value);
-        console.log("configRes", configRes);
-        console.log("outRightSummarySports", outRightSummarySports.value);
         setLoading(false);
         useOrderConfig({
           includeRegionPlaceholders: true,

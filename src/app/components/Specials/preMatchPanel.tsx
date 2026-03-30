@@ -37,13 +37,13 @@ export const PreMatchPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
   const { t } = useTranslate("navigation");
 
-  const [selectedSport, setSelectedSport] = useState<string>("Soccer");
+  const [selectedSport, setSelectedSport] = useState<string>("Popular");
   /** upcoming = prematch (current behavior); live = in-play from summarySportsLive */
   const [matchView, setMatchView] = useState<"upcoming" | "live" | "">("");
 
   const [loadingMatches, setLoadingMatches] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
-  const [selectedMarketSlug, setSelectedMarketSlug] =
+  const [selectedMarketName, setselectedMarketName] =
     useState<string>("Winner");
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   const [sportsData, setSportsData] = useState<
@@ -480,8 +480,8 @@ export const PreMatchPanel: FunctionComponent = () => {
         />
         <MarketNavigation
           options={selectedMarkets}
-          selectedValue={selectedMarketSlug}
-          onSelect={setSelectedMarketSlug}
+          selectedValue={selectedMarketName}
+          onSelect={setselectedMarketName}
         />
       </div>
       {loadingMatches && (loadedCount[selectedSport] ?? 0) === 0 ? (
@@ -490,8 +490,8 @@ export const PreMatchPanel: FunctionComponent = () => {
         <>
           {/* <MarketNavigation
             options={selectedMarekts}
-            selectedValue={selectedMarketSlug}
-            onSelect={setSelectedMarketSlug}
+            selectedValue={selectedMarketName}
+            onSelect={setselectedMarketName}
           /> */}
           <div className="flex flex-col mt-1 rounded-[4px]">
             <>
@@ -515,7 +515,7 @@ export const PreMatchPanel: FunctionComponent = () => {
                             return (
                               <div
                                 // key={event.id}
-                                className="flex rounded-[8px] mt-1 overflow-hidden border border-white/10"
+                                className="flex rounded-[8px] overflow-hidden "
                                 style={{
                                   order:
                                     selectedSport === "Popular"
@@ -534,13 +534,12 @@ export const PreMatchPanel: FunctionComponent = () => {
                                         : 999,
                                 }}
                               >
-                                {(() => {})()}
                                 <Match
                                   key={`${event.id}-${region}-${league}`}
                                   eventId={event.id}
-                                  marketSlug={selectedMarketSlug}
+                                  marketSlug={selectedMarketName}
                                   // isLive={true}
-                                  allowAutoSelect={true}
+                                  // allowAutoSelect={true}
                                 />
                               </div>
                             );

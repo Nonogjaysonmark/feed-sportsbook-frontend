@@ -319,6 +319,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                                       key={event}
                                       eventId={parseInt(event)}
                                       marketSlug={selectedMarketSlug}
+                                      allowAutoSelect={true}
                                       // isLive={true}
                                     />
                                   ))}

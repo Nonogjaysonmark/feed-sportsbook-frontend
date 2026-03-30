@@ -19,8 +19,10 @@ export const MarketNavigation: FunctionComponent<MarketNavigationProps> = ({
   className,
 }) => {
   // getTranslate(options.map((option) => option.label));
-  console.log("options", options, !!options);
-  options = options.length > 0 ? options : MARKET_NAMES;
+  options = options?.length > 0 ? options : MARKET_NAMES;
+  useEffect(() => {
+    onSelect(options[0]);
+  }, [options]);
 
   return (
     <div className={`flex w-full text-[var(--text-basic-color)] ${className}`}>

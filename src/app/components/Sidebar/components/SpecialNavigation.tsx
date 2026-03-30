@@ -201,7 +201,7 @@ export const SpecialNavigation: FunctionComponent<
                                 return null;
                               return (
                                 <div
-                                  key={league}
+                                  key={`special-${sport}-${region}-${league}`}
                                   onClick={(e) => {
                                     LinkButtonOnClick(
                                       e,

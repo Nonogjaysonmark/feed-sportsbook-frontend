@@ -4,8 +4,6 @@ import type {
   SportsbookInstance,
 } from "@/core/sportsbookInit";
 import { initThemeColors } from "./core/theme";
-import { loadedSportsbookState } from "./state/loadedSportsbookState";
-import { effect } from "@preact/signals";
 
 // Export SDK
 export { initSportsbookApp };

@@ -125,7 +125,6 @@ export const MatchesBoard: FunctionComponent = () => {
 
       const res = await apiGetMatches(eventIds);
       const newEvents = res.data?.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0));
-      console.log("newEvents", newEvents);
       convertAndStoreEvent(newEvents);
       setSelectedMarkets(res.marketsMeta);
 

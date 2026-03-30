@@ -34,6 +34,7 @@ import { Switch } from "@/app/components/Switch";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { getTeamlogo, getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import { baseColorTheme } from "@/state/baseColorTheme";
+import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 
 interface markteGroupType {
   id: number;
@@ -152,13 +153,7 @@ export const MarketsBoard: FunctionComponent = () => {
     try {
       if (!eventId) return;
       const res = await apiGetMatchData(parseInt(eventId));
-
-      storeEvent({
-        ...res,
-        sport: sportName as string,
-        region: regionName as string,
-        league: leagueName as string,
-      });
+      convertAndStoreEvent([res]);
 
       if (pageName === "live") {
         stateScoreBoardId.value = res.sportRadarId?.toString() || "";

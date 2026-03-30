@@ -31,7 +31,7 @@ export type tCounts = {
 
 export const apiGetPrematchSidebar = async () => {
   const response = await instance.get<{ data: tSportResponse }>(
-    `/cybet/matches/PING-SIDEBAR?type=2`,
+    `/cybet/matches/PING-SIDEBAR-NO-OUTRIGHT?type=2`,
   );
 
   // const config = [...response.data.config].sort((a, b) => a.order - b.order);
@@ -73,16 +73,16 @@ export const apiGetPrematchSidebar = async () => {
         }
 
         // remove outrights (same as you already do)
-        for (const eventIdStr of leagueObj) {
-          const id = eventIdStr[0];
-          const ev = eventIdStr[1];
-          if (ev) {
-            outrights[sport] ??= {};
-            outrights[sport][region] ??= {};
-            outrights[sport][region][league] ??= [];
-            outrights[sport][region][league].push([id, ev]);
-          }
-        }
+        // for (const eventIdStr of leagueObj) {
+        //   const id = eventIdStr[0];
+        //   const ev = eventIdStr[1];
+        //   if (ev) {
+        //     outrights[sport] ??= {};
+        //     outrights[sport][region] ??= {};
+        //     outrights[sport][region][league] ??= [];
+        //     outrights[sport][region][league].push([id, ev]);
+        //   }
+        // }
 
         if (isEmpty(leagueObj)) {
           delete regionObj[league];

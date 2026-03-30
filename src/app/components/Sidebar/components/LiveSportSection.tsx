@@ -93,23 +93,18 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
         const eventIds = Object.keys(
           summarySportsLive.value.data?.[selectedSportName]?.[r] || {},
         ).flatMap((l) =>
-          Object.keys(
+          Object.values(
             summarySportsLive.value?.data?.[selectedSportName]?.[r]?.[l] || {},
-          ).map((m) => {
-            return parseInt(m);
-          }),
+          ).map((m) => m[0] as number),
         );
         pendingDeleteRef.current.push(...eventIds);
         if (eventIds.length === 0) {
-          // setLoadingMatches(false);
           return [];
         }
-        const res = apiGetMatches(eventIds);
-        return res;
+        return apiGetMatches(eventIds);
       });
 
       try {
-        const participantNames: string[] = [];
         setLoadingMatches(true);
         const results = await Promise.allSettled(promises);
         results.forEach((result) => {
@@ -120,11 +115,10 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
             );
             return;
           }
-          setLoadingMatches(false);
-          convertAndStoreEvent(
-            result.value.data.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0)),
-          );
-          setSelectedMarkets(result.value.marketsMeta);
+          const res = result.value;
+          const newEvents = res.data?.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0));
+          convertAndStoreEvent(newEvents);
+          setSelectedMarkets(res.marketsMeta);
         });
       } catch (error) {
         console.error("Error fetching live matches:", error);

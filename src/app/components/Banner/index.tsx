@@ -79,7 +79,10 @@ export const EmblaBanner = () => {
   const [events, setEvents] = useState<number[]>([]);
   const [, setLocation] = useLocation();
   const baseTheme = baseColorTheme.value;
-
+  const popularMatches = popularMatchesState.value as Record<
+    string,
+    Record<string, Record<string, number[]>>
+  >;
   useEffect(() => {
     if (!viewportRef.current) return;
 
@@ -119,13 +122,11 @@ export const EmblaBanner = () => {
   // Get winner market (usually the first market)
 
   useEffect(() => {
-    const state = popularMatchesState.value;
-
     const allIds: number[] = [];
-    for (const sport of Object.keys(state)) {
-      for (const region of Object.keys(state[sport] ?? {})) {
-        for (const league of Object.keys(state[sport][region] ?? {})) {
-          allIds.push(...(state[sport][region][league] ?? []));
+    for (const sport of Object.keys(popularMatches)) {
+      for (const region of Object.keys(popularMatches[sport] ?? {})) {
+        for (const league of Object.keys(popularMatches[sport][region] ?? {})) {
+          allIds.push(...(popularMatches[sport][region][league] ?? []));
         }
       }
     }
@@ -136,13 +137,7 @@ export const EmblaBanner = () => {
           Object.keys(storeState.value[id]?.value?.markets || {}).length > 0,
       ),
     );
-  }, [
-    Object.keys(popularMatchesState.value || {}).length,
-    Object.keys(storeState.value || {}).length,
-    popularMatchesState.value,
-    storeState.value,
-    loadedMatchesState.value,
-  ]);
+  }, [popularMatches, storeState.value, loadedMatchesState.value]);
 
   return (
     <div class="embla">
