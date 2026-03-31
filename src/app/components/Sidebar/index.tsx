@@ -72,6 +72,8 @@ export const Sidebar: FunctionComponent = () => {
         summarySportsLive.value = res2;
         summarySportsLive.value = { ...summarySportsLive.value };
         outRightSummarySports.value = res3;
+        console.log("res3", res3);
+        outRightSummarySports.value = { ...outRightSummarySports.value };
         orderConfigState.value = configRes;
         setLoading(false);
         useOrderConfig({

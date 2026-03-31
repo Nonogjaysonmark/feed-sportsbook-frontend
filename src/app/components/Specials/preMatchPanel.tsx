@@ -95,36 +95,36 @@ export const PreMatchPanel: FunctionComponent = () => {
           }
         }
       }
-      if (matchView === "live") {
-        console.log(`====live`, list);
-        for (const item of list) {
-          console.log(
-            `====summarySportsLive.value.data?.[${item.sport}]?.[${item.region}]?.[${item.league}]?.[${item.id}]`,
-            summarySportsLive.value.data?.[item.sport]?.[item.region]?.[
-              item.league
-            ],
-          );
-        }
-        const filteredList = list.filter(
-          (item) =>
-            !!summarySportsLive.value.data?.[item.sport]?.[item.region]?.[
-              item.league
-            ]?.[item.id],
-        );
-        console.log(`====filteredList`, filteredList);
-        return filteredList;
-      }
-      if (matchView === "upcoming") {
-        console.log(`====upcoming`, list);
-        const filteredList = list.filter(
-          (item) =>
-            !!summarySports.value.data?.[item.sport]?.[item.region]?.[
-              item.league
-            ]?.[item.id],
-        );
-        console.log(`====filteredList`, filteredList);
-        return filteredList;
-      }
+      // if (matchView === "live") {
+      //   console.log(`====live`, list);
+      //   for (const item of list) {
+      //     console.log(
+      //       `====summarySportsLive.value.data?.[${item.sport}]?.[${item.region}]?.[${item.league}]?.[${item.id}]`,
+      //       summarySportsLive.value.data?.[item.sport]?.[item.region]?.[
+      //         item.league
+      //       ],
+      //     );
+      //   }
+      //   const filteredList = list.filter(
+      //     (item) =>
+      //       !!summarySportsLive.value.data?.[item.sport]?.[item.region]?.[
+      //         item.league
+      //       ]?.[item.id],
+      //   );
+      //   console.log(`====filteredList`, filteredList);
+      //   return filteredList;
+      // }
+      // if (matchView === "upcoming") {
+      //   console.log(`====upcoming`, list);
+      //   const filteredList = list.filter(
+      //     (item) =>
+      //       !!summarySports.value.data?.[item.sport]?.[item.region]?.[
+      //         item.league
+      //       ]?.[item.id],
+      //   );
+      //   console.log(`====filteredList`, filteredList);
+      //   return filteredList;
+      // }
       return list;
     }
 

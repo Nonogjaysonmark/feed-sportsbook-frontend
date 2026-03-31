@@ -83,7 +83,6 @@ export const Match: FunctionComponent<MatchProps> = ({
     live?.clock?.clock_seconds ||
     normalizeScoreboard?.clock?.seconds ||
     null;
-  console.log("match rawTime", rawTime, live);
   const showClock =
     event?.status !== "Finished" &&
     event?.status !== "Coverage lost" &&

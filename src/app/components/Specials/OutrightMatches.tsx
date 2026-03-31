@@ -2,7 +2,6 @@ import { FunctionComponent } from "preact";
 import { outRightSummarySports } from "@/state/summarySports";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { storeEvent } from "@/helpers/storeEvent";
-import { apiGetMatches } from "@/api/apiGetMatches";
 import { BASE_ASSET_PUBLIC_URL, getAppConfig } from "@/shared/config/appConfig";
 import { SportsList } from "../SportsList";
 import { storeState } from "@/state/storeState";
@@ -10,11 +9,17 @@ import { MarketComponent } from "../MarketsBoard/components/MarketComponent";
 import { UpcomingMatchesLoader } from "../Loading";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { orderConfigState } from "@/state/orderConfigState";
+import { apiGetMatchesWithObject } from "@/api/apiGetMatchesWithObject";
+import { tEvent } from "@/types/tEvent";
+import { apiGetMatches } from "@/api/apiGetMatches";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
+
+const MATCH_BATCH_SIZE = 10;
 
 export const OutrightMatches: FunctionComponent = () => {
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
   const [loading, setLoading] = useState<boolean>(true);
+  console.log("outrightSummarySports", outRightSummarySports.value);
   const sportsWithCount = useMemo<
     { count: number; name: string; slug: string }[]
   >(() => {
@@ -71,36 +76,41 @@ export const OutrightMatches: FunctionComponent = () => {
     (async () => {
       const eventsTemp: Record<number, { region: string; league: string }> = {};
       try {
-        const promises = Object.keys(
+        setLoading(true);
+        const eventIds: number[] = [];
+        for (const r of Object.keys(
           outRightSummarySports.value?.[selectedSport] || {},
-        ).flatMap((r) => {
-          const eventIds = Object.keys(
+        )) {
+          for (const l of Object.keys(
             outRightSummarySports.value?.[selectedSport]?.[r] || {},
-          )?.flatMap(
-            (l) =>
-              Object.keys(
-                (outRightSummarySports.value?.[selectedSport]?.[r] as any)?.[
-                  l
-                ] || {},
-              ).map((m) => {
-                eventsTemp[parseInt(m)] = {
-                  region: r,
-                  league: l,
-                };
-                return parseInt(m);
-              }) || [],
-          );
-          if (eventIds.length === 0) return [];
-          // pendingDeleteRef.current.push(...eventIds);
-          return apiGetMatches(eventIds || []).then((res) => ({
-            events: res,
-          }));
-        });
-        const results = await Promise.all(promises);
-        // if (cancelled) return;
-        results.forEach(({ events }) => {
-          convertAndStoreEvent(events.data);
-        });
+          )) {
+            const raw =
+              outRightSummarySports.value?.[selectedSport]?.[r]?.[l] ?? [];
+            const rows: { 0: number }[] = Array.isArray(raw)
+              ? raw
+              : (Object.values(raw) as { 0: number }[]);
+            for (const m of rows) {
+              const id = m[0];
+              if (id == null) continue;
+              eventsTemp[id] = { region: r, league: l };
+              eventIds.push(id);
+            }
+          }
+        }
+        if (eventIds.length === 0) {
+          setLoading(false);
+          return;
+        }
+
+        const batches: number[][] = [];
+        for (let i = 0; i < eventIds.length; i += MATCH_BATCH_SIZE) {
+          batches.push(eventIds.slice(i, i + MATCH_BATCH_SIZE));
+        }
+
+        const results = await Promise.all(
+          batches.map((batch) => apiGetMatches(batch).then((res) => res.data)),
+        );
+        convertAndStoreEvent(results.flat());
       } catch (error) {
         console.error("Error fetching outright matches:", error);
       } finally {

@@ -35,6 +35,7 @@ import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { getTeamlogo, getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import { baseColorTheme } from "@/state/baseColorTheme";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
+import { tEvent } from "@/types/tEvent";
 
 interface markteGroupType {
   id: number;
@@ -153,10 +154,28 @@ export const MarketsBoard: FunctionComponent = () => {
     try {
       if (!eventId) return;
       const res = await apiGetMatchData(parseInt(eventId));
-      convertAndStoreEvent([res]);
+      storeEvent({
+        id: res.fixture.eventId,
+        sport: res.fixture.sport.name,
+        region: res.fixture.region.name,
+        league: res.fixture.competition.name,
+        participants: res.fixture.participants,
 
+        sportRadarId: res.fixture.sportRadarId,
+        outright: res.fixture.outright,
+        markets: res.markets.map((m) => ({
+          id: m.marketId,
+          name: m.name,
+          column: m.properties.column,
+          groups: m.properties.groups,
+          sort: m.properties.sort,
+          status: m.status,
+          odds: m.odds,
+        })),
+        live: res.live,
+      } as unknown as tEvent);
       if (pageName === "live") {
-        stateScoreBoardId.value = res.sportRadarId?.toString() || "";
+        stateScoreBoardId.value = res.fixture.sportRadarId.toString() || "";
       }
     } catch (error) {
       console.error("Error fetching market data:", error);

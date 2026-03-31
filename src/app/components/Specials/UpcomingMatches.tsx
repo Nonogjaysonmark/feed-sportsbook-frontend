@@ -1,32 +1,38 @@
 import { FunctionComponent } from "preact";
-import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
 import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { apiGetUpcomingMatches } from "@/api/special-matches/apiGetUpcomingMatches";
 import { tGetUpcomingMatchesResponse } from "@/api/special-matches/apiGetUpcomingMatches";
-import { apiGetMatches, responseEvent } from "@/api/apiGetMatches";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { Select, SelectItem } from "../Select";
 import { SportsList } from "../SportsList";
 import { UpcomingMatchesLoader, UpcomingMatchSkeleton } from "../Loading";
-import { UpcomingMatchComponent } from "./components/UpcomingMatchComponent";
-import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
-import { tEvent, tParticipant, tMarket, tOdd } from "@/types/tEvent";
-import { storeState } from "@/state/storeState";
+import { tParticipant, tMarket, tOdd } from "@/types/tEvent";
 import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import { getTranslate } from "@/helpers/getTranslate";
 import { getAppConfig } from "@/shared/config/appConfig";
 import { storeEvent } from "@/helpers/storeEvent";
 import { MarketNavigation } from "../marketNavigation";
+import { Match } from "../MatchesBoard/components/Match";
+import { summarySports } from "@/state/summarySports";
+
+const PAGE_SIZE = 10;
+const FALLBACK_MARKET_OPTIONS = ["Winner", "Total", "Handicap"];
+
+function appendUniqueIds(existing: number[], chunk: number[]): number[] {
+  const seen = new Set(existing);
+  const next = [...existing];
+  for (const id of chunk) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    next.push(id);
+  }
+  return next;
+}
 
 export const UpcomingMatches: FunctionComponent = () => {
-  const [marketSelectOptions, setMarketSelectOptions] = useState<string[]>([
-    "Winner",
-    "Total",
-    "Handicap",
-  ]);
-  const { t } = useTranslate("liveCalendar");
   const { t: tCommon } = useTranslate("common");
 
   const timeFilterOptions: Record<
@@ -43,21 +49,32 @@ export const UpcomingMatches: FunctionComponent = () => {
   const [selectedMarket, setSelectedMarket] = useState<string>("winner");
   const [loading, setLoading] = useState<boolean>(true);
   const [loadingMatches, setLoadingMatches] = useState<boolean>(false);
-  const [data, setData] = useState<Record<string, Set<number>>>();
+  /** Ordered event ids loaded per sport (accumulated via load more). */
+  const [eventIdsBySport, setEventIdsBySport] = useState<
+    Record<string, number[]>
+  >({});
+  /** Whether more pages exist for each sport (last page was full). */
+  const [hasMoreBySport, setHasMoreBySport] = useState<Record<string, boolean>>(
+    {},
+  );
+  /** marketsMeta from API, keyed by sport (same lifecycle as eventIdsBySport). */
+  const [marketsMetaBySport, setMarketsMetaBySport] = useState<
+    Record<string, string[]>
+  >({});
   const [upcomingSummaryCount, setUpcomingSummaryCount] = useState<
     { count: number; name: string; slug: string }[]
   >([]);
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
-  const [showLoadMore, setShowLoadMore] = useState<Record<string, boolean>>({});
-  const [loadedCount, setLoadedCount] = useState<Record<string, number>>({});
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
 
-  console.log("marketSelectOptions", marketSelectOptions);
-  console.log("selectedMarket", selectedMarket);
+  const initialFetchGenRef = useRef(0);
+  const loadMoreGenRef = useRef(0);
+  const eventIdsBySportRef = useRef(eventIdsBySport);
+  eventIdsBySportRef.current = eventIdsBySport;
+  const prevTimeFilterRef = useRef(selectedTimeFilter);
 
-  const handleResponse = (res: tGetUpcomingMatchesResponse) => {
+  const processAndStoreEvents = (res: tGetUpcomingMatchesResponse) => {
     const participantNames: Record<string, string[]> = {};
-    const dataTemp: Record<string, Set<number>> = data ?? {};
 
     for (const [
       id,
@@ -71,17 +88,11 @@ export const UpcomingMatches: FunctionComponent = () => {
       status,
       startDate,
     ] of res.map ?? []) {
-      // store event id by sport
-      dataTemp[sport ?? ""] ??= new Set();
-      dataTemp[sport ?? ""].add(id ?? 0);
-
-      // store participants by sport
       const participantsTemp: tParticipant[] = [];
       for (const [name, home] of participants ?? []) {
         participantsTemp.push({ name, home });
       }
 
-      // store markets by sport
       const marketsTemp: tMarket[] = [];
       for (const [
         marketId,
@@ -137,7 +148,7 @@ export const UpcomingMatches: FunctionComponent = () => {
         startDate: startDate ?? 0,
       });
       (participantsTemp ?? []).forEach((p) => {
-        if (p?.name) {
+        if (p?.name && sport) {
           if (!participantNames[sport]) {
             participantNames[sport] = [];
           }
@@ -157,91 +168,159 @@ export const UpcomingMatches: FunctionComponent = () => {
         void getTeamlogosByArray(sport, participantNames[sport]);
       }
     }
-    setData({ ...data, ...dataTemp });
-    setMarketSelectOptions(res?.marketsMeta ?? []);
-    setSelectedMarket(res?.marketsMeta?.[0] ?? "");
-    setShowLoadMore({
-      ...showLoadMore,
-      [selectedSport]: res?.map?.length >= 10,
+  };
+
+  const applyPageResult = (
+    sportKey: string,
+    res: tGetUpcomingMatchesResponse,
+    mode: "replace" | "append",
+  ) => {
+    const chunkIds = (res.map ?? []).map((row) => row[0] ?? 0);
+
+    processAndStoreEvents(res);
+
+    if (res.marketsMeta?.length) {
+      setMarketsMetaBySport((prev) => ({
+        ...prev,
+        [sportKey]: res.marketsMeta,
+      }));
+    }
+
+    setEventIdsBySport((prev) => {
+      const existing = prev[sportKey] ?? [];
+      const nextIds =
+        mode === "replace" ? chunkIds : appendUniqueIds(existing, chunkIds);
+      return { ...prev, [sportKey]: nextIds };
     });
-    const tempSummaryCount: { count: number; name: string; slug: string }[] =
-      [];
-    const tempLoadedCount: Record<string, number> = {};
-    for (const sport of Object.keys(dataTemp)) {
-      tempSummaryCount.push({
-        count: dataTemp[sport].size,
+
+    setHasMoreBySport((prev) => ({
+      ...prev,
+      [sportKey]: (res.map?.length ?? 0) >= PAGE_SIZE,
+    }));
+  };
+
+  /**
+   * First page (10 events): when sidebar is ready and either the time range changed,
+   * or the active sport has no cached ids yet. Cached ids per sport are kept when
+   * switching tabs so load-more progress is preserved.
+   */
+  useEffect(() => {
+    if (!loadedSidebarState.value) return;
+
+    const timeFilterChanged = prevTimeFilterRef.current !== selectedTimeFilter;
+    if (timeFilterChanged) {
+      prevTimeFilterRef.current = selectedTimeFilter;
+      setEventIdsBySport({});
+      setHasMoreBySport({});
+      setMarketsMetaBySport({});
+    }
+
+    const sport = selectedSport;
+    const cachedLen = eventIdsBySportRef.current[sport]?.length ?? 0;
+    if (!timeFilterChanged && cachedLen > 0) {
+      setLoading(false);
+      setLoadingMatches(false);
+      return;
+    }
+
+    const gen = ++initialFetchGenRef.current;
+
+    (async () => {
+      try {
+        setLoading(true);
+        setLoadingMatches(true);
+        const now = Date.now();
+        const to = now + selectedTimeFilter * 60 * 60 * 1000;
+
+        const res = await apiGetUpcomingMatches({
+          from: now,
+          to,
+          limit: PAGE_SIZE,
+          offset: 0,
+          sport,
+        });
+
+        if (gen !== initialFetchGenRef.current) return;
+
+        applyPageResult(sport, res, "replace");
+      } catch (error) {
+        console.error("Error fetching upcoming matches:", error);
+      } finally {
+        if (gen === initialFetchGenRef.current) {
+          setLoading(false);
+          setLoadingMatches(false);
+        }
+      }
+    })();
+  }, [selectedSport, selectedTimeFilter, loadedSidebarState.value]);
+
+  useEffect(() => {
+    if (!loadedSidebarState.value) return;
+    setUpcomingSummaryCount(
+      Object.keys(summarySports.value.counts).map((sport) => ({
+        count: summarySports.value.counts[sport].total,
         name: sport,
         slug: sport,
+      })),
+    );
+  }, [loadedSidebarState.value]);
+
+  const loadMore = useCallback(() => {
+    if (loadingMore) return;
+    const sport = selectedSport;
+    const loaded = eventIdsBySport[sport]?.length ?? 0;
+    if (!hasMoreBySport[sport] || loaded === 0) return;
+
+    const now = Date.now();
+    const filterTo = now + selectedTimeFilter * 60 * 60 * 1000;
+    setLoadingMore(true);
+
+    const gen = ++loadMoreGenRef.current;
+
+    apiGetUpcomingMatches({
+      from: now,
+      to: filterTo,
+      sport,
+      limit: PAGE_SIZE,
+      offset: loaded,
+    })
+      .then((res) => {
+        if (gen !== loadMoreGenRef.current) return;
+        applyPageResult(sport, res, "append");
+      })
+      .catch((err) =>
+        console.error("Error fetching more upcoming matches:", err),
+      )
+      .finally(() => {
+        if (gen === loadMoreGenRef.current) {
+          setLoadingMore(false);
+        }
       });
-      tempLoadedCount[sport] = dataTemp[sport].size;
-    }
-    setLoadedCount(tempLoadedCount);
-    setUpcomingSummaryCount(tempSummaryCount);
-  };
+  }, [
+    loadingMore,
+    selectedSport,
+    selectedTimeFilter,
+    eventIdsBySport,
+    hasMoreBySport,
+  ]);
 
   const handleTimeFilterClick = (option: number) => {
     setSelectedTimeFilter(option);
   };
 
+  const idsForTab = eventIdsBySport[selectedSport] ?? [];
+  const showLoadMore = hasMoreBySport[selectedSport] === true;
+
+  const metaForTab = marketsMetaBySport[selectedSport];
+  const marketSelectOptions = metaForTab?.length
+    ? metaForTab
+    : FALLBACK_MARKET_OPTIONS;
+
   useEffect(() => {
-    (async () => {
-      try {
-        setLoading(true);
-        setLoadingMatches(true);
-        if (!loadedSidebarState.value) return;
-        const res = await apiGetUpcomingMatches(
-          {
-            from: new Date().getTime(),
-            to: new Date().getTime() + 1000 * 60 * 60 * 24,
-            limit: 20,
-          },
-          // {
-          //   includeMarket: 1,
-          // },
-        );
-        console.log("----upcoming matches", res.map);
-
-        handleResponse(res);
-      } catch (error) {
-        console.error("Error fetching upcoming matches:", error);
-      } finally {
-        setLoading(false);
-        setLoadingMatches(false);
-      }
-    })();
-  }, [loadedSidebarState.value]);
-
-  // useEffect(() => {
-  //   if (!data) return;
-  //   setUpcomingSummaryCount(
-  //     Object.keys(data).map((sport) => ({
-  //       count: data[sport].length,
-  //       name: sport,
-  //       slug: sport,
-  //     })),
-  //   );
-  // }, [data]);
-
-  const loadMore = useCallback(() => {
-    if (loadingMore) return;
-    const now = Date.now();
-    const filterTo = now + selectedTimeFilter * 60 * 60 * 1000;
-    setLoadingMore(true);
-    apiGetUpcomingMatches({
-      from: now,
-      to: filterTo,
-      sport: selectedSport,
-      limit: 10,
-      offset: Math.ceil(loadedCount[selectedSport] / 10) + 1,
-    })
-      .then((res) => {
-        handleResponse(res);
-      })
-      .catch((err) =>
-        console.error("Error fetching more upcoming matches:", err),
-      )
-      .finally(() => setLoadingMore(false));
-  }, [loadingMore, selectedSport, selectedTimeFilter, loadedCount]);
+    const meta = marketsMetaBySport[selectedSport];
+    if (!meta?.length) return;
+    setSelectedMarket((prev) => (meta.includes(prev) ? prev : meta[0]!));
+  }, [selectedSport, marketsMetaBySport]);
 
   return (
     <div
@@ -308,17 +387,14 @@ export const UpcomingMatches: FunctionComponent = () => {
               onSelect={setSelectedMarket}
             />
             <div className="w-full rounded-lg overflow-hidden flex-1 min-h-0">
-              {data?.[selectedSport]?.size === 0 && !loadingMatches ? (
+              {idsForTab.length === 0 && !loadingMatches ? (
                 <div className="px-2 py-2 text-[var(--text-secondary-color)]">
                   {tCommon("noDataAvailable")}
                 </div>
               ) : (
-                Array.from(data?.[selectedSport] ?? []).map((item) => (
+                idsForTab.map((item) => (
                   <div key={`upcoming-${item}`} className="flex w-full">
-                    <UpcomingMatchComponent
-                      eventId={item}
-                      selectedMarket={selectedMarket}
-                    />
+                    <Match eventId={item} marketSlug={selectedMarket} />
                   </div>
                 ))
               )}
@@ -329,8 +405,9 @@ export const UpcomingMatches: FunctionComponent = () => {
                   <UpcomingMatchSkeleton />
                 </div>
               )}
-              {showLoadMore[selectedSport ?? ""] && (
+              {showLoadMore && (
                 <button
+                  type="button"
                   className="text-[14px] mt-2 w-full text-[var(--text-secondary-color)] rounded-full cursor-pointer bg-[var(--sub-element-secondary)] px-2 py-2 disabled:opacity-50"
                   onClick={loadMore}
                   disabled={loadingMore}

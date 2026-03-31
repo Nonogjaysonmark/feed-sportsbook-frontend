@@ -26,9 +26,24 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import { MarketNavigation } from "../marketNavigation";
 import { baseColorTheme } from "@/state/baseColorTheme";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
+import type { tEventModel } from "@/types/typesForSocket.ts/tEventModel";
+import { firstEventState } from "@/state/firstEventState";
 
 /** React lib used under Preact; cast for JSX compatibility */
 const InfiniteScrollComponent = InfiniteScroll as any;
+
+/** Same resolution as `Match` so we only render region/league rows that show at least one match. */
+function liveMatchWouldRender(
+  event: tEventModel | undefined,
+  marketSlug: string,
+  allowAutoSelect: boolean,
+): boolean {
+  if (!event?.markets) return false;
+  const markets = Object.values(event.markets).map((sig) => sig.value);
+  if (!markets.length) return false;
+  if (markets.find((m) => m.name === marketSlug)?.id) return true;
+  return allowAutoSelect && !!markets[0]?.id;
+}
 
 export const LiveMatchesPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -39,8 +54,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
   const pendingDeleteRef = useRef<number[]>([]);
   const [loadingMatches, setLoadingMatches] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
-  const [selectedMarketSlug, setSelectedMarketSlug] =
-    useState<string>("Winner");
+  const [selectedMarketSlug, setSelectedMarketSlug] = useState<string>("");
   const [sportsData, setSportsData] = useState<
     { count: number; name: string; slug: string }[]
   >([]);
@@ -49,9 +63,15 @@ export const LiveMatchesPanel: FunctionComponent = () => {
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
 
-  // useEffect(() => {
-  //   setSelectedMarketSlug(selectedMarkets[0] || "Winner");
-  // }, [selectedMarkets]);
+  useEffect(() => {
+    if (!selectedMarkets.length) return;
+    setSelectedMarketSlug((prev) =>
+      prev && selectedMarkets.includes(prev)
+        ? prev
+        : (selectedMarkets[0] ?? ""),
+    );
+  }, [selectedMarkets]);
+
   useEffect(() => {
     (async () => {
       const lang = getAppConfig().lang;
@@ -132,6 +152,9 @@ export const LiveMatchesPanel: FunctionComponent = () => {
     const eventIds = firstBatch.map((x) => x.id);
 
     setLoadedCount(0);
+    setSelectedMarkets([]);
+    setSelectedMarketSlug("");
+
     if (eventIds.length === 0) {
       setLoadingMatches(false);
       setLoading(false);
@@ -141,15 +164,19 @@ export const LiveMatchesPanel: FunctionComponent = () => {
     pendingDeleteRef.current = [...eventIds];
     let cancelled = false;
 
+    setLoading(true);
+    setLoadingMatches(true);
+
     (async () => {
-      setLoading(true);
       try {
         const res = await apiGetMatches(eventIds);
         if (cancelled) return;
         convertAndStoreEvent(
           res.data.sort((a, b) => (b[9] ?? 0) - (a[9] ?? 0)),
         );
-        setSelectedMarkets(res.marketsMeta);
+        if (res.marketsMeta?.length) {
+          setSelectedMarkets(res.marketsMeta);
+        }
         setLoadedCount(10);
         loadedAllMatches.value = true;
       } catch (err) {
@@ -189,6 +216,32 @@ export const LiveMatchesPanel: FunctionComponent = () => {
     );
   }, [summarySportsLive.value]);
 
+  useEffect(() => {
+    const marketSlugForVisibility =
+      selectedMarketSlug || selectedMarkets[0] || "";
+    if (!marketSlugForVisibility) return;
+
+    const loadedIds = flatList.slice(0, loadedCount).map((x) => x.id);
+    const firstVisibleId =
+      loadedIds.find((id) =>
+        liveMatchWouldRender(
+          storeState.value[id]?.value,
+          marketSlugForVisibility,
+          false,
+        ),
+      ) ?? null;
+
+    if (firstVisibleId != null) {
+      firstEventState.value = [selectedSport, firstVisibleId];
+    }
+  }, [
+    selectedSport,
+    selectedMarketSlug,
+    selectedMarkets,
+    flatList,
+    loadedCount,
+  ]);
+
   const loadMore = useCallback(() => {
     if (loadingMore || loadedCount >= flatList.length) return;
     const nextBatch = flatList.slice(loadedCount, loadedCount + 10);
@@ -200,7 +253,6 @@ export const LiveMatchesPanel: FunctionComponent = () => {
         convertAndStoreEvent(
           res.data.sort((a, b) => (b[9] ?? 0) - (a[9] ?? 0)),
         );
-        setSelectedMarkets(res.marketsMeta);
         setLoadedCount((prev) => prev + nextBatch.length);
       })
       .catch((err) => console.error("Error fetching more live matches:", err))
@@ -269,8 +321,12 @@ export const LiveMatchesPanel: FunctionComponent = () => {
         ) : (
           <>
             <MarketNavigation
-              options={selectedMarkets}
-              selectedValue={selectedMarketSlug}
+              options={
+                selectedMarkets.length > 0
+                  ? selectedMarkets
+                  : ["Winner", "Total", "Handicap"]
+              }
+              selectedValue={selectedMarketSlug || selectedMarkets[0] || ""}
               onSelect={setSelectedMarketSlug}
             />
             <div className="flex flex-col mt-1 rounded-[4px]">
@@ -286,8 +342,15 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                         ).map((event) => event.id);
                         const existEvents = Object.keys(
                           storeState.value,
-                        ).filter((id) => eventIds.includes(parseInt(id)));
-                        if (existEvents.length === 0) return null;
+                        ).filter((id) => eventIds.includes(parseInt(id, 10)));
+                        const visibleEvents = existEvents.filter((idStr) =>
+                          liveMatchWouldRender(
+                            storeState.value[parseInt(idStr, 10)]?.value,
+                            selectedMarketSlug,
+                            false,
+                          ),
+                        );
+                        if (visibleEvents.length === 0) return null;
                         return (
                           <div
                             key={`${region}-${league}`}
@@ -314,13 +377,11 @@ export const LiveMatchesPanel: FunctionComponent = () => {
                                 <div
                                   className={`flex flex-col mt-[2px] rounded-[8px] overflow-hidden border-[1px] w-full border-[var(--border-color)] bg-[var(--sub-element-color)]`}
                                 >
-                                  {existEvents.map((event) => (
+                                  {visibleEvents.map((event) => (
                                     <Match
                                       key={event}
-                                      eventId={parseInt(event)}
+                                      eventId={parseInt(event, 10)}
                                       marketSlug={selectedMarketSlug}
-                                      allowAutoSelect={true}
-                                      // isLive={true}
                                     />
                                   ))}
                                 </div>

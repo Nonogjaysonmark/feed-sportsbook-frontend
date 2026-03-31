@@ -1,42 +1,17 @@
 import { tParticipant } from "@/types/tEvent";
 import { instance } from "./instance";
 import qs from "qs";
+import { responseEvent } from "./apiGetMatches";
 
-export type tSearchEvent = {
-  eventId: number;
-  sportSlug: string;
-  regionSlug: string;
-  leagueSlug: string;
-  sport: {
-    name: string;
-    id: number;
-  };
-  region: {
-    seqId: number;
-    id: number;
-    name: string;
-    providerId: number;
-    providerName: string;
-  };
-  league: {
-    seqId: number;
-    id: number;
-    name: string;
-    providerId: number;
-    providerName: string;
-  };
-  participants: tParticipant[];
-  sportRadarId: number;
-  startDate: number;
-  status: string;
-  properties: {
-    eventName: string;
-    eventRound: string;
-    eventType: number;
+type tSearchEventResponse = {
+  totalCount: number;
+  page: number;
+  limit: number;
+  data: {
+    map: responseEvent[];
+    marketMeta: string[];
   };
 };
-
-type tSearchEventResponse = tSearchEvent[];
 
 type tParam = {
   q?: string;

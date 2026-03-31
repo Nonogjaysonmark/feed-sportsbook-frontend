@@ -99,7 +99,6 @@ export const convertAndStoreEvent = (res: responseEvent[] | null) => {
       startDate: startDate ?? 0,
       live: liveTemp ? liveTemp : undefined,
     });
-    console.log(liveTemp);
     (participantsTemp ?? []).forEach((p) => {
       if (p?.name) {
         if (!participantNames[sport]) {

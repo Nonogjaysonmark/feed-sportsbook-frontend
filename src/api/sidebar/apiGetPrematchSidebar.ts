@@ -43,7 +43,6 @@ export const apiGetPrematchSidebar = async () => {
   // }
 
   const resData = response.data.data;
-  const outrights: any = {};
   const counts: tCounts = {};
 
   for (const sport in resData) {
@@ -124,8 +123,8 @@ export const apiGetPrematchSidebar = async () => {
     //   delete counts[sport];
     // }
   }
-  outRightSummarySports.value = outrights;
-  outRightSummarySports.value = { ...outRightSummarySports.value };
+  // outRightSummarySports.value = outrights;
+  // outRightSummarySports.value = { ...outRightSummarySports.value };
   return {
     // config: config,
     data: resData,
