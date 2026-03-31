@@ -16,8 +16,8 @@ sl-dialog.searchDialog::part(panel) {
 
 /* Ensure the dialog content area can scroll */
 sl-dialog.searchDialog::part(body) {
-  overflow: auto;
-  padding: 16px;
+  /* overflow: hidden; */
+  padding: 0 16px 16px 16px;
   scrollbar-width: none;
 }
 

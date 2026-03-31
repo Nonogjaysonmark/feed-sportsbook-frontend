@@ -354,9 +354,9 @@ export const Search: FunctionComponent = () => {
         onSlClose={() => (showSearchState.value = false)}
         className="searchDialog mx-auto my-auto rounded-[24px] pb-4 flex flex-col"
       >
-        <div className="flex flex-col gap-2 flex-1 overflow-hidden text-[var(--text-basic-color)]">
-          <div className="flex searchBar items-center w-full gap-2">
-            <div className="flex items-center w-full border border-[var(--border-color)] rounded-full py-2 bg-[var(--sub-element-color)] px-4">
+        <div className="flex flex-col gap-2 flex-1 text-[var(--text-basic-color)]">
+          <div className="sticky top-0 flex searchBar items-center w-full gap-2 z-[100] bg-[var(--sub-element-color)]">
+            <div className="flex items-center w-full border border-[var(--border-color)] rounded-full py-2  px-4">
               <img
                 src={`${baseUrl}/assets/icons/search-small.svg`}
                 className="w-4 h-4 mr-2 opacity-50 brightness-0 invert"
