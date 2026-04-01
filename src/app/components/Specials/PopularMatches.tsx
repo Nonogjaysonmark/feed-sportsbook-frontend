@@ -1,7 +1,6 @@
 import { FunctionComponent } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
-import { UpcomingMatchComponent } from "@/app/components/Specials/components/UpcomingMatchComponent";
 import { UpcomingMatchSkeleton } from "@/app/components/Loading";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { apiGetFeaturedMatches } from "@/api/special-matches/apiGetFeaturedMatches";

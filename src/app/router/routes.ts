@@ -1,7 +1,6 @@
 /** @jsxImportSource preact */
 import { FunctionComponent } from "preact";
 import { EventView } from "@/app/pages/EventView";
-import { LiveCalendar } from "@/app/pages/LiveCalendar";
 import { Results } from "@/app/pages/Results";
 import { Test } from "@/app/pages/Test";
 
@@ -18,10 +17,6 @@ export const routes: RouteConfig[] = [
   {
     path: "/event-view/:rest*",
     component: EventView,
-  },
-  {
-    path: "/live-calendar/:rest*",
-    component: LiveCalendar,
   },
   {
     path: "/results/:rest*",
