@@ -10,6 +10,7 @@ import { apiGetMatches } from "@/api/apiGetMatches";
 import { popularMatchesState } from "@/state/popularMatchesState";
 import { MarketNavigation } from "../marketNavigation";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
+import { Match } from "../MatchesBoard/components/Match";
 
 type SportNode = Record<string, Record<string, number[]>>;
 
@@ -111,13 +112,13 @@ export const PopularMatches: FunctionComponent = () => {
           id: number;
         }[] = [];
 
-        for (const sport of Object.keys(state)) {
-          for (const region of Object.keys(state[sport] ?? {})) {
-            for (const league of Object.keys(state[sport][region] ?? {})) {
-              const ids = state[sport][region][league] ?? [];
-              for (const id of ids) {
-                flat.push({ sport, region, league, id });
-              }
+        for (const region of Object.keys(state[selectedSport] ?? {})) {
+          for (const league of Object.keys(
+            state[selectedSport][region] ?? {},
+          )) {
+            const ids = state[selectedSport][region][league] ?? [];
+            for (const id of ids) {
+              flat.push({ sport: selectedSport, region, league, id });
             }
           }
         }
@@ -168,7 +169,7 @@ export const PopularMatches: FunctionComponent = () => {
     return () => {
       cancelled = true;
     };
-  }, [popularMatches]);
+  }, [popularMatches, selectedSport]);
 
   return (
     <div className="flex flex-col md:px-2 rounded-[16px] text-[var(--text-basic-color)] w-full min-h-0 overflow-y-auto">
@@ -207,10 +208,7 @@ export const PopularMatches: FunctionComponent = () => {
             <div key={eventId} className="flex flex-col w-full rounded-[4px]">
               <div className="w-full h-full transition-all duration-300 ease-in-out">
                 <div className="flex flex-col w-full h-full">
-                  <UpcomingMatchComponent
-                    eventId={eventId}
-                    selectedMarket={selectedMarket}
-                  />
+                  <Match eventId={eventId} marketSlug={selectedMarket} />
                 </div>
               </div>
             </div>
