@@ -170,7 +170,16 @@ export const MarketsBoard: FunctionComponent = () => {
           groups: m.properties.groups,
           sort: m.properties.sort,
           status: m.status,
-          odds: m.odds,
+          odds: m.odds.map((o) => ({
+            id: o.properties.uuid,
+            name: o.name || o.properties,
+            value: o.value,
+            impliedOdd: o.impliedOdd,
+            status: o.status,
+            mv: o.mv,
+            column: o.column,
+            sort: o.sort,
+          })),
         })),
         live: res.live,
       } as unknown as tEvent);

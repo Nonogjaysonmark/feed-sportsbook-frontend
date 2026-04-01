@@ -43,6 +43,16 @@ export const handleClickOdd = ({
 }) => {
   // Safety: ensure selectedOdds.value is always treated like an array
   const current = Array.isArray(selectedOdds.value) ? selectedOdds.value : [];
+  console.log("handleClickOddProps", {
+    oddId,
+    oddName,
+    eventId,
+    marketId,
+    marketName,
+    participants,
+    startDate,
+    sportSlug,
+  });
 
   // --- BetBuilder building constraint: only odds from same event can be combined
   if (isBuilding.value) {

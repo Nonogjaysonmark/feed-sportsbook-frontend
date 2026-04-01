@@ -18,7 +18,9 @@ export const RegionMatchesBoard: FunctionComponent = () => {
   const [selectedMarketSlug, setSelectedMarketSlug] =
     useState<string>("Winner");
   const [loading, setLoading] = useState(true);
-  const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
+  const [selectedMarkets, setSelectedMarkets] = useState<
+    Record<string, string[]>
+  >({});
   const regionData =
     summarySports.value?.data?.[sportName || ""]?.[regionName || ""];
   const regionLeagues = useMemo(
@@ -65,13 +67,15 @@ export const RegionMatchesBoard: FunctionComponent = () => {
         }));
       });
       const results = await Promise.all(promises);
+      const marketsMetaTemp: Record<string, string[]> = {};
       results.forEach((events, index) => {
         const league = regionLeagues[index];
         convertAndStoreEvent(
           events.data.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0)),
         );
-        setSelectedMarkets(events.marketsMeta);
+        marketsMetaTemp[league] = events.marketsMeta;
       });
+      setSelectedMarkets(marketsMetaTemp);
     } catch (error) {
       console.error("Error fetching region matches board:", error);
     } finally {
@@ -146,7 +150,7 @@ export const RegionMatchesBoard: FunctionComponent = () => {
         </nav>
 
         <MarketNavigation
-          options={selectedMarkets}
+          options={selectedMarkets[selectedLeague] ?? []}
           selectedValue={selectedMarketSlug}
           onSelect={setSelectedMarketSlug}
         />

@@ -25,6 +25,7 @@ import { isOpenedSidebar } from "@/state/isOpenedSidebar";
 import { apiSearchEvents } from "@/api/apiSearchEvents";
 import type { responseEvent } from "@/api/apiGetMatches";
 import { baseColorTheme } from "@/state/baseColorTheme";
+import { isMobile } from "@/state/isMobile";
 
 const PAGE_SIZE = 5;
 
@@ -450,7 +451,7 @@ export const Search: FunctionComponent = () => {
                             );
                             showSearchState.value = false;
                             dialogRef.current?.hide();
-                            isOpenedMyBet.value = false;
+                            isOpenedMyBet.value = isMobile.value ? false : true;
                             isOpenedSidebar.value = false;
                           }}
                           className="flex items-start gap-2 w-full text-left rounded-lg p-3 hover:bg-[var(--highlight-background)] border border-[var(--border-color)] bg-[var(--sub-element-secondary)] transition-colors"
@@ -554,7 +555,9 @@ export const Search: FunctionComponent = () => {
                                 );
                                 showSearchState.value = false;
                                 dialogRef.current?.hide();
-                                isOpenedMyBet.value = false;
+                                isOpenedMyBet.value = isMobile.value
+                                  ? false
+                                  : true;
                                 isOpenedSidebar.value = false;
                               }}
                               className="flex items-start gap-2 w-full text-left rounded-lg p-3 hover:bg-[var(--highlight-background)] border border-[var(--border-color)] bg-[var(--sub-element-secondary)] transition-colors"

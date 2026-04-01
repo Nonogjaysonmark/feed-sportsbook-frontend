@@ -1,12 +1,4 @@
-export const MARKET_NAMES: string[] = [
-  "Winner",
-  "Total",
-  "Double Chance",
-  "Both Teams to Score",
-  "Half Time Over/Under",
-  "Corners",
-  "Handicap",
-];
+export const MARKET_NAMES: string[] = ["Winner"];
 
 export type MarketName = (typeof MARKET_NAMES)[number];
 

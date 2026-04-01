@@ -50,6 +50,12 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
     return null;
   }
 
+  // console.log("marketComponentProps", {
+  //   Collapsed,
+  //   marketId,
+  //   eventId,
+  // });
+
   return (
     <div
       key={`market-component-${marketId}-${eventId}`}
@@ -154,7 +160,7 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
                       ? "bg-[var(--primary-color)] text-black"
                       : "bg-[var(--sub-element-secondary)]"
                   } ${isMobile.value ? "" : " hover:bg-[var(--primary-color)] hover:text-black"}`}
-                  onClick={() =>
+                  onClick={() => {
                     handleClickOdd({
                       eventId: eventId,
                       marketId: marketId,
@@ -164,8 +170,9 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
                       oddName: getOddName(odd.name) || "",
                       startDate: event?.startDate || 0,
                       sportSlug: event.sport || "",
-                    })
-                  }
+                    });
+                    console.log(odd);
+                  }}
                 >
                   <span
                     className={`truncate ${

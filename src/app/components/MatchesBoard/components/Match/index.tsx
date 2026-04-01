@@ -269,10 +269,10 @@ export const Match: FunctionComponent<MatchProps> = ({
               alt="live"
             />
             <span ref={clockRef}>00:00</span>
-            <>
+            {/* <>
               <span>{formatStartDate(event?.startDate || 0)}</span>
               <span>{formatStartTime(event?.startDate || 0)}</span>
-            </>
+            </> */}
           </>
         ) : (
           <>
@@ -358,7 +358,7 @@ export const Match: FunctionComponent<MatchProps> = ({
             </div>
           )}
           {isLive && (
-            <div className="flex flex-col justify-between px-2 items-center py-1 h-full">
+            <div className="flex flex-col justify-space-between px-2 items-center py-1 h-full">
               <span>{homeGoals}</span>
               <span>{awayGoals}</span>
             </div>

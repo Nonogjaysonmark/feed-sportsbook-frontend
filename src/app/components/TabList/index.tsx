@@ -75,14 +75,14 @@ export const TabList: FunctionComponent = () => {
   };
 
   return (
-    <nav className="relative flex w-full min-h-[64px] items-center justify-center gap-10 px-4 bg-[var(--sub-element-secondary)]">
+    <nav className="relative flex w-full min-h-[64px] items-center justify-around md:justify-center md:gap-10 px-4 bg-[var(--sub-element-secondary)]">
       {/* <img
           className="h-full items-center object-cover"
           src={`${BASE_ASSET_PUBLIC_URL}/logo/stoiximan-logo.png`}
           alt="Logo"
         /> */}
       {/* <span className="px-[54px]"/> */}
-      <div className="flex flex-1 items-center gap-8 justify-center">
+      <div className="flex flex-1 items-center md:gap-8 justify-around md:justify-center">
         {tabs.map((tab) => {
           const active = isActive(tab.key);
           return (
