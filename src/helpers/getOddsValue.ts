@@ -7,7 +7,7 @@ export const getOddsValue = (
   oddId: string,
 ): number => {
   const marketSig = storeState.value[eventId]?.value?.markets?.[marketId];
-  const odds = marketSig?.value?.odds;
+  const odds = marketSig?.value?.odds?.odds;
   const oddSig = odds?.[oddId] || oddsStoreState.value[oddId];
   if (oddSig && typeof oddSig === "object" && "value" in oddSig) {
     if (oddSig.value.status === "suspended") {
