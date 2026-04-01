@@ -121,7 +121,8 @@ export const MarketComponent: FunctionComponent<MarketProps> = ({
             }}
           >
             {oddsIdList.map((oddsId) => {
-              const oddSig = event?.markets?.[marketId]?.value?.odds?.[oddsId];
+              const oddSig =
+                event?.markets?.[marketId]?.value?.odds?.odds?.[oddsId];
               const odd =
                 oddSig && typeof oddSig === "object" && "value" in oddSig
                   ? (oddSig as { value: tOdd }).value

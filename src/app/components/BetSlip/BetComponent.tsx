@@ -296,7 +296,8 @@ export const BetComponent: FunctionComponent<BetComponentProps> = ({
           <span className="text-[var(--primary-color)]">
             {formatCurrency(
               cashOutOfferState.value[bet.betId]?.betHistory?.stakeAmount *
-                cashOutOfferState.value[bet.betId]?.betHistory?.startingOdds,
+                cashOutOfferState.value[bet.betId]?.betHistory?.startingOdds ||
+                0,
             )}
           </span>
         </div>

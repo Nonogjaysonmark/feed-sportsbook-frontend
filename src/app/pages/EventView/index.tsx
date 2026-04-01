@@ -1,24 +1,15 @@
 import { FunctionComponent } from "preact";
 import { Sidebar } from "@/app/components/Sidebar";
-import { MarketsBoard } from "@/app/components/MarketsBoard";
-import { isMobile } from "@/state/isMobile";
-import { EventviewForMobile } from "./EventviewForMobile";
 import { RightSidebar } from "../RightSidebar";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { SwitchMachesBoard } from "./SwitchMachesBoard";
-import { panelCompactState } from "@/state/panelCompactState";
 import { EmblaBanner } from "@/app/components/Banner";
 import { BetSlip } from "@/app/components/BetSlip";
-import { LiveMatchesPanel } from "@/app/components/Specials/LiveMatchesPanel";
 import { LiveEventView } from "./LiveEventView";
 import { isOpenedMyBet } from "@/state/betState";
 
 export const EventView: FunctionComponent = () => {
   const { pageName } = useRouteParams();
-
-  // if (isMobile.value) {
-  //   return <EventviewForMobile />;
-  // }
 
   return (
     <div className="relative flex flex-col md:flex-row w-full h-full bg-[var(--background-color)]">
@@ -38,7 +29,7 @@ export const EventView: FunctionComponent = () => {
                 </div>
                 {console.log("isOpenedMyBet", isOpenedMyBet.value)}
                 <div
-                  className="absolute min-h-screen h-full z-[25] bottom-[70px] top-0 left-1 right-1 flex flex-col md:h-screen md:shrink-0 md:w-[320px] md:mt-2 md:mx-2 md:sticky md:top-0"
+                  className="absolute min-h-screen h-full z-[25] bottom-[70px] top-0 left-1 right-1 flex flex-col md:shrink-0 md:w-[320px] md:mt-2 md:mx-2 md:relative md:left-0 md:right-0"
                   style={{
                     display: isOpenedMyBet.value ? "flex" : "none",
                   }}
@@ -50,7 +41,7 @@ export const EventView: FunctionComponent = () => {
           </>
         )}
       </div>
-      <div className="fixed md:hidden bottom-[70px] md:bottom-0 left-1 md:left-auto z-[30] right-1 md:w-full md:max-w-[360px]">
+      <div className="fixed  bottom-[70px] md:bottom-0 left-1 md:left-auto z-[30] right-1 md:w-full md:max-w-[360px]">
         <BetSlip />
       </div>
     </div>

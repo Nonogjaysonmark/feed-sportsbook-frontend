@@ -12,23 +12,27 @@ import { OddProperties, OddStatus } from "@/shared/utils/types";
 import { tParticipant } from "../tEvent";
 import { Signal } from "@preact/signals";
 
-export type tOddsModel = {
-  oddIdList: string[]; // List of oddIds for this market, to maintain order of odds as provided by server
-  [oddId: string]:
-    | Signal<{
-        id: string;
-        value: number;
-        impliedOdd: number | null;
-        status: string;
-        mv: number;
-        column: number;
-        sort: number;
-        name: string | { e: string; o: string; h: string } | null;
-      }>
-    | string[]; // oddId to Odd model mapping, plus the oddIdList
+/** Single odd row stored under `tOddsModel.odds[oddId]` */
+export type tOddValue = {
+  id: string;
+  value: number;
+  impliedOdd: number | null;
+  status: string;
+  mv: number;
+  column: number;
+  sort: number;
+  name:
+    | string
+    | { e: string | null; o: string | null; h: string | null }
+    | null;
 };
 
-export type tOddSignal = Exclude<tOddsModel[string], string[]>;
+export type tOddsModel = {
+  oddIdList: string[];
+  odds: Record<string, Signal<tOddValue>>;
+};
+
+export type tOddSignal = Signal<tOddValue>;
 
 export type tMarketModel = {
   id: string;

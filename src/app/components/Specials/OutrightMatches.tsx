@@ -13,13 +13,14 @@ import { apiGetMatchesWithObject } from "@/api/apiGetMatchesWithObject";
 import { tEvent } from "@/types/tEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
-
+import { useTranslate } from "@/shared/i18n/i18n";
 const MATCH_BATCH_SIZE = 10;
 
 export const OutrightMatches: FunctionComponent = () => {
   const [selectedSport, setSelectedSport] = useState<string>("Soccer");
   const [loading, setLoading] = useState<boolean>(true);
-  console.log("outrightSummarySports", outRightSummarySports.value);
+  const { t } = useTranslate("sidebar");
+
   const sportsWithCount = useMemo<
     { count: number; name: string; slug: string }[]
   >(() => {
@@ -129,7 +130,7 @@ export const OutrightMatches: FunctionComponent = () => {
             src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/icons/live.png`}
             className="w-[24px] h-[24px] object-contain"
           />
-          <span className="text-[20px] font-bold">outright-winners</span>
+          <span className="text-[20px] font-bold">{t("Outright_Winners")}</span>
         </div>
 
         <div className="flex w-full pb-[10px]">

@@ -140,7 +140,8 @@ export const MiniMatch: FunctionComponent<MiniMatchProps> = ({
     </div>
   );
   if (loading) return <MiniMatchLoader />;
-  if (!match) return null;
+  console.log("minimatchMarkets", markets);
+  if (!match || !marketsList.length) return null;
 
   return (
     <div

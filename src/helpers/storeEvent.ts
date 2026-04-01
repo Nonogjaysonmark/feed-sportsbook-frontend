@@ -2,10 +2,9 @@ import { Live } from "@/shared/utils/types";
 import { oddsStoreState, storeState } from "@/state/storeState";
 import { tEvent } from "@/types/tEvent";
 import {
-  tBetOddsModel,
   tEventModel,
   tMarketModel,
-  tOddSignal,
+  tOddValue,
   tOddsModel,
 } from "@/types/typesForSocket.ts/tEventModel";
 import { signal, Signal } from "@preact/signals";
@@ -17,10 +16,10 @@ export const storeEvent = (event: tEvent) => {
   }
   const marketsRecord: Record<string, Signal<tMarketModel>> = {};
   for (const market of event.markets ?? []) {
-    const odds: tOddsModel = { oddIdList: [] };
+    const odds: tOddsModel = { oddIdList: [], odds: {} };
     for (const odd of market.odds ?? []) {
       odds.oddIdList.push(odd.id);
-      odds[odd.id] = signal({
+      odds.odds[odd.id] = signal<tOddValue>({
         id: odd.id,
         value: odd.value,
         impliedOdd: odd.impliedOdd,
@@ -29,7 +28,7 @@ export const storeEvent = (event: tEvent) => {
         column: odd.column,
         sort: odd.sort,
         name: odd.name,
-      }) as tOddSignal;
+      });
     }
     // odds.oddIdList.sort((a, b) => {
     //   const oddA = odds[a];
@@ -76,7 +75,9 @@ export const storeEvent = (event: tEvent) => {
 export const storeOdd = (eventId: number, marketId: string, oddId: string) => {
   if (!eventId || !marketId || !oddId) return;
   const oddSig =
-    storeState.value[eventId]?.value.markets?.[marketId]?.value.odds?.[oddId];
+    storeState.value[eventId]?.value.markets?.[marketId]?.value.odds?.odds?.[
+      oddId
+    ];
   oddsStoreState.value = {
     ...oddsStoreState.value,
     [oddId]: signal({

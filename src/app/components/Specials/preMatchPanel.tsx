@@ -15,7 +15,6 @@ import {
   UpcomingMatchSkeleton,
 } from "@/app/components/Loading";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
-import { storeEvent } from "@/helpers/storeEvent";
 import { storeState } from "@/state/storeState";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
@@ -24,14 +23,12 @@ import { popularMatchesState } from "@/state/popularMatchesState";
 import { apiGetFeaturedMatches } from "@/api/special-matches/apiGetFeaturedMatches";
 import { loadedMatchesState } from "@/state/loadedMatchesState";
 import { loadedPrematchState } from "@/state/loadedPrematch";
-import { getTranslate } from "@/helpers/getTranslate";
-import { getAppConfig } from "@/shared/config/appConfig";
-import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
 import { baseColorTheme } from "@/state/baseColorTheme";
 import { useRouteParams } from "@/hooks/useRotueParams";
-import { tMarket, tOdd, tParticipant } from "@/types/tEvent";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 import { MarketNavigation } from "../marketNavigation";
+import { useGetMarketId } from "@/hooks/useGetMarketId";
+import { MoneylineMatch } from "../MatchesBoard/components/Match/MoneylineMatch";
 
 export const PreMatchPanel: FunctionComponent = () => {
   const { t: tCommon } = useTranslate("common");
@@ -224,7 +221,7 @@ export const PreMatchPanel: FunctionComponent = () => {
     }
 
     const list = flatList;
-    const firstBatch = list.slice(0, 10);
+    const firstBatch = list.slice(0, 12);
     if (firstBatch.length === 0) {
       setLoadingMatches(false);
       setLoading(false);
@@ -508,14 +505,28 @@ export const PreMatchPanel: FunctionComponent = () => {
                         (id) => eventIds.includes(parseInt(id)),
                       );
                       if (existEvents.length === 0) return null;
+
                       return (
                         <>
                           {groupedLimited[region][league].map((event) => {
                             if (!storeState.value[event.id]) return null;
+                            const isMoneyline =
+                              storeState.value[event.id]?.value?.sport ===
+                                "Basketball" ||
+                              storeState.value[event.id]?.value?.sport ===
+                                "Ice Hockey";
+                            const marketId =
+                              useGetMarketId(event.id, selectedMarketName) ??
+                              "";
+                            console.log("marketId", marketId);
                             return (
                               <div
                                 // key={event.id}
-                                className="flex rounded-[8px] overflow-hidden "
+                                className={`flex rounded-[8px] overflow-hidden ${
+                                  !marketId && !isMoneyline
+                                    ? "hidden"
+                                    : "flex mb-2"
+                                }`}
                                 style={{
                                   order:
                                     selectedSport === "Popular"
@@ -534,13 +545,18 @@ export const PreMatchPanel: FunctionComponent = () => {
                                         : 999,
                                 }}
                               >
-                                <Match
-                                  key={`${event.id}-${region}-${league}`}
-                                  eventId={event.id}
-                                  marketSlug={selectedMarketName}
-                                  // isLive={true}
-                                  // allowAutoSelect={true}
-                                />
+                                {isMoneyline ? (
+                                  <MoneylineMatch eventId={event.id} />
+                                ) : (
+                                  <Match
+                                    key={`${event.id}-${region}-${league}`}
+                                    eventId={event.id}
+                                    marketSlug={selectedMarketName}
+                                    marketId={marketId}
+                                    // isLive={true}
+                                    // allowAutoSelect={true}
+                                  />
+                                )}
                               </div>
                             );
                           })}

@@ -15,10 +15,12 @@ import { getTeamlogo } from "@/helpers/getTeamlogos";
 import { baseColorTheme } from "@/state/baseColorTheme";
 import { useImperativeLiveClock } from "@/hooks/useLiveClock";
 import { normalizeScoreboardFast } from "@/helpers/normalizeScoreboard";
+import { MoneylineMatch } from "./MoneylineMatch";
 
 interface MatchProps {
   eventId: number;
   marketSlug?: string;
+  marketId?: string;
   // isLive?: boolean;
   allowAutoSelect?: boolean; // If true, will auto-select the first market if no marketSlug match is found
 }
@@ -48,10 +50,13 @@ export const formatStartDate = (timestamp: number): string => {
 export const Match: FunctionComponent<MatchProps> = ({
   eventId,
   marketSlug,
+  marketId,
   // isLive = false,
   allowAutoSelect = false,
 }) => {
   const event = storeState.value[eventId]?.value;
+  if (!event) return null;
+
   const isLive = event?.status === "In progress";
 
   const [, setLocation] = useLocation();
@@ -76,19 +81,20 @@ export const Match: FunctionComponent<MatchProps> = ({
       ? (live.scoreBoard.goals as { h: number; g: number }).g || 0
       : 0;
 
-  const normalizeScoreboard = normalizeScoreboardFast(live?.scoreBoard);
+  const normalizeScoreboard = normalizeScoreboardFast(event?.live?.scoreBoard);
 
   const rawTime =
-    live?.status?.time ||
-    live?.clock?.clock_seconds ||
+    event?.live?.status?.time ||
+    event?.live?.clock?.clock_seconds ||
     normalizeScoreboard?.clock?.seconds ||
     null;
+
   const showClock =
     event?.status !== "Finished" &&
     event?.status !== "Coverage lost" &&
     !!event &&
     rawTime !== null &&
-    live?.clock?.clock_status !== "stopped";
+    event?.live?.clock?.clock_status !== "stopped";
 
   useImperativeLiveClock(clockRef, rawTime, showClock);
 
@@ -98,61 +104,12 @@ export const Match: FunctionComponent<MatchProps> = ({
       if (marketId) return marketId;
       if (allowAutoSelect) return markets[0]?.id ?? "";
       return "";
-      // return (
-      //   markets.find(
-      //     (m) => {
-      //       const name = m.name?.toLocaleLowerCase();
-      //       if (
-      //         marketSlug === "winner" &&
-      //         (name === "match result" || name === "match winner")
-      //       ) {
-      //         return true;
-      //       }
-
-      //       if (
-      //         marketSlug === "total" &&
-      //         name.includes("total goals over/under") &&
-      //         m.column === 2
-      //       ) {
-      //         return true;
-      //       }
-
-      //       if (
-      //         marketSlug === "handicap" &&
-      //         name.includes("handicap") &&
-      //         !name.includes("3-")
-      //       ) {
-      //         return true;
-      //       }
-      //       return name.includes(marketSlug || "");
-      //     },
-      //     // liveMarkets.value[marketSlug]?.marketInfo.id === m.properties?.id ||
-      //     // m.name
-      //     //   ?.toLocaleLowerCase()
-      //     //   .includes(
-      //     //     marketSlug === "winner" ? "match result" : marketSlug || "",
-      //     //   ) ||
-      //     // m.name
-      //     //   ?.toLocaleLowerCase()
-      //     //   .includes(
-      //     //     marketSlug === "winner" ? "match winner" : marketSlug || "",
-      //     //   ) ||
-      //     // (marketSlug === "handicap" &&
-      //     //   m.name?.toLocaleLowerCase().includes("handicap") &&
-      //     //   !m.name?.toLocaleLowerCase().includes("3-")),
-      //   )?.id ||
-      //   // markets?.[0]?.id ||
-      //   (allowAutoSelect ? markets?.[0]?.id : "") ||
-      //   ""
-      // );
     },
     [markets, allowAutoSelect],
   );
 
   // Get winner market (usually the first market)
-  const selectedMarket = getSelectedMarket(
-    marketSlug || "match-result" || "winner",
-  );
+  const selectedMarket = marketId ?? getSelectedMarket(marketSlug ?? "");
 
   const [compact, setCompact] = useState<number>();
   const matchRef = useRef<HTMLDivElement>(null);
@@ -161,24 +118,24 @@ export const Match: FunctionComponent<MatchProps> = ({
   // Track live elapsed seconds and auto-increment every second while live
   const [liveSeconds, setLiveSeconds] = useState<number | null>(null);
 
-  const parseLiveTime = (t: any): number | null => {
-    if (t == null) return null;
-    if (typeof t === "number") return t;
-    if (typeof t === "string") {
-      const parts = t.split(":").map((p) => parseInt(p, 10));
-      if (parts.length === 2 && !isNaN(parts[0]))
-        return parts[0] * 60 + (isNaN(parts[1]) ? 0 : parts[1]);
-      if (parts.length === 3 && !isNaN(parts[0]))
-        return (
-          parts[0] * 3600 +
-          (isNaN(parts[1]) ? 0 : parts[1]) * 60 +
-          (isNaN(parts[2]) ? 0 : parts[2])
-        );
-      const num = parseInt(t.replace(/\D/g, ""), 10);
-      if (!isNaN(num)) return num * 60;
-    }
-    return null;
-  };
+  // const parseLiveTime = (t: any): number | null => {
+  //   if (t == null) return null;
+  //   if (typeof t === "number") return t;
+  //   if (typeof t === "string") {
+  //     const parts = t.split(":").map((p) => parseInt(p, 10));
+  //     if (parts.length === 2 && !isNaN(parts[0]))
+  //       return parts[0] * 60 + (isNaN(parts[1]) ? 0 : parts[1]);
+  //     if (parts.length === 3 && !isNaN(parts[0]))
+  //       return (
+  //         parts[0] * 3600 +
+  //         (isNaN(parts[1]) ? 0 : parts[1]) * 60 +
+  //         (isNaN(parts[2]) ? 0 : parts[2])
+  //       );
+  //     const num = parseInt(t.replace(/\D/g, ""), 10);
+  //     if (!isNaN(num)) return num * 60;
+  //   }
+  //   return null;
+  // };
 
   const formatMMSS = (secs: number) => {
     const minutes = Math.floor(secs / 60);
@@ -186,21 +143,21 @@ export const Match: FunctionComponent<MatchProps> = ({
     return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
   };
 
-  useEffect(() => {
-    if (!isLive) return;
-    let timer: number | undefined;
-    const raw = (live as any)?.status?.time ?? (live as any)?.scoreBoard?.time;
-    const initial = parseLiveTime(raw);
-    setLiveSeconds(initial);
-    if (initial != null) {
-      timer = window.setInterval(() => {
-        setLiveSeconds((prev) => (prev != null ? prev + 1 : 1));
-      }, 1000) as unknown as number;
-    }
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, [live?.status?.time, (live as any)?.scoreBoard?.time, event?.id, isLive]);
+  // useEffect(() => {
+  //   if (!isLive) return;
+  //   let timer: number | undefined;
+  //   const raw = (live as any)?.status?.time ?? (live as any)?.scoreBoard?.time;
+  //   const initial = parseLiveTime(raw);
+  //   setLiveSeconds(initial);
+  //   if (initial != null) {
+  //     timer = window.setInterval(() => {
+  //       setLiveSeconds((prev) => (prev != null ? prev + 1 : 1));
+  //     }, 1000) as unknown as number;
+  //   }
+  //   return () => {
+  //     if (timer) clearInterval(timer);
+  //   };
+  // }, [live?.status?.time, (live as any)?.scoreBoard?.time, event?.id, isLive]);
 
   useEffect(() => {
     if (panelCompactState.value === 1) {
@@ -245,7 +202,7 @@ export const Match: FunctionComponent<MatchProps> = ({
 
   const eventPath = `/event-view/${isLive ? "live" : "pre-match"}/${event?.sport}/${event?.region}/${event?.league}/${event?.id}`;
 
-  if (!event || !selectedMarket) return null;
+  if (!selectedMarket) return null;
 
   return (
     <div

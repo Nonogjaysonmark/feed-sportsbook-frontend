@@ -35,7 +35,14 @@ export const RightSidebar: FunctionComponent = () => {
       window.removeEventListener("resize", recalculateBottom);
       el?.removeEventListener("scroll", recalculateBottom);
     };
-  }, [isMobile.value, regionName, leagueName, eventId, pageName, loadedSidebarState.value]);
+  }, [
+    isMobile.value,
+    regionName,
+    leagueName,
+    eventId,
+    pageName,
+    loadedSidebarState.value,
+  ]);
 
   return (
     <div ref={sidebarRef} className="relative flex flex-col w-full h-full">
@@ -50,14 +57,14 @@ export const RightSidebar: FunctionComponent = () => {
         )}
         <OpenBets />
       </div>
-      <div
+      {/* <div
         className="absolute hidden md:block left-0 z-[100] right-0"
         style={{
           bottom: `${bottom}px`,
         }}
       >
         <BetSlip />
-      </div>
+      </div> */}
     </div>
   );
 };

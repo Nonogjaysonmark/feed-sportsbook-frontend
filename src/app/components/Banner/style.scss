@@ -101,10 +101,12 @@
 }
 
 .banner-team {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   font-size: 12px;
   font-weight: 800;
   color: #fff;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
 }
 
 /* Buttons */

@@ -14,6 +14,7 @@ import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import { useLocation } from "wouter-preact";
 import { getTranslatedText } from "@/helpers/getTranslate";
 import { baseColorTheme } from "@/state/baseColorTheme";
+import { getTeamlogo } from "@/helpers/getTeamlogos";
 
 const slides = [
   {
@@ -150,6 +151,18 @@ export const EmblaBanner = () => {
             const awayTeam = event?.value.participants?.[1]?.name || "Away";
             const eventTime = formatEventTime(event?.value);
             const eventDateLabel = formatEventDate(event?.value);
+            console.log(
+              "homelogo",
+              getTeamlogo(event?.value?.sport, homeTeam),
+              event?.value?.sport,
+              homeTeam,
+            );
+            console.log(
+              "awaylogo",
+              getTeamlogo(event?.value?.sport, awayTeam),
+              event?.value?.sport,
+              awayTeam,
+            );
 
             const selectedMarket = getSelectedMarket(event?.value);
 
@@ -191,10 +204,26 @@ export const EmblaBanner = () => {
                         );
                       }}
                     >
-                      <div class="banner-team">
+                      <div class="banner-team flex items-center gap-2">
+                        <img
+                          src={
+                            getTeamlogo(event?.value?.sport, homeTeam) ||
+                            `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`
+                          }
+                          alt={homeTeam}
+                          className="max-w-[14px] max-h-[14px] object-contain shrink-0"
+                        />
                         {getTranslatedText(homeTeam)}
                       </div>
-                      <div class="banner-team">
+                      <div class="banner-team flex items-center gap-2">
+                        <img
+                          src={
+                            getTeamlogo(event?.value?.sport, awayTeam) ||
+                            `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-away.png`
+                          }
+                          alt={awayTeam}
+                          className="max-w-[14px] max-h-[14px] object-contain shrink-0"
+                        />
                         {getTranslatedText(awayTeam)}
                       </div>
                     </div>

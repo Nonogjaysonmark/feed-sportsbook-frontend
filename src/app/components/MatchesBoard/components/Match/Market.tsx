@@ -211,7 +211,7 @@ export const Market: FunctionComponent<MarketProps> = ({
         {Array.from({
           length: column === 3 ? 3 : 2,
         }).map((_, index) => {
-          const oddSig = odds[oddsIdList?.[index] || ""];
+          const oddSig = odds?.odds?.[oddsIdList?.[index] || ""];
           const odd =
             oddSig && typeof oddSig === "object" && "value" in oddSig
               ? (oddSig as { value: tOdd }).value

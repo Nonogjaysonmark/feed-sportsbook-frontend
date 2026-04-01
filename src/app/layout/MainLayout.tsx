@@ -255,7 +255,7 @@ export const MainLayout: FunctionComponent<MainLayoutProps> = ({
   useSocketEvent("o", (data) => {
     const oddStoreSig = oddsStoreState.value[data.i];
     const oddSig = storeState.value[data.e]?.value?.markets?.[data.m]?.value
-      ?.odds?.[data.i] as Signal<tOdd> | undefined;
+      ?.odds?.odds?.[data.i] as Signal<tOdd> | undefined;
 
     if (!oddSig && !oddStoreSig) return;
 
