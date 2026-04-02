@@ -28,9 +28,7 @@ export const MatchesBoard: FunctionComponent = () => {
   const [selectedMarketSlug, setSelectedMarketSlug] =
     useState<string>("Winner");
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
-  // config.value[sportName]?.markets?.[0]?.market || "",
-  //   ?.market || "",
-  // );
+
   const [loading, setLoading] = useState(true);
   const [compact, setCompact] = useState<number>();
   const [rootWidthPx, setRootWidthPx] = useState<number>(0);
@@ -41,30 +39,6 @@ export const MatchesBoard: FunctionComponent = () => {
         leagueName || ""
       ] || {},
     )?.map((m) => m[0]) || ([] as number[]);
-
-  // useEffect(() => {
-  //   setSelectedMarketSlug(
-  //     summarySports.value.config.find((s) => s.sport === sportName)
-  //       ?.markets?.[0]?.market || "",
-  //   );
-  // }, [sportName, summarySports.value.config.length]);
-
-  // summarySports.value.config.find((s) => s.sport === sportName)?.markets ||
-  // [];
-
-  // All regions (with leagues) for the selected sport
-  // const sportRegions = useMemo(() => {
-  //   return Object.keys(summarySports.value.data?.[sportName || ""]) || [];
-  // }, [summarySports.value, sportName]);
-
-  // Leagues for the selected region (memoized)
-  // const regionLeagues = useMemo(() => {
-  //   return (
-  //     Object.keys(
-  //       summarySports.value.data?.[sportName || ""]?.[regionName || ""],
-  //     ) || []
-  //   );
-  // }, [summarySports.value, sportName, regionName]);
 
   const selectValue =
     regionName && leagueName ? `${regionName}/${leagueName}` : "";
@@ -192,10 +166,10 @@ export const MatchesBoard: FunctionComponent = () => {
 
   return (
     <div
-      className={`relative flex flex-col w-full h-full shadow-[-4px_4px_4px_rgba(0,0,0,0.1)] text-[var(--text-notheme-color)] my-2 rounded-lg overflow-hidden`}
+      className={`relative flex flex-col w-full h-full shadow-[-4px_4px_4px_rgba(0,0,0,0.1)] text-[var(--text-notheme-color)] my-2 rounded-lg`}
     >
       <div
-        className="flex flex-col w-full pb-2 rounded-b-[16px]"
+        className="flex flex-col w-full pb-2 rounded-b-[16px] sticky top-0 z-[200]"
         style={{
           background: `linear-gradient(to right, transparent, #00109E 0%, #0041C2 100%)`,
         }}

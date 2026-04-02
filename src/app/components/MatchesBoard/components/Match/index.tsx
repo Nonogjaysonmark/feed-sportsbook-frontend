@@ -16,6 +16,8 @@ import { baseColorTheme } from "@/state/baseColorTheme";
 import { useImperativeLiveClock } from "@/hooks/useLiveClock";
 import { normalizeScoreboardFast } from "@/helpers/normalizeScoreboard";
 import { MoneylineMatch } from "./MoneylineMatch";
+import { getRegionNameById } from "@/shared/utils/Resion";
+import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 
 interface MatchProps {
   eventId: number;
@@ -298,7 +300,9 @@ export const Match: FunctionComponent<MatchProps> = ({
                   <img
                     src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(event?.sport || "")}/${encodeURIComponent(event?.region || "")}/${encodeURIComponent(event?.league || "").toLowerCase()}.png`}
                     onError={(e) => {
-                      e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-league-logo.jpg`;
+                      e.currentTarget.src = `${getFlagIconFromregionName(event?.region || "")}`;
+                      e.currentTarget.className =
+                        "rounded-full w-[14px] h-[14px]";
                     }}
                     className="w-[12px] h-[12px] object-contain shrink-0"
                     alt=""

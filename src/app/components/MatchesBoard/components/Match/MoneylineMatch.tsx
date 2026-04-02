@@ -1,7 +1,7 @@
 import { FunctionComponent } from "preact";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { useLocation } from "wouter-preact";
-import { handleClickOdd } from "./Market";
+import { handleClickOdd, isSelected } from "./Market";
 import { linkButtonOnClick } from "@/helpers/linkButtonClick";
 import {
   currentCompactState,
@@ -19,6 +19,7 @@ import type { tMarketModel } from "@/types/typesForSocket.ts/tEventModel";
 import { tOdd } from "@/types/tEvent";
 import { isMobile } from "@/state/isMobile";
 import { baseColorTheme } from "@/state/baseColorTheme";
+import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 
 interface MoneylineMatchProps {
   eventId: number;
@@ -222,6 +223,7 @@ export const MoneylineMatch: FunctionComponent<MoneylineMatchProps> = ({
     const suspended = odd.status === "suspended";
     const deleted = odd.status === "deleted";
     const lineText = oddLabel(market, odd, index, kind);
+    const selected = isSelected(odd.id);
 
     if (deleted) {
       return (
@@ -252,11 +254,9 @@ export const MoneylineMatch: FunctionComponent<MoneylineMatchProps> = ({
       <button
         key={odd.id}
         type="button"
-        className={`flex min-h-[52px] w-full flex-col items-center justify-center gap-0.5 rounded-[8px] border border-[var(--border-color)] bg-[var(--sub-element-secondary)] px-2 py-1.5 transition-colors ${
-          isMobile.value
-            ? ""
-            : "hover:bg-[var(--primary-color)] hover:text-white"
-        }`}
+        className={`flex min-h-[52px] w-full flex-col items-center justify-center gap-0.5 rounded-[8px] px-2 py-1.5 transition-colors ${
+          isMobile.value ? "" : "hover:bg-[var(--primary-color)]"
+        } ${selected ? "bg-[var(--primary-color)] text-white/90" : "text-[var(--text-basic-color)] bg-[var(--sub-element-secondary)] border border-[var(--border-color)] group group-hover:text-white"}`}
         onClick={(e) => {
           e.stopPropagation();
           handleClickOdd({
@@ -272,11 +272,23 @@ export const MoneylineMatch: FunctionComponent<MoneylineMatchProps> = ({
         }}
       >
         {kind !== "moneyline" && lineText ? (
-          <span className="text-center text-[11px] font-medium leading-tight text-[var(--text-basic-color)]">
+          <span
+            className={`text-center text-[11px] font-medium leading-tight ${
+              selected
+                ? "text-white/90"
+                : `text-[var(--text-basic-color)] ${isMobile.value ? "" : "group-hover:text-white"}`
+            }`}
+          >
             {lineText}
           </span>
         ) : null}
-        <span className="text-[14px] font-bold text-[var(--text-primary-color)]">
+        <span
+          className={`text-[14px] font-bold ${
+            selected
+              ? "text-white/90"
+              : `text-[var(--text-primary-color)] ${isMobile.value ? "" : "group-hover:text-white"}`
+          }`}
+        >
           {odd.value != null ? odd.value.toFixed(2) : "—"}
         </span>
       </button>
@@ -312,10 +324,11 @@ export const MoneylineMatch: FunctionComponent<MoneylineMatchProps> = ({
           <div className="flex relative left-[-6px] z-[1] items-center overflow-hidden w-[14px] h-[14px] justify-center rounded-full border border-[var(--primary-border-color)] p-[1px]">
             <img
               src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(event?.sport || "")}/${encodeURIComponent(event?.region || "")}/${encodeURIComponent(event?.league || "").toLowerCase()}.png`}
-              onError={(e) => {
-                e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-league-logo.jpg`;
-              }}
               className="w-[12px] h-[12px] object-contain shrink-0"
+              onError={(e) => {
+                e.currentTarget.src = `${getFlagIconFromregionName(event?.region || "")}`;
+                e.currentTarget.className = "rounded-full w-[14px] h-[14px]";
+              }}
               alt=""
             />
           </div>
@@ -355,13 +368,13 @@ export const MoneylineMatch: FunctionComponent<MoneylineMatchProps> = ({
               <div className="flex flex-col justify-space-between h-full">
                 <div className="flex flex-col gap-2 h-full">
                   <div className="flex items-center gap-2 text-[11px] text-[var(--text-sub-color)]">
-                    <img
-                      src={`${BASE_ASSET_PUBLIC_URL}/icons/multiple.png`}
-                      className="h-4 w-4 shrink-0 object-contain"
-                      alt=""
-                    />
                     {isLive ? (
                       <>
+                        <img
+                          src={`${BASE_ASSET_PUBLIC_URL}/icons/multiple.png`}
+                          className="h-4 w-4 shrink-0 object-contain"
+                          alt=""
+                        />
                         <span
                           ref={clockRef}
                           className="font-medium text-[var(--text-basic-color)]"

@@ -20,33 +20,52 @@ const slides = [
   {
     id: "1",
     image:
-      "https://assets.gmlinteractive.com/2026/03/PAOK-imago-2026-144x160.webp",
+      "https://assets.gmlinteractive.com/2026/03/e41ef4e2ea31_392023-344x260.webp",
     // image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-1.webp`,
     title: "100% Welcome Bonus",
-    overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
+    // overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
   },
-  {
-    id: "5",
-    overImg:
-      "https://assets.gmlinteractive.com/2026/03/4f0f32786935_389850-400x200.webp",
-    // overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-5.webp`,
-  },
+
   {
     id: "2",
-    image: `https://assets.gmlinteractive.com/2026/03/Baskonia-Crvena-Zvezda-Collage-180x200.webp`,
+    image: `https://assets.gmlinteractive.com/2026/03/705360c08710_392027-344x260.webp`,
     // image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-2.webp`,
-    overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
+    // overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
   },
   {
     id: "3",
-    image: `https://assets.gmlinteractive.com/2026/03/Greece-U19-imago-2025-180x200.webp`,
+    image: `https://assets.gmlinteractive.com/2026/03/81dbc7e86a39_392027-344x260.webp`,
     // image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-3.webp`,
-    overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
+    // overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
   },
   {
     id: "4",
     // image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-4.webp`,
-    overImg: `https://assets.gmlinteractive.com/2026/03/96b1cfb26135_390004-400x200.webp`,
+    image: `https://assets.gmlinteractive.com/2026/03/32c6c7f190b6_392027-344x260.webp`,
+    // overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
+  },
+  {
+    id: "6",
+    // image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-4.webp`,
+    image: `https://assets.gmlinteractive.com/2026/04/2c5f50990670_392482-344x260.webp`,
+    // overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
+  },
+  {
+    id: "7",
+    // image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-4.webp`,
+    image: `https://assets.gmlinteractive.com/2026/03/0752ad93ffdb_392027-344x260.webp`,
+    // overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
+  },
+  {
+    id: "8",
+    // image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-4.webp`,
+    image: `https://assets.gmlinteractive.com/2026/03/4102d5bf7363_392027-344x260.webp`,
+    // overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
+  },
+  {
+    id: "9",
+    // image: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-4.webp`,
+    image: `https://assets.gmlinteractive.com/2026/03/255d9c487b4c_392027-344x260.webp`,
     // overImg: `${BASE_ASSET_PUBLIC_URL}/images/stoiximan/banner-background.webp`,
   },
 ];
@@ -169,12 +188,9 @@ export const EmblaBanner = () => {
             return (
               <div key={slide.id} className="embla__slide ">
                 <img src={slide.image} alt={slide.title || "Banner"} />
-                {slide.overImg && (
-                  <img src={slide.overImg} class="banner-overlay-image" />
-                )}
-
+                <div className="banner-overlay-image"></div>
                 {event && (
-                  <div className="banner-overlay cursor-pointer">
+                  <div className="banner-overlay cursor-pointer h-full">
                     <div
                       class="banner-top"
                       onClick={(e) => {
@@ -185,10 +201,10 @@ export const EmblaBanner = () => {
                         );
                       }}
                     >
-                      <div className="flex items-center">
+                      <div className="flex items-center bg-[var(--background-color)] rounded-full mt-2 py-1 px-2">
                         {/* <div class="banner-badge">SO</div> */}
 
-                        <div class="banner-time pt-5">
+                        <div class="banner-time">
                           {eventDateLabel} | {eventTime}
                         </div>
                       </div>
@@ -204,14 +220,14 @@ export const EmblaBanner = () => {
                         );
                       }}
                     >
-                      <div class="banner-team flex items-center gap-2">
+                      <div class="banner-team flex items-center">
                         <img
                           src={
                             getTeamlogo(event?.value?.sport, homeTeam) ||
                             `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-home.png`
                           }
                           alt={homeTeam}
-                          className="max-w-[14px] max-h-[14px] object-contain shrink-0"
+                          className="max-w-[20px] max-h-[20px] object-contain shrink-0"
                         />
                         {getTranslatedText(homeTeam)}
                       </div>
@@ -222,7 +238,7 @@ export const EmblaBanner = () => {
                             `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-away.png`
                           }
                           alt={awayTeam}
-                          className="max-w-[14px] max-h-[14px] object-contain shrink-0"
+                          className="max-w-[20px] max-h-[20px] object-contain shrink-0"
                         />
                         {getTranslatedText(awayTeam)}
                       </div>

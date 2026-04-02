@@ -15,6 +15,7 @@ import {
   UpcomingMatchSkeleton,
 } from "@/app/components/Loading";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { storeEvent } from "@/helpers/storeEvent";
 import { storeState } from "@/state/storeState";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
@@ -23,11 +24,12 @@ import { popularMatchesState } from "@/state/popularMatchesState";
 import { apiGetFeaturedMatches } from "@/api/special-matches/apiGetFeaturedMatches";
 import { loadedMatchesState } from "@/state/loadedMatchesState";
 import { loadedPrematchState } from "@/state/loadedPrematch";
+
 import { baseColorTheme } from "@/state/baseColorTheme";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 import { MarketNavigation } from "../marketNavigation";
-import { useGetMarketId } from "@/hooks/useGetMarketId";
+import { getMarketId } from "@/hooks/useGetMarketId";
 import { MoneylineMatch } from "../MatchesBoard/components/Match/MoneylineMatch";
 
 export const PreMatchPanel: FunctionComponent = () => {
@@ -41,7 +43,7 @@ export const PreMatchPanel: FunctionComponent = () => {
   const [loadingMatches, setLoadingMatches] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedMarketName, setselectedMarketName] =
-    useState<string>("Winner");
+    useState<string>("Match Result");
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   const [sportsData, setSportsData] = useState<
     { count: number; name: string; slug: string }[]
@@ -221,7 +223,7 @@ export const PreMatchPanel: FunctionComponent = () => {
     }
 
     const list = flatList;
-    const firstBatch = list.slice(0, 12);
+    const firstBatch = list.slice(0, 10);
     if (firstBatch.length === 0) {
       setLoadingMatches(false);
       setLoading(false);
@@ -300,8 +302,6 @@ export const PreMatchPanel: FunctionComponent = () => {
     loadedSidebarState.value,
     popularMatchesState.value,
     matchView,
-    flatList,
-    pageName,
   ]);
 
   const handleShowMore = useCallback(() => {
@@ -475,11 +475,13 @@ export const PreMatchPanel: FunctionComponent = () => {
           isLive={selectedSport === "Popular" ? false : matchView === "live"}
           showPopular={true}
         />
-        <MarketNavigation
-          options={selectedMarkets}
-          selectedValue={selectedMarketName}
-          onSelect={setselectedMarketName}
-        />
+        {selectedSport !== "Popular" && (
+          <MarketNavigation
+            options={selectedMarkets}
+            selectedValue={selectedMarketName}
+            onSelect={setselectedMarketName}
+          />
+        )}
       </div>
       {loadingMatches && (loadedCount[selectedSport] ?? 0) === 0 ? (
         <LiveMatchesPanelLoader showMarketTabs={false} />
@@ -516,8 +518,11 @@ export const PreMatchPanel: FunctionComponent = () => {
                               storeState.value[event.id]?.value?.sport ===
                                 "Ice Hockey";
                             const marketId =
-                              useGetMarketId(event.id, selectedMarketName) ??
-                              "";
+                              getMarketId({
+                                eventId: event.id,
+                                marketSlug: selectedMarketName,
+                                autoSelect: true,
+                              }) ?? "";
                             console.log("marketId", marketId);
                             return (
                               <div
@@ -554,7 +559,9 @@ export const PreMatchPanel: FunctionComponent = () => {
                                     marketSlug={selectedMarketName}
                                     marketId={marketId}
                                     // isLive={true}
-                                    // allowAutoSelect={true}
+                                    allowAutoSelect={
+                                      selectedSport === "Popular"
+                                    }
                                   />
                                 )}
                               </div>

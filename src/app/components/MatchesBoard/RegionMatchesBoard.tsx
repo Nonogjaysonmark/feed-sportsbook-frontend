@@ -12,6 +12,7 @@ import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { getTranslatedText } from "@/helpers/getTranslate";
 import { MarketNavigation } from "../marketNavigation";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
+import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 
 export const RegionMatchesBoard: FunctionComponent = () => {
   const { sportName, regionName } = useRouteParams();
@@ -135,13 +136,18 @@ export const RegionMatchesBoard: FunctionComponent = () => {
                       ]?.leagues?.[league || ""]?.order || 999,
                   }}
                 >
-                  <img
-                    src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(sportName || "")}/${encodeURIComponent(regionName || "")}/${encodeURIComponent(league || "").toLowerCase()}.png`}
-                    onError={(e) => {
-                      e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/logo/default-logo/default-league-logo.jpg`;
-                    }}
-                    className="w-5"
-                  />
+                  <div className="flex items-center justify-center w-6 h-6 bg-white/90 rounded-[4px]">
+                    <img
+                      src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(sportName || "")}/${encodeURIComponent(regionName || "")}/${encodeURIComponent(league || "").toLowerCase()}.png`}
+                      className={`w-5 h-5 object-contain`}
+                      onError={(e) => {
+                        e.currentTarget.src = `${getFlagIconFromregionName(regionName || "")}`;
+                        e.currentTarget.className = "rounded-full w-4 h-4";
+                      }}
+                      alt={league}
+                    />
+                  </div>
+
                   {getTranslatedText(league)}
                 </button>
               );
