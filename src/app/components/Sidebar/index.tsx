@@ -23,6 +23,8 @@ import { orderConfigState } from "@/state/orderConfigState";
 import { useOrderConfig } from "@/hooks/useOrderConfig";
 import { loadedSportsbookState } from "@/state/loadedSportsbookState";
 import { apiGetOutright } from "@/api/sidebar/apiGetOutright";
+import { apiGetStoiximanSidebar } from "@/api/sidebar/apiGetStoiximanSidebar";
+import { stoiximanSidebarState } from "@/state/stoiximanSidebarState";
 
 export const Sidebar: FunctionComponent = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -61,12 +63,14 @@ export const Sidebar: FunctionComponent = () => {
       if (loadedSidebarState.value) return;
       try {
         setLoading(true);
-        const [res1, res2, res3, configRes] = await Promise.all([
+        const [res, res1, res2, res3, configRes] = await Promise.all([
+          apiGetStoiximanSidebar(),
           apiGetPrematchSidebar(),
           apiGetLiveSidebar(),
           apiGetOutright(),
           apiGetOrderConfigration(),
         ]);
+        stoiximanSidebarState.value = res;
         summarySports.value = res1;
         summarySports.value = { ...summarySports.value };
         summarySportsLive.value = res2;

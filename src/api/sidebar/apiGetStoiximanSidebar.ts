@@ -1,22 +1,25 @@
 import { instance } from "../instance";
 
-type tItem = {
+export type tStoiximanSidebarItem = {
   id: number;
   order: number;
   name: string;
   type: string;
   origin?: string;
   parent: number;
-  events: number[] | undefined;
-  children?: tItem[] | undefined;
+  events?: number[];
+  children?: tStoiximanSidebarItem[];
 };
 
-export type tStoiximanSidebarData = tItem[] | undefined;
+//soccer:rest of the world:18:Liberia
+//volleyball:20:Faroe Islands
+//Golf:2:DP World Tour
+//24:Moto GP 32:Floorball
+
+export type tStoiximanSidebarData = tStoiximanSidebarItem[];
 
 export const apiGetStoiximanSidebar = async () => {
-  const response = await instance.get<tStoiximanSidebarData>(
-    `/cybet/matches/STOIXIMAN-SIDEBAR`,
-  );
-
+  const response =
+    await instance.get<tStoiximanSidebarData>(`/cybet/sidebar/tree`);
   return response.data;
 };
