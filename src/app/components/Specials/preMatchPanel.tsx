@@ -559,6 +559,7 @@ export const PreMatchPanel: FunctionComponent = () => {
                                     marketSlug={selectedMarketName}
                                     marketId={marketId}
                                     // isLive={true}
+                                    showLeagueLogo={true}
                                     allowAutoSelect={
                                       selectedSport === "Popular"
                                     }

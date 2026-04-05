@@ -1,37 +1,74 @@
-import { FunctionComponent } from "preact";
+import { Fragment, FunctionComponent } from "preact";
 import { useEffect, useState, useCallback } from "preact/hooks";
 import { useLocation } from "wouter-preact";
 import { Select, SelectItem } from "@/app/components/Select/index";
-import { isMobile } from "@/state/isMobile";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { useRouteParams } from "@/hooks/useRotueParams";
-import { summarySports } from "@/state/summarySports";
+import { outRightSummarySports, summarySports } from "@/state/summarySports";
 import { Match } from "./components/Match";
-import { prematchMarkets } from "@/state/prematchMarkets";
 import { UpcomingMatchSkeleton } from "../Loading";
-import { storeEvent } from "@/helpers/storeEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
-import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
-import { HorizontalTabs } from "../HorizontalTabs";
-import { getTeamlogosByArray } from "@/helpers/getTeamlogos";
+import { getTranslatedText } from "@/helpers/getTranslate";
 import { MarketNavigation } from "../marketNavigation";
-import { MARKET_NAV_OPTIONS } from "@/shared/utils/marketNames";
-import { tEvent } from "@/types/tEvent";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
+import { HorizontalTabs } from "../HorizontalTabs";
+import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
+import { MatchesGroup } from "./components/MatchesGroup";
+import { OutrightMatches } from "../Specials/OutrightMatches";
+
+const switchCategory = (
+  category: string,
+  eventIds: number[],
+  outrightEventIds: number[],
+  selectedMarketSlug: string,
+) => {
+  switch (category) {
+    case "Hot":
+      return (
+        <div className="flex flex-col w-full gap-4 py-4">
+          <div className="flex gap-2 text-[14px] uppercase">
+            <img
+              src={`${BASE_ASSET_PUBLIC_URL}/icons/hot.png`}
+              alt="hot"
+              className="w-4 h-4"
+            />
+            <span>Matches</span>
+          </div>
+          {/* matches list */}
+
+          {/* Outright */}
+        </div>
+      );
+    case "Matches":
+      return <MatchesGroup events={eventIds} marketSlug={selectedMarketSlug} />;
+    case "Outright":
+      return (
+        <div className="flex flex-col w-full gap-4 py-4">
+          {outrightEventIds.map((eventId) => (
+            <Match key={eventId} eventId={eventId} />
+          ))}
+        </div>
+      );
+    default:
+      return <></>;
+  }
+};
 
 export const MatchesBoard: FunctionComponent = () => {
+  const CATEGORIES = ["Matches", "Outright"];
+  const [selectedCategory, setSelectedCategory] = useState<string>("Matches");
   const { t } = useTranslate("markets");
   const { sportName, regionName, leagueName } = useRouteParams();
   const [, setLocation] = useLocation();
   const [selectedMarketSlug, setSelectedMarketSlug] =
     useState<string>("Winner");
-  const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
+  const [selectedMarkets, setSelectedMarkets] = useState<
+    Record<string, string[]>
+  >({});
 
   const [loading, setLoading] = useState(true);
-  const [compact, setCompact] = useState<number>();
-  const [rootWidthPx, setRootWidthPx] = useState<number>(0);
   const sportRegions = summarySports.value.data?.[sportName || ""] || [];
   const eventIds =
     Object.values(
@@ -40,42 +77,18 @@ export const MatchesBoard: FunctionComponent = () => {
       ] || {},
     )?.map((m) => m[0]) || ([] as number[]);
 
+  const outrightEventIds =
+    Object.values(
+      outRightSummarySports.value?.[sportName || ""]?.[regionName || ""]?.[
+        leagueName || ""
+      ] || {},
+    )?.map((m) => m[0]) || ([] as number[]);
+
+  // console.log("eventIds", eventIds, "outrightEventIds", outrightEventIds);
+  // console.log("selectedCategory", selectedCategory);
+
   const selectValue =
     regionName && leagueName ? `${regionName}/${leagueName}` : "";
-
-  // useEffect(() => {}, [selectedleagueNameLocal]);
-
-  const calculateWidth = useCallback(() => {
-    setRootWidthPx(window.innerWidth);
-  }, [window.innerWidth]);
-
-  useEffect(() => {
-    // Use requestAnimationFrame to ensure DOM is ready
-    const rafId = requestAnimationFrame(() => {
-      calculateWidth();
-    });
-
-    // Add resize listener
-    window.addEventListener("resize", calculateWidth);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", calculateWidth);
-    };
-  }, [calculateWidth]);
-
-  useEffect(() => {
-    // Only update compact when we have a valid width measurement
-    if (rootWidthPx > 0) {
-      if (rootWidthPx < 1600) {
-        setCompact(1);
-      } else if (rootWidthPx < 1900) {
-        setCompact(2);
-      } else if (rootWidthPx >= 1900) {
-        setCompact(3);
-      }
-    }
-  }, [rootWidthPx]);
 
   const getMatchesBoard = useCallback(async () => {
     if (
@@ -97,20 +110,20 @@ export const MatchesBoard: FunctionComponent = () => {
           ] || {},
         ).map((m) => m[0]) || ([] as number[]);
 
-      const res = await apiGetMatches(eventIds);
+      const [res, resOutright] = await Promise.all([
+        apiGetMatches(eventIds),
+        apiGetMatches(outrightEventIds),
+      ]);
       const newEvents = res.data?.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0));
+      const newOutrightEvents = resOutright.data?.sort(
+        (a, b) => (a[9] ?? 0) - (b[9] ?? 0),
+      );
+      const tempMarkets: Record<string, string[]> = {};
+      tempMarkets["Matches"] = res.marketsMeta;
+      tempMarkets["Outright"] = resOutright.marketsMeta;
       convertAndStoreEvent(newEvents);
-      setSelectedMarkets(res.marketsMeta);
-
-      // res.forEach((event) => {
-      //   (event.participants ?? []).forEach((p) => {
-      //     if (p?.name) {
-      //       participantNames.push(p.name);
-      //     }
-      //   });
-      // });
-      // getTeamlogosByArray(sportName || "", participantNames);
-      // getTranslate(participantNames);
+      convertAndStoreEvent(newOutrightEvents);
+      setSelectedMarkets(tempMarkets);
     } catch (error) {
       console.error("Error fetching matches board:", error);
     }
@@ -127,8 +140,10 @@ export const MatchesBoard: FunctionComponent = () => {
           leagueName || ""
         ] || {},
       ).length === 0
-    )
+    ) {
+      setLoading(false);
       return;
+    }
     (async () => {
       try {
         await getMatchesBoard();
@@ -169,12 +184,19 @@ export const MatchesBoard: FunctionComponent = () => {
       className={`relative flex flex-col w-full h-full shadow-[-4px_4px_4px_rgba(0,0,0,0.1)] text-[var(--text-notheme-color)] my-2 rounded-lg`}
     >
       <div
-        className="flex flex-col w-full pb-2 rounded-b-[16px] sticky top-0 z-[200]"
+        className="flex flex-col w-full p-2 rounded-b-[16px] sticky top-0 z-[200] gap-2"
         style={{
           background: `linear-gradient(to right, transparent, #00109E 0%, #0041C2 100%)`,
         }}
       >
-        <div className="p-4">
+        <div className="flex items-center gap-0">
+          <div className="flex items-center justify-center bg-white/90 rounded-[6px] h-8 w-8 py-2">
+            <img
+              src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(sportName || "")}/${encodeURIComponent(regionName || "")}/${encodeURIComponent(leagueName || "").toLowerCase()}.png`}
+              alt="arrow-left"
+              className="w-6 h-6 object-contain"
+            />
+          </div>
           <Select
             value={selectValue}
             onSelect={(val: string) => {
@@ -184,7 +206,7 @@ export const MatchesBoard: FunctionComponent = () => {
               const newPath = `/event-view/pre-match/${sportName}/${val}`;
               setLocation(newPath);
             }}
-            className={`text-[#black] `}
+            className="text-black"
             classNames={{
               trigger:
                 "max-w-fit gap-3 text-[20px] text-[var(--text-notheme-color)]",
@@ -197,7 +219,7 @@ export const MatchesBoard: FunctionComponent = () => {
               <SelectItem value="">{t("noResults")}</SelectItem>
             ) : (
               Object.keys(sportRegions).map((region) => (
-                <>
+                <Fragment key={region}>
                   <SelectItem
                     key={`region-${region}`}
                     value={`region__${region}`}
@@ -220,20 +242,31 @@ export const MatchesBoard: FunctionComponent = () => {
                       {getTranslatedText(l)}
                     </SelectItem>
                   ))}
-                </>
+                </Fragment>
               ))
             )}
           </Select>
         </div>
+        <HorizontalTabs>
+          {CATEGORIES.map((category: string) => (
+            <button
+              key={category}
+              className={`px-4 py-[6px] text-[12px] font-bold ${selectedCategory === category ? "bg-white rounded-full text-black" : ""}`}
+              onClick={() => setSelectedCategory(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </HorizontalTabs>
         <MarketNavigation
-          options={selectedMarkets}
+          options={selectedMarkets[selectedCategory] || []}
           selectedValue={selectedMarketSlug}
           onSelect={setSelectedMarketSlug}
           className="text-[var(--text-notheme-color)]"
         />
       </div>
 
-      <div className="flex flex-col w-full">
+      <div className="flex flex-col w-full h-full rounded-lg overflow-hidden gap-4">
         {loading ? (
           <div className="flex flex-col w-full gap-[2px] mt-1">
             {Array.from({ length: 4 }).map((_, index) => (
@@ -241,15 +274,12 @@ export const MatchesBoard: FunctionComponent = () => {
             ))}
           </div>
         ) : (
-          eventIds
-            // .filter((event: any) => !event.outright)
-            .map((eventId: number) => (
-              <Match
-                key={eventId}
-                eventId={eventId}
-                marketSlug={selectedMarketSlug}
-              />
-            ))
+          switchCategory(
+            selectedCategory,
+            eventIds,
+            outrightEventIds,
+            selectedMarketSlug,
+          )
         )}
       </div>
     </div>

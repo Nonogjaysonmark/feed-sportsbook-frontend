@@ -14,6 +14,7 @@ import { tEvent } from "@/types/tEvent";
 import { apiGetMatches } from "@/api/apiGetMatches";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 import { useTranslate } from "@/shared/i18n/i18n";
+import { Match } from "../MatchesBoard/components/Match";
 const MATCH_BATCH_SIZE = 10;
 
 export const OutrightMatches: FunctionComponent = () => {
@@ -214,44 +215,12 @@ export const OutrightMatches: FunctionComponent = () => {
                               league
                             ] || {},
                           ).map((match) => {
-                            const eventSig = storeState.value?.[match[0]];
-                            const markets = eventSig?.value.markets;
-                            if (!markets)
-                              return (
-                                <span className="flex items-center justify-center w-full py-4 text-[12px]">
-                                  There is no available market
-                                </span>
-                              );
                             return (
-                              <details
+                              <Match
                                 key={match[0]}
-                                open={true}
-                                className="flex flex-col w-full gap-1 bg-[var(--sub-element-color)] text-[var(--text-basic-color)] rounded-lg border border-[var(--border-color)] group p-2 group/e"
-                              >
-                                <summary className="flex w-full items-center gap-2 cursor-pointer justify-between">
-                                  <span className="text-[14px]">
-                                    {getTranslatedText(
-                                      eventSig?.value?.participants?.[0]
-                                        ?.name || "",
-                                    )}
-                                  </span>
-                                  <sl-icon
-                                    name="chevron-down"
-                                    className="w-4 h-4 opacity-60 chevron-down-icon ml-1 transition-transform duration-200 ease-out group-open/e:rotate-180"
-                                  />
-                                </summary>
-                                <div className="flex flex-col w-full rounded-[8px] gap-2 p-2">
-                                  {Object.values(markets || {}).map(
-                                    (marketSig) => (
-                                      <MarketComponent
-                                        key={marketSig.value.id}
-                                        marketId={marketSig.value.id}
-                                        eventId={match[0]}
-                                      />
-                                    ),
-                                  )}
-                                </div>
-                              </details>
+                                eventId={match[0]}
+                                // marketSlug={selectedMarketSlug}
+                              />
                             );
                           })}
                         </div>

@@ -200,8 +200,7 @@ const TreeRows: FunctionComponent<TreeRowsProps> = ({
                   ? { paddingLeft: Math.min(10 + depth * 8, 36) }
                   : undefined
               }
-              className={`flex justify-between gap-2 ${depth === 0 ? "items-center pl-1" : "items-start"} py-2 px-1 font-medium transition-colors md:hover:
-              white/10 ${isActive ? "bg-[var(--selected-item-color)]" : ""}`}
+              className={`flex justify-between gap-2 ${depth === 0 ? "items-center pl-1" : "items-start"} py-2 px-1 font-medium transition-colors md:hover:bg-white/10 md:hover:text-[var(--text-primary-color)] ${isActive ? "bg-[var(--selected-item-color)] text-[var(--text-primary-color)]" : ""}`}
             >
               <div
                 className={`flex gap-[10px] flex-1 min-w-0 ${depth === 0 ? "items-center" : "items-start"}`}

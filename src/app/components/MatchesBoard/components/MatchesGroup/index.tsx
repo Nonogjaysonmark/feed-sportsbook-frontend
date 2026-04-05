@@ -15,9 +15,7 @@ interface DailyMatchesProps {
 export const MatchesGroup: FunctionComponent<DailyMatchesProps> = ({
   events,
   marketSlug,
-  singleColumn,
   allowAutoSelect = false,
-  isLive = false,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const selectedMarketSlug = marketSlug || "match-result";

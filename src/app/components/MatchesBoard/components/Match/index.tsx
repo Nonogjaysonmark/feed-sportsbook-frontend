@@ -18,12 +18,13 @@ import { normalizeScoreboardFast } from "@/helpers/normalizeScoreboard";
 import { MoneylineMatch } from "./MoneylineMatch";
 import { getRegionNameById } from "@/shared/utils/Resion";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
+import { MarketComponent } from "@/app/components/MarketsBoard/components/MarketComponent";
 
 interface MatchProps {
   eventId: number;
   marketSlug?: string;
   marketId?: string;
-  // isLive?: boolean;
+  showLeagueLogo?: boolean;
   allowAutoSelect?: boolean; // If true, will auto-select the first market if no marketSlug match is found
 }
 
@@ -55,6 +56,7 @@ export const Match: FunctionComponent<MatchProps> = ({
   marketId,
   // isLive = false,
   allowAutoSelect = false,
+  showLeagueLogo = false,
 }) => {
   const event = storeState.value[eventId]?.value;
   if (!event) return null;
@@ -204,6 +206,43 @@ export const Match: FunctionComponent<MatchProps> = ({
 
   const eventPath = `/event-view/${isLive ? "live" : "pre-match"}/${event?.sport}/${event?.region}/${event?.league}/${event?.id}`;
 
+  // const eventSig = storeState.value?.[match[0]];
+  //                           const markets = eventSig?.value.markets;
+  if (event?.outright) {
+    if (!markets)
+      return (
+        <span className="flex items-center justify-center w-full py-4 text-[12px]">
+          There is no available market
+        </span>
+      );
+    return (
+      <details
+        key={eventId}
+        open={true}
+        className={`flex flex-col w-full gap-1 bg-[var(--background-element)] text-[var(--text-basic-color)] rounded-lg ${baseColorTheme.value === "light" ? "border border-[var(--border-color)]" : "border-none"}  group p-2 group/e`}
+      >
+        <summary className="flex w-full items-center gap-2 cursor-pointer justify-between">
+          <span className="text-[14px]">
+            {getTranslatedText(event?.participants?.[0]?.name || "")}
+          </span>
+          <sl-icon
+            name="chevron-down"
+            className="w-4 h-4 opacity-60 chevron-down-icon ml-1 transition-transform duration-200 ease-out group-open/e:rotate-180"
+          />
+        </summary>
+        <div className="flex flex-col w-full rounded-[8px] gap-2 p-2">
+          {Object.values(markets || {}).map((market) => (
+            <MarketComponent
+              key={market?.id}
+              marketId={market?.id}
+              eventId={eventId}
+            />
+          ))}
+        </div>
+      </details>
+    );
+  }
+
   if (!selectedMarket) return null;
 
   return (
@@ -285,37 +324,39 @@ export const Match: FunctionComponent<MatchProps> = ({
                 />
                 {getTranslatedText(awayTeam) || awayTeam}
               </div>
-              <div className="flex gap-[2px] h-full text-[11px] items-center justify-start truncate text-ellipsis overflow-hidden">
-                <div className="flex relative items-center w-[14px] h-[14px] justify-center rounded-full border border-[var(--primary-border-color)] p-[1px]">
-                  <img
-                    src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${event?.sport}.png`}
-                    onError={(e) => {
-                      e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
-                    }}
-                    className={`w-[12px] h-[12px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"} object-contain shrink-0`}
-                    alt=""
-                  />
-                </div>
-                <div className="flex relative left-[-6px] z-[1] items-center overflow-hidden w-[14px] h-[14px] justify-center rounded-full border border-[var(--primary-border-color)] p-[1px]">
-                  <img
-                    src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(event?.sport || "")}/${encodeURIComponent(event?.region || "")}/${encodeURIComponent(event?.league || "").toLowerCase()}.png`}
-                    onError={(e) => {
-                      e.currentTarget.src = `${getFlagIconFromregionName(event?.region || "")}`;
-                      e.currentTarget.className =
-                        "rounded-full w-[14px] h-[14px]";
-                    }}
-                    className="w-[12px] h-[12px] object-contain shrink-0"
-                    alt=""
-                  />
-                </div>
-                <span className="relative left-[-6px]">
-                  {/* {translationState.value.translations?.[event.league || ""] ||
+              {showLeagueLogo && (
+                <div className="flex gap-[2px] h-full text-[11px] items-center justify-start truncate text-ellipsis overflow-hidden">
+                  <div className="flex relative items-center w-[14px] h-[14px] justify-center rounded-full border border-[var(--primary-border-color)] p-[1px]">
+                    <img
+                      src={`${BASE_ASSET_PUBLIC_URL}/stoiximan/sportsicons/${event?.sport}.png`}
+                      onError={(e) => {
+                        e.currentTarget.src = `${BASE_ASSET_PUBLIC_URL}/icons/all-sports.png`;
+                      }}
+                      className={`w-[12px] h-[12px] ${baseTheme === "dark" ? "brightness-0 invert" : "brightness-0"} object-contain shrink-0`}
+                      alt=""
+                    />
+                  </div>
+                  <div className="flex relative left-[-6px] z-[1] items-center overflow-hidden w-[14px] h-[14px] justify-center rounded-full border border-[var(--primary-border-color)] p-[1px]">
+                    <img
+                      src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(event?.sport || "")}/${encodeURIComponent(event?.region || "")}/${encodeURIComponent(event?.league || "").toLowerCase()}.png`}
+                      onError={(e) => {
+                        e.currentTarget.src = `${getFlagIconFromregionName(event?.region || "")}`;
+                        e.currentTarget.className =
+                          "rounded-full w-[14px] h-[14px]";
+                      }}
+                      className="w-[12px] h-[12px] object-contain shrink-0"
+                      alt=""
+                    />
+                  </div>
+                  <span className="relative left-[-6px]">
+                    {/* {translationState.value.translations?.[event.league || ""] ||
                     event.league ||
                     ""} */}
-                  {/* {JSON.stringify(event.sport)} */}
-                  {getTranslatedText(event?.league) || event?.league}
-                </span>
-              </div>
+                    {/* {JSON.stringify(event.sport)} */}
+                    {getTranslatedText(event?.league) || event?.league}
+                  </span>
+                </div>
+              )}
             </div>
           )}
           {isLive && (

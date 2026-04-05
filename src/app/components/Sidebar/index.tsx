@@ -30,34 +30,6 @@ export const Sidebar: FunctionComponent = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const { pageName } = useRouteParams();
 
-  // // fetch sports summary data
-  // const fetchSportsSummary = useCallback(() => {
-  //   if (inFlight.current) return;
-  //   inFlight.current = true;
-  //   (async () => {
-  //     try {
-  //       if (pageName === "live") {
-  //         const res2 = await apiGetLiveSidebar();
-  //         summarySportsLive.value = res2;
-  //         liveCount.value = res2.reduce(
-  //           (acc, curr) => acc + curr.matchCount,
-  //           0,
-  //         );
-  //       } else {
-  //         const res1 = await apiGetPrematchSidebar();
-  //         summarySports.value = res1;
-  //         prematchCount.value = res1.reduce(
-  //           (acc, curr) => acc + curr.matchCount,
-  //           0,
-  //         );
-  //       }
-  //     } catch (error) {
-  //       console.error("Error fetching summary or oders:", error);
-  //     } finally {
-  //       inFlight.current = false;
-  //     }
-  //   })();
-  // }, [pageName])
   useEffect(() => {
     (async () => {
       if (loadedSidebarState.value) return;
@@ -72,12 +44,12 @@ export const Sidebar: FunctionComponent = () => {
         ]);
         stoiximanSidebarState.value = res;
         summarySports.value = res1;
-        summarySports.value = { ...summarySports.value };
+        // summarySports.value = { ...summarySports.value };
         summarySportsLive.value = res2;
-        summarySportsLive.value = { ...summarySportsLive.value };
+        // summarySportsLive.value = { ...summarySportsLive.value };
         outRightSummarySports.value = res3;
         console.log("res3", res3);
-        outRightSummarySports.value = { ...outRightSummarySports.value };
+        // outRightSummarySports.value = { ...outRightSummarySports.value };
         orderConfigState.value = configRes;
         setLoading(false);
         useOrderConfig({
