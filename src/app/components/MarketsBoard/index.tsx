@@ -15,7 +15,7 @@ import { StateScoreBoard } from "../StateScoreBoard";
 import { isBuilding } from "@/state/betState";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { useRouteParams } from "@/hooks/useRotueParams";
-import { apiGetMatchData } from "@/api/apiGetMatchData";
+import { apiGetMatchData } from "@/api/matches/apiGetMatchData";
 import { apiGetMarketGroups } from "@/api/apiGetMarketGroups";
 import { storeEvent } from "@/helpers/storeEvent";
 import { storeState } from "@/state/storeState";

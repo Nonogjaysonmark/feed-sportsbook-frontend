@@ -1,6 +1,6 @@
 import { tMarket, tOdd, tParticipant } from "@/types/tEvent";
 import { storeEvent } from "./storeEvent";
-import { MatchesResponse, responseEvent } from "@/api/apiGetMatches";
+import { MatchesResponse, responseEvent } from "@/api/matches/apiGetMatches";
 import { getTeamlogosByArray } from "./getTeamlogos";
 import { getAppConfig } from "@/shared/config/appConfig";
 import { getTranslate } from "./getTranslate";
@@ -25,9 +25,9 @@ export const convertAndStoreEvent = (res: responseEvent[] | null) => {
     markets,
     status,
     startDate,
-    scoreBoard,
-    clock,
-    liveStatus,
+    scoreBoard = null,
+    clock = null,
+    liveStatus = null,
   ] of res ?? []) {
     const participantsTemp: tParticipant[] = [];
     for (const [name, home] of participants ?? []) {

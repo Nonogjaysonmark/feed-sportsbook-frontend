@@ -5,7 +5,7 @@ import { UpcomingMatchSkeleton } from "@/app/components/Loading";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { apiGetFeaturedMatches } from "@/api/special-matches/apiGetFeaturedMatches";
 import { SportsList } from "../SportsList";
-import { apiGetMatches } from "@/api/apiGetMatches";
+import { apiGetMatches } from "@/api/matches/apiGetMatches";
 import { popularMatchesState } from "@/state/popularMatchesState";
 import { MarketNavigation } from "../marketNavigation";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";

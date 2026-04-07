@@ -10,7 +10,7 @@ import {
   LiveStats,
   LiveStatus,
 } from "@/shared/utils/types";
-import { instance } from "./instance";
+import { instance } from "../instance";
 import qs from "qs";
 import { tEvent } from "@/types/tEvent";
 import { summarySportsLive } from "@/state/summarySports";

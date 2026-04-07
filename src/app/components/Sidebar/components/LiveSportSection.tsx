@@ -8,7 +8,7 @@ import { orderConfigState } from "@/state/orderConfigState";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
 import { useTranslate } from "@/shared/i18n/i18n";
-import { apiGetMatches } from "@/api/apiGetMatches";
+import { apiGetMatches } from "@/api/matches/apiGetMatches";
 import { storeState } from "@/state/storeState";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { computed } from "@preact/signals";

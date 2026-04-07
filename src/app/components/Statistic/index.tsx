@@ -1,4 +1,4 @@
-import { apiGetMatchData } from "@/api/apiGetMatchData";
+import { apiGetMatchData } from "@/api/matches/apiGetMatchData";
 import { useRouteParams } from "@/hooks/useRotueParams";
 import { FunctionComponent } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";

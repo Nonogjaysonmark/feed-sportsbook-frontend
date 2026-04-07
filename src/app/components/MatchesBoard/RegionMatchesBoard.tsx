@@ -1,11 +1,11 @@
 import { FunctionComponent } from "preact";
 import { useEffect, useState, useCallback, useMemo } from "preact/hooks";
 import { useRouteParams } from "@/hooks/useRotueParams";
-import { summarySports } from "@/state/summarySports";
+import { outRightSummarySports, summarySports } from "@/state/summarySports";
 import { orderConfigState } from "@/state/orderConfigState";
 import { Match } from "./components/Match";
 import { UpcomingMatchSkeleton } from "../Loading";
-import { apiGetMatches } from "@/api/apiGetMatches";
+import { apiGetMatches, responseEvent } from "@/api/matches/apiGetMatches";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { HorizontalTabs } from "../HorizontalTabs";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
@@ -13,13 +13,20 @@ import { getTranslatedText } from "@/helpers/getTranslate";
 import { MarketNavigation } from "../marketNavigation";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 import { getFlagIconFromregionName } from "@/helpers/getFlagIconFromregionName";
+import { apiGetOutrightMatchs } from "@/api/matches/apiGetOutrightMatchs";
+
+const CATEGORIES = ["Matches", "Outright"] as const;
 
 export const RegionMatchesBoard: FunctionComponent = () => {
   const { sportName, regionName } = useRouteParams();
+  const [selectedCategory, setSelectedCategory] = useState<string>("Matches");
   const [selectedMarketSlug, setSelectedMarketSlug] =
     useState<string>("Winner");
   const [loading, setLoading] = useState(true);
   const [selectedMarkets, setSelectedMarkets] = useState<
+    Record<string, string[]>
+  >({});
+  const [outrightMarketsByLeague, setOutrightMarketsByLeague] = useState<
     Record<string, string[]>
   >({});
   const regionData =
@@ -48,13 +55,22 @@ export const RegionMatchesBoard: FunctionComponent = () => {
     return Object.values(leagueMatches).map((m) => m[0]);
   }, [sportName, regionName, selectedLeague]);
 
+  const outrightEventIdsForSelectedLeague = useMemo((): number[] => {
+    if (!sportName || !regionName || !selectedLeague) return [];
+    const leagueOutrights =
+      outRightSummarySports.value?.[sportName]?.[regionName]?.[
+        selectedLeague
+      ] || {};
+    return Object.values(leagueOutrights).map((m) => m[0]);
+  }, [sportName, regionName, selectedLeague, outRightSummarySports.value]);
+
   const regionLeaguesKey = regionLeagues.join(",");
 
   const fetchAndStoreAllLeagues = useCallback(async () => {
     if (!sportName || !regionName || regionLeagues.length === 0) return;
     setLoading(true);
     try {
-      const promises = regionLeagues.map((league) => {
+      const matchPromises = regionLeagues.map((league) => {
         const leagueMatches =
           summarySports.value?.data?.[sportName]?.[regionName]?.[league] || {};
         const ids = Object.values(leagueMatches).map((m) => m[0]);
@@ -67,16 +83,44 @@ export const RegionMatchesBoard: FunctionComponent = () => {
           marketsMeta: res.marketsMeta,
         }));
       });
-      const results = await Promise.all(promises);
+      const outrightPromises = regionLeagues.map((league) => {
+        const leagueOutrights =
+          outRightSummarySports.value?.[sportName]?.[regionName]?.[league] ||
+          {};
+        const ids = Object.values(leagueOutrights).map((m) => m[0]);
+        if (ids.length === 0)
+          return Promise.resolve({ data: [], marketsMeta: [] } as Awaited<
+            ReturnType<typeof apiGetOutrightMatchs>
+          >);
+        return apiGetOutrightMatchs(ids).then((res) => ({
+          data: res.data.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0)),
+          marketsMeta: res.marketsMeta,
+        }));
+      });
+      const [matchResults, outrightResults] = await Promise.all([
+        Promise.all(matchPromises),
+        Promise.all(outrightPromises),
+      ]);
       const marketsMetaTemp: Record<string, string[]> = {};
-      results.forEach((events, index) => {
+      const outrightMetaTemp: Record<string, string[]> = {};
+      matchResults.forEach((events, index) => {
         const league = regionLeagues[index];
         convertAndStoreEvent(
           events.data.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0)),
         );
         marketsMetaTemp[league] = events.marketsMeta;
       });
+      outrightResults.forEach((events, index) => {
+        const league = regionLeagues[index];
+        convertAndStoreEvent(
+          events.data.sort(
+            (a, b) => (a[9] ?? 0) - (b[9] ?? 0),
+          ) as unknown as responseEvent[],
+        );
+        outrightMetaTemp[league] = events.marketsMeta;
+      });
       setSelectedMarkets(marketsMetaTemp);
+      setOutrightMarketsByLeague(outrightMetaTemp);
     } catch (error) {
       console.error("Error fetching region matches board:", error);
     } finally {
@@ -155,8 +199,25 @@ export const RegionMatchesBoard: FunctionComponent = () => {
           </HorizontalTabs>
         </nav>
 
+        <HorizontalTabs>
+          {CATEGORIES.map((category: string) => (
+            <button
+              key={category}
+              type="button"
+              className={`px-4 py-[6px] text-[12px] font-bold ${selectedCategory === category ? "bg-white rounded-full text-black" : ""}`}
+              onClick={() => setSelectedCategory(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </HorizontalTabs>
+
         <MarketNavigation
-          options={selectedMarkets[selectedLeague] ?? []}
+          options={
+            selectedCategory === "Matches"
+              ? (selectedMarkets[selectedLeague] ?? [])
+              : (outrightMarketsByLeague[selectedLeague] ?? [])
+          }
           selectedValue={selectedMarketSlug}
           onSelect={setSelectedMarketSlug}
         />
@@ -169,8 +230,16 @@ export const RegionMatchesBoard: FunctionComponent = () => {
               <UpcomingMatchSkeleton key={`match-${index}`} />
             ))}
           </div>
-        ) : (
+        ) : selectedCategory === "Matches" ? (
           eventIdsForSelectedLeague.map((eventId: number) => (
+            <Match
+              key={eventId}
+              eventId={eventId}
+              marketSlug={selectedMarketSlug}
+            />
+          ))
+        ) : (
+          outrightEventIdsForSelectedLeague.map((eventId: number) => (
             <Match
               key={eventId}
               eventId={eventId}

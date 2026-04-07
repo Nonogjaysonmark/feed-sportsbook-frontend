@@ -1,7 +1,7 @@
 import { tParticipant } from "@/types/tEvent";
 import { instance } from "./instance";
 import qs from "qs";
-import { responseEvent } from "./apiGetMatches";
+import { responseEvent } from "./matches/apiGetMatches";
 
 type tSearchEventResponse = {
   totalCount: number;

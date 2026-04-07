@@ -9,6 +9,7 @@ import { useTranslate } from "@/shared/i18n/i18n";
 import { translationState } from "@/state/translationState";
 import { baseColorTheme } from "@/state/baseColorTheme";
 import { stoiximanSidebarState } from "@/state/stoiximanSidebarState";
+import { summarySports } from "@/state/summarySports";
 import { tStoiximanSidebarItem } from "@/api/sidebar/apiGetStoiximanSidebar";
 
 function buildPrematchPath(...parts: string[]): string {
@@ -36,6 +37,66 @@ function parseOriginTriple(origin: string): {
     region: origin.slice(i1 + 1, i2).trim(),
     league: origin.slice(i2 + 1).trim(),
   };
+}
+
+function sportHasSummaryData(item: tStoiximanSidebarItem): boolean {
+  if (item.type !== "sport") return true;
+  const key = item.name.trim();
+  const data = summarySports.value.data?.[key];
+  if (data && Object.keys(data).length > 0) return true;
+  const total = summarySports.value.counts?.[key]?.total;
+  return typeof total === "number" && total > 0;
+}
+
+function regionHasSummaryData(
+  item: tStoiximanSidebarItem,
+  sportCtx: string | null,
+): boolean {
+  if (item.type !== "region") return true;
+  if (!sportCtx) return false;
+  const regionKey = (item.origin?.trim() || item.name).trim();
+  const regionData = summarySports.value.data?.[sportCtx]?.[regionKey];
+  if (regionData && Object.keys(regionData).length > 0) return true;
+  const total =
+    summarySports.value.counts?.[sportCtx]?.regions?.[regionKey]?.total;
+  return typeof total === "number" && total > 0;
+}
+
+function leagueHasSummaryData(
+  item: tStoiximanSidebarItem,
+  sportCtx: string | null,
+): boolean {
+  if (item.type !== "league") return true;
+
+  const triple = item.origin ? parseOriginTriple(item.origin) : null;
+  if (triple) {
+    const { sport, region, league } = triple;
+    const leagueData = summarySports.value.data?.[sport]?.[region]?.[league];
+    if (leagueData && Object.keys(leagueData).length > 0) return true;
+    const count =
+      summarySports.value.counts?.[sport]?.regions?.[region]?.leagues?.[league];
+    return typeof count === "number" && count > 0;
+  }
+
+  if (sportCtx && item.name) {
+    const sportData = summarySports.value.data?.[sportCtx];
+    if (!sportData) return false;
+    for (const region of Object.keys(sportData)) {
+      const leagueObj = sportData[region]?.[item.name];
+      if (leagueObj && Object.keys(leagueObj).length > 0) return true;
+    }
+  }
+  return false;
+}
+
+function itemHasSummaryData(
+  item: tStoiximanSidebarItem,
+  sportCtx: string | null,
+): boolean {
+  if (!sportHasSummaryData(item)) return false;
+  if (!regionHasSummaryData(item, sportCtx)) return false;
+  if (!leagueHasSummaryData(item, sportCtx)) return false;
+  return true;
 }
 
 function getItemHref(
@@ -156,6 +217,10 @@ const TreeRows: FunctionComponent<TreeRowsProps> = ({
           if (orderConfigState.value[item.name]?.enabled === false) {
             return null;
           }
+        }
+
+        if (!itemHasSummaryData(item, sportCtx)) {
+          return null;
         }
 
         const onRowClick = (e: MouseEvent) => {

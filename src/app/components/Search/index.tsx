@@ -23,7 +23,7 @@ import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { PopularMatches } from "../Specials/PopularMatches";
 import { isOpenedSidebar } from "@/state/isOpenedSidebar";
 import { apiSearchEvents } from "@/api/apiSearchEvents";
-import type { responseEvent } from "@/api/apiGetMatches";
+import type { responseEvent } from "@/api/matches/apiGetMatches";
 import { baseColorTheme } from "@/state/baseColorTheme";
 import { isMobile } from "@/state/isMobile";
 

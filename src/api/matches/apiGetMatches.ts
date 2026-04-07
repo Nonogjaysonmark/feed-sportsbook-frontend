@@ -10,7 +10,7 @@ import {
   LiveStats,
   LiveStatus,
 } from "@/shared/utils/types";
-import { instance } from "./instance";
+import { instance } from "../instance";
 import qs from "qs";
 import { tEvent } from "@/types/tEvent";
 import { summarySportsLive } from "@/state/summarySports";
@@ -50,9 +50,9 @@ export type responseEvent = [
   responseMarkets[] | null, // markets
   string | null, // status
   number | null, // startDate
-  ScoreBoard | null, // scoreBoard
-  Clock | null, // clock
-  LiveStatus | null, // status
+  ScoreBoard | null | undefined, // scoreBoard
+  Clock | null | undefined, // clock
+  LiveStatus | null | undefined, // status
 ];
 
 export type MatchesResponse = {

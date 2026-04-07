@@ -61,6 +61,11 @@ export const Match: FunctionComponent<MatchProps> = ({
   const event = storeState.value[eventId]?.value;
   if (!event) return null;
 
+  const showLeague =
+    showLeagueLogo ||
+    event?.sport === "Soccer" ||
+    event?.sport === "Basketball";
+
   const isLive = event?.status === "In progress";
 
   const [, setLocation] = useLocation();
@@ -324,7 +329,7 @@ export const Match: FunctionComponent<MatchProps> = ({
                 />
                 {getTranslatedText(awayTeam) || awayTeam}
               </div>
-              {showLeagueLogo && (
+              {showLeague && (
                 <div className="flex gap-[2px] h-full text-[11px] items-center justify-start truncate text-ellipsis overflow-hidden">
                   <div className="flex relative items-center w-[14px] h-[14px] justify-center rounded-full border border-[var(--primary-border-color)] p-[1px]">
                     <img

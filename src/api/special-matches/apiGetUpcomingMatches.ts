@@ -1,6 +1,6 @@
 import { tMarket, tParticipant } from "@/types/tEvent";
 import { instance } from "../instance";
-import { responseEvent } from "../apiGetMatches";
+import { responseEvent } from "../matches/apiGetMatches";
 
 export type tGetUpcomingMatchesResponse = {
   map: responseEvent[];

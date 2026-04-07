@@ -8,7 +8,7 @@ import { useRouteParams } from "@/hooks/useRotueParams";
 import { outRightSummarySports, summarySports } from "@/state/summarySports";
 import { Match } from "./components/Match";
 import { UpcomingMatchSkeleton } from "../Loading";
-import { apiGetMatches } from "@/api/apiGetMatches";
+import { apiGetMatches, responseEvent } from "@/api/matches/apiGetMatches";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { getTranslatedText } from "@/helpers/getTranslate";
 import { MarketNavigation } from "../marketNavigation";
@@ -16,7 +16,7 @@ import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 import { HorizontalTabs } from "../HorizontalTabs";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { MatchesGroup } from "./components/MatchesGroup";
-import { OutrightMatches } from "../Specials/OutrightMatches";
+import { apiGetOutrightMatchs } from "@/api/matches/apiGetOutrightMatchs";
 
 const switchCategory = (
   category: string,
@@ -112,7 +112,7 @@ export const MatchesBoard: FunctionComponent = () => {
 
       const [res, resOutright] = await Promise.all([
         apiGetMatches(eventIds),
-        apiGetMatches(outrightEventIds),
+        apiGetOutrightMatchs(outrightEventIds),
       ]);
       const newEvents = res.data?.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0));
       const newOutrightEvents = resOutright.data?.sort(
@@ -122,7 +122,7 @@ export const MatchesBoard: FunctionComponent = () => {
       tempMarkets["Matches"] = res.marketsMeta;
       tempMarkets["Outright"] = resOutright.marketsMeta;
       convertAndStoreEvent(newEvents);
-      convertAndStoreEvent(newOutrightEvents);
+      convertAndStoreEvent(newOutrightEvents as unknown as responseEvent[]);
       setSelectedMarkets(tempMarkets);
     } catch (error) {
       console.error("Error fetching matches board:", error);

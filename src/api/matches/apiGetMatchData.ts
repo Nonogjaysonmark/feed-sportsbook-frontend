@@ -1,5 +1,5 @@
 import { Live } from "@/shared/utils/types";
-import { instance } from "./instance";
+import { instance } from "../instance";
 import { tEvent } from "@/types/tEvent";
 
 export type MatchDataResponse = {
