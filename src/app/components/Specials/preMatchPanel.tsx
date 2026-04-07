@@ -563,6 +563,7 @@ export const PreMatchPanel: FunctionComponent = () => {
                                     allowAutoSelect={
                                       selectedSport === "Popular"
                                     }
+                                    allowRounded={true}
                                   />
                                 )}
                               </div>

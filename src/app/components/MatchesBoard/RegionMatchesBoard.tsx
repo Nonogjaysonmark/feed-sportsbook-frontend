@@ -149,9 +149,9 @@ export const RegionMatchesBoard: FunctionComponent = () => {
 
   return (
     <div
-      className={`relative flex flex-col w-full h-full shadow-[-4px_4px_4px_rgba(0,0,0,0.1)] text-[var(--text-basic-color)] my-2 rounded-lg overflow-hidden`}
+      className={`relative flex flex-col w-full h-full shadow-[-4px_4px_4px_rgba(0,0,0,0.1)] text-[var(--text-basic-color)] my-2 rounded-lg`}
     >
-      <div className="flex flex-col w-full p-2 gap-2 rounded-b-[16px]">
+      <div className="flex sticky top-0 z-[200] bg-[var(--background-element)] flex-col w-full p-2 gap-2 rounded-b-[16px]">
         {/* League tab list */}
         {/* League tab list */}
         <nav role="tablist" aria-label="Leagues" className="w-full">
@@ -223,7 +223,7 @@ export const RegionMatchesBoard: FunctionComponent = () => {
         />
       </div>
 
-      <div className="flex flex-col w-full">
+      <div className="flex flex-col w-full rounded-[8px] overflow-hidden">
         {loading ? (
           <div className="flex flex-col w-full gap-[2px] mt-1">
             {Array.from({ length: 4 }).map((_, index) => (

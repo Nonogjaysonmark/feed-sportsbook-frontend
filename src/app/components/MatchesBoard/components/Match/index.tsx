@@ -26,6 +26,7 @@ interface MatchProps {
   marketId?: string;
   showLeagueLogo?: boolean;
   allowAutoSelect?: boolean; // If true, will auto-select the first market if no marketSlug match is found
+  allowRounded?: boolean;
 }
 
 export const formatStartTime = (timestamp: number): string => {
@@ -57,6 +58,7 @@ export const Match: FunctionComponent<MatchProps> = ({
   // isLive = false,
   allowAutoSelect = false,
   showLeagueLogo = false,
+  allowRounded = false,
 }) => {
   const event = storeState.value[eventId]?.value;
   if (!event) return null;
@@ -253,7 +255,7 @@ export const Match: FunctionComponent<MatchProps> = ({
   return (
     <div
       ref={matchRef}
-      className={`flex flex-col md:flex-row w-full cursor-pointer text-[14px] font-bold py-[10px] px-3 border-[1px] bg-[var(--sub-element-color)] border-[var(--border-color)] text-[var(--text-basic-color)]`}
+      className={`flex flex-col md:flex-row w-full cursor-pointer text-[14px] font-bold py-[10px] px-3 border-[1px] bg-[var(--sub-element-color)] border-[var(--border-color)] text-[var(--text-basic-color)] ${allowRounded ? "rounded-[8px]" : ""}`}
       style={{
         order:
           popularMatchesState.value?.[event?.sport]?.[event?.region]?.[

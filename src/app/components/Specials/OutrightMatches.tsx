@@ -11,10 +11,11 @@ import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { orderConfigState } from "@/state/orderConfigState";
 import { apiGetMatchesWithObject } from "@/api/matches/apiGetMatchesWithObject";
 import { tEvent } from "@/types/tEvent";
-import { apiGetMatches } from "@/api/matches/apiGetMatches";
+import { apiGetMatches, responseEvent } from "@/api/matches/apiGetMatches";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { Match } from "../MatchesBoard/components/Match";
+import { apiGetOutrightMatchs } from "@/api/matches/apiGetOutrightMatchs";
 const MATCH_BATCH_SIZE = 10;
 
 export const OutrightMatches: FunctionComponent = () => {
@@ -110,9 +111,11 @@ export const OutrightMatches: FunctionComponent = () => {
         }
 
         const results = await Promise.all(
-          batches.map((batch) => apiGetMatches(batch).then((res) => res.data)),
+          batches.map((batch) =>
+            apiGetOutrightMatchs(batch).then((res) => res.data),
+          ),
         );
-        convertAndStoreEvent(results.flat());
+        convertAndStoreEvent(results.flat() as unknown as responseEvent[]);
       } catch (error) {
         console.error("Error fetching outright matches:", error);
       } finally {
