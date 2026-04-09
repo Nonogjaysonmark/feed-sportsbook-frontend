@@ -10,6 +10,7 @@ import { popularMatchesState } from "@/state/popularMatchesState";
 import { MarketNavigation } from "../marketNavigation";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 import { Match } from "../MatchesBoard/components/Match";
+import { apiGetMatchesAuto } from "@/api/matches/apiGetMatchesAuto";
 
 type SportNode = Record<string, Record<string, number[]>>;
 
@@ -136,7 +137,7 @@ export const PopularMatches: FunctionComponent = () => {
 
         for (let i = 0; i < eventIds.length; i += BATCH_SIZE) {
           const batchIds = eventIds.slice(i, i + BATCH_SIZE);
-          const response = await apiGetMatches(batchIds);
+          const response = await apiGetMatchesAuto(batchIds);
           allResponses.push(response);
         }
 

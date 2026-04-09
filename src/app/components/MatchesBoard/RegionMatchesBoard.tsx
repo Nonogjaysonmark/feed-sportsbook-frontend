@@ -78,7 +78,7 @@ export const RegionMatchesBoard: FunctionComponent = () => {
           return Promise.resolve({ data: [], marketsMeta: [] } as Awaited<
             ReturnType<typeof apiGetMatches>
           >);
-        return apiGetMatches(ids).then((res) => ({
+        return apiGetMatches(ids, "PreMatch", sportName || "").then((res) => ({
           data: res.data.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0)),
           marketsMeta: res.marketsMeta,
         }));
@@ -182,7 +182,7 @@ export const RegionMatchesBoard: FunctionComponent = () => {
                 >
                   <div className="flex items-center justify-center w-6 h-6 bg-white/90 rounded-[4px]">
                     <img
-                      src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(sportName || "")}/${encodeURIComponent(regionName || "")}/${encodeURIComponent(league || "").toLowerCase()}.png`}
+                      src={`${BASE_ASSET_PUBLIC_URL}/logo/leagues/${encodeURIComponent(sportName || "")}/${encodeURIComponent(regionName || "")}/${encodeURIComponent(league || "").toLowerCase()}.webp`}
                       className={`w-5 h-5 object-contain`}
                       onError={(e) => {
                         e.currentTarget.src = `${getFlagIconFromregionName(regionName || "")}`;

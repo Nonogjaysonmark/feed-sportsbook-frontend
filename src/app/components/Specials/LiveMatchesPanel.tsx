@@ -169,7 +169,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
 
     (async () => {
       try {
-        const res = await apiGetMatches(eventIds);
+        const res = await apiGetMatches(eventIds, "InPlay", selectedSport);
         if (cancelled) return;
         convertAndStoreEvent(
           res.data.sort((a, b) => (b[9] ?? 0) - (a[9] ?? 0)),
@@ -248,7 +248,7 @@ export const LiveMatchesPanel: FunctionComponent = () => {
     if (nextBatch.length === 0) return;
     const eventIds = nextBatch.map((x) => x.id);
     setLoadingMore(true);
-    apiGetMatches(eventIds)
+    apiGetMatches(eventIds, "InPlay", selectedSport)
       .then((res) => {
         convertAndStoreEvent(
           res.data.sort((a, b) => (b[9] ?? 0) - (a[9] ?? 0)),

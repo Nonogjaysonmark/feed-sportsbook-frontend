@@ -101,7 +101,7 @@ export const LiveSportSection: FunctionComponent<LiveSportSectionProps> = ({
         if (eventIds.length === 0) {
           return [];
         }
-        return apiGetMatches(eventIds);
+        return apiGetMatches(eventIds, "InPlay", selectedSportName);
       });
 
       try {

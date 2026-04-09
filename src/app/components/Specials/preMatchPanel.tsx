@@ -1,5 +1,6 @@
 import { FunctionComponent } from "preact";
 import { apiGetMatches } from "@/api/matches/apiGetMatches";
+import { apiGetMatchesAuto } from "@/api/matches/apiGetMatchesAuto";
 import { useTranslate } from "@/shared/i18n/i18n";
 import { summarySports, summarySportsLive } from "@/state/summarySports";
 import {
@@ -15,7 +16,6 @@ import {
   UpcomingMatchSkeleton,
 } from "@/app/components/Loading";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
-import { storeEvent } from "@/helpers/storeEvent";
 import { storeState } from "@/state/storeState";
 import { loadedSidebarState } from "@/state/loadedSidebarState";
 import { loadedAllMatches } from "@/state/loadedAllMatches";
@@ -270,10 +270,20 @@ export const PreMatchPanel: FunctionComponent = () => {
           return;
         }
 
-        const res = await apiGetMatches(missingBatch.map((x) => x.id));
+        const ids = missingBatch.map((x) => x.id);
+        const res =
+          selectedSport.toLowerCase() === "popular"
+            ? await apiGetMatchesAuto(ids)
+            : await apiGetMatches(
+                ids,
+                matchView === "live" ? "InPlay" : "PreMatch",
+                selectedSport,
+              );
         if (cancelled) return;
         convertAndStoreEvent(res.data);
-        setSelectedMarkets(res.marketsMeta);
+        if (selectedSport.toLowerCase() !== "popular") {
+          setSelectedMarkets(res.marketsMeta);
+        }
         setLoadedCount({ [selectedSport]: firstBatch.length });
         loadedPrematchState.value = true;
         loadedAllMatches.value = true;
@@ -322,7 +332,15 @@ export const PreMatchPanel: FunctionComponent = () => {
       }
 
       setLoadingMore(true);
-      const res = await apiGetMatches(missingBatch.map((x) => x.id));
+      const ids = missingBatch.map((x) => x.id);
+      const res =
+        selectedSport.toLowerCase() === "popular"
+          ? await apiGetMatchesAuto(ids)
+          : await apiGetMatches(
+              ids,
+              matchView === "live" ? "InPlay" : "PreMatch",
+              selectedSport,
+            );
       setLoadingMore(false);
 
       try {

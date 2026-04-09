@@ -9,8 +9,6 @@ import { MarketComponent } from "../MarketsBoard/components/MarketComponent";
 import { UpcomingMatchesLoader } from "../Loading";
 import { getTranslate, getTranslatedText } from "@/helpers/getTranslate";
 import { orderConfigState } from "@/state/orderConfigState";
-import { apiGetMatchesWithObject } from "@/api/matches/apiGetMatchesWithObject";
-import { tEvent } from "@/types/tEvent";
 import { apiGetMatches, responseEvent } from "@/api/matches/apiGetMatches";
 import { convertAndStoreEvent } from "@/helpers/convertAndStoreEvent";
 import { useTranslate } from "@/shared/i18n/i18n";

@@ -62,7 +62,11 @@ export type MatchesResponse = {
   };
 };
 
-export const apiGetMatches = async (eventIds: number[]) => {
+export const apiGetMatches = async (
+  eventIds: number[],
+  type: "InPlay" | "PreMatch",
+  sport: string,
+) => {
   const ids = [...new Set(eventIds)]
     .map((id) => Number(id))
     .filter((id) => Number.isFinite(id) && id > 0);
@@ -78,6 +82,8 @@ export const apiGetMatches = async (eventIds: number[]) => {
     `/cybet/matches/PING-EVENTS`,
     {
       eventIds: ids,
+      type: type,
+      sport: sport,
     },
   );
 

@@ -17,6 +17,7 @@ import { HorizontalTabs } from "../HorizontalTabs";
 import { BASE_ASSET_PUBLIC_URL } from "@/shared/config/appConfig";
 import { MatchesGroup } from "./components/MatchesGroup";
 import { apiGetOutrightMatchs } from "@/api/matches/apiGetOutrightMatchs";
+import { apiGetMatchesAuto } from "@/api/matches/apiGetMatchesAuto";
 
 const switchCategory = (
   category: string,
@@ -84,9 +85,6 @@ export const MatchesBoard: FunctionComponent = () => {
       ] || {},
     )?.map((m) => m[0]) || ([] as number[]);
 
-  // console.log("eventIds", eventIds, "outrightEventIds", outrightEventIds);
-  // console.log("selectedCategory", selectedCategory);
-
   const selectValue =
     regionName && leagueName ? `${regionName}/${leagueName}` : "";
 
@@ -111,7 +109,7 @@ export const MatchesBoard: FunctionComponent = () => {
         ).map((m) => m[0]) || ([] as number[]);
 
       const [res, resOutright] = await Promise.all([
-        apiGetMatches(eventIds),
+        apiGetMatchesAuto(eventIds),
         apiGetOutrightMatchs(outrightEventIds),
       ]);
       const newEvents = res.data?.sort((a, b) => (a[9] ?? 0) - (b[9] ?? 0));
